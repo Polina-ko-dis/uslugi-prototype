@@ -35,7 +35,7 @@
     // Питание
     { id: 'breakfast', cat: 'food', tag: 'Завтрак', name: 'Завтрак «шведский стол»', price: 1200, img: U('1578704311587-4fbd590630d5'), guests: 'От 1 гостя', duration: 'С 7:00 до 11:00', slots: SLOTS_FOOD, q: guests(1, 8, true), desc: 'Горячие блюда, выпечка, фрукты и бариста-бар в ресторане на 2 этаже.' },
     { id: 'chef-dinner', cat: 'food', tag: 'Ужин', name: 'Ужин от шефа: сет из 5 блюд', price: 4500, img: U('1414235077428-338989a2e8c0'), guests: 'От 2 гостей', duration: '2 часа', slots: SLOTS_EVE, q: guests(2, 10, true), desc: 'Сезонное меню и винное сопровождение по желанию.' },
-    { id: 'pet-bed', cat: 'pets', name: 'Лежанка и набор мисок', price: 0, img: U('1581888227599-779811939961'), guests: '', duration: 'На всё проживание', slots: null, q: pcs(1, 2), desc: 'Бесплатно для гостей с питомцами.' },
+    { id: 'pet-bed', cat: 'pets', name: 'Лежанка и набор мисок', price: 0, img: U('1581888227599-779811939961'), guests: '', duration: '', slots: null, q: pcs(1, 2), desc: 'Бесплатно для гостей с питомцами.' },
     { id: 'room-breakfast', cat: 'food', tag: 'В номер', name: 'Завтрак в номер', price: 1600, img: U('1596701062351-8c2c14d1fdd0'), guests: 'От 1 гостя', duration: 'Подача за 30 минут', slots: SLOTS_FOOD, q: guests(1, 4, true), desc: 'Континентальный завтрак на подносе: выпечка, йогурт, фрукты, кофе.' },
     { id: 'kids-menu', cat: 'food', tag: 'Ужин', name: 'Детское меню', price: 700, img: U('1767356326840-b78f8879e2fe'), guests: 'Для детей до 12 лет', duration: '', slots: SLOTS_EVE, q: guests(1, 6, true), desc: 'Суп, горячее и десерт в детских порциях.' },
     // СПА
