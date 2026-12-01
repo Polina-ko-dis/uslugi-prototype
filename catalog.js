@@ -35,6 +35,7 @@
     // Питание
     { id: 'breakfast', cat: 'food', tag: 'Завтрак', name: 'Завтрак «шведский стол»', price: 1200, img: U('1578704311587-4fbd590630d5'), guests: 'От 1 гостя', duration: 'С 7:00 до 11:00', slots: SLOTS_FOOD, q: guests(1, 8, true), desc: 'Горячие блюда, выпечка, фрукты и бариста-бар в ресторане на 2 этаже.' },
     { id: 'chef-dinner', cat: 'food', tag: 'Ужин', name: 'Ужин от шефа: сет из 5 блюд', price: 4500, img: U('1414235077428-338989a2e8c0'), guests: 'От 2 гостей', duration: '2 часа', slots: SLOTS_EVE, q: guests(2, 10, true), desc: 'Сезонное меню и винное сопровождение по желанию.' },
+    { id: 'pet-bed', cat: 'pets', name: 'Лежанка и набор мисок', price: 0, img: U('1581888227599-779811939961'), guests: '', duration: 'На всё проживание', slots: null, q: pcs(1, 2), desc: 'Бесплатно для гостей с питомцами.' },
     { id: 'room-breakfast', cat: 'food', tag: 'В номер', name: 'Завтрак в номер', price: 1600, img: U('1596701062351-8c2c14d1fdd0'), guests: 'От 1 гостя', duration: 'Подача за 30 минут', slots: SLOTS_FOOD, q: guests(1, 4, true), desc: 'Континентальный завтрак на подносе: выпечка, йогурт, фрукты, кофе.' },
     { id: 'kids-menu', cat: 'food', tag: 'Ужин', name: 'Детское меню', price: 700, img: U('1767356326840-b78f8879e2fe'), guests: 'Для детей до 12 лет', duration: '', slots: SLOTS_EVE, q: guests(1, 6, true), desc: 'Суп, горячее и десерт в детских порциях.' },
     // СПА
@@ -74,7 +75,6 @@
     // Питомцы
     { id: 'pet-stay', cat: 'pets', name: 'Размещение с питомцем', price: 1500, img: U('1742520852440-c8a2501ae628'), guests: 'Собаки до 10 кг', duration: 'За сутки', slots: null, q: days(1, 14), desc: 'Лежанка, миски и угощение в номере.' },
     { id: 'dog-walk', cat: 'pets', name: 'Выгул собаки', price: 600, img: U('1530700131180-d43d9b8cc41f'), guests: 'Любые породы', duration: '30 минут', slots: ['08:00', '13:00', '19:00'], q: pcs(1, 3), desc: 'Прогулка по парку с фотоотчётом.' },
-    { id: 'pet-bed', cat: 'pets', name: 'Лежанка и набор мисок', price: 0, img: U('1581888227599-779811939961'), guests: '', duration: 'На всё проживание', slots: null, q: pcs(1, 2), desc: 'Бесплатно для гостей с питомцами.' },
     // Парковка
     { id: 'parking-out', cat: 'parking', name: 'Наземная парковка', price: 500, img: U('1593280405106-e438ebe93f5b'), guests: '1 место', duration: 'За сутки', slots: null, q: days(1, 14), desc: 'Охраняемая стоянка у главного входа.' },
     { id: 'parking-in', cat: 'parking', name: 'Подземный паркинг', price: 900, img: U('1548343361-02248be15911'), guests: '1 место', duration: 'За сутки', slots: null, q: days(1, 14), desc: 'Тёплый паркинг с лифтом в лобби.' },
