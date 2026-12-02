@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="chain-version.js?v=2"></script>
+<script src="chain-version.js?v=3"></script>
 <title>Модалка услуги — планшет</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
 <style>
@@ -73,7 +73,7 @@ textarea::placeholder{color:#7A7C82}
 <header style="{{heroStyle}}">
 <sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="{{layerStyle}}"><img src="{{hotelPhoto}}" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: {{hotelPhotoPos}}; display: block"><span style="{{shadeStyle}}"></span></div></sc-if>
 <div style="{{topRowStyle}}">
-<a href="MainTablet.html" aria-label="{{hotelLogoAlt}} — на главную" style="display: flex; align-items: center; height: 44px"><img src="{{hotelLogo}}" alt="{{hotelLogoAlt}}" style="height: {{hotelLogoH}}; width: auto; display: block"></a>
+<a href="{{chainHomeHref}}" aria-label="{{hotelLogoAlt}} — на главную" style="display: flex; align-items: center; height: 44px"><img src="{{hotelLogo}}" alt="{{hotelLogoAlt}}" style="height: {{hotelLogoH}}; width: auto; display: block"></a>
 <div style="display: flex; gap: 8px">
 <sc-if value="{{hasCart}}"><span style="position: relative; display: flex"><a href="{{cartHref}}" data-cart-pill="1" class="{{pillClass}}" aria-label="{{cartAria}}" style="height: 44px; padding: 0 16px 0 6px; border-radius: {{rBtnRound}}; background: {{accent}}; color: {{accentText}}; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; box-shadow: 0 4px 12px color-mix(in srgb, {{accent}} 25%, transparent)"><span style="height: 32px; padding: 0 10px 0 8px; border-radius: 999px; background: rgba(255,255,255,0.18); display: flex; align-items: center; gap: 5px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_shopping_24"><path d="M7 18C5.9 18 5.01 18.9 5.01 20C5.01 21.1 5.9 22 7 22C8.1 22 9 21.1 9 20C9 18.9 8.1 18 7 18ZM17 18C15.9 18 15.01 18.9 15.01 20C15.01 21.1 15.9 22 17 22C18.1 22 19 21.1 19 20C19 18.9 18.1 18 17 18ZM7.17 14.75L7.2 14.63L8.1 13H17.55C18.3 13 18.96 12.59 19.3 11.97L21.5 4H7L7.8475 5.75H18.945L17.55 11H8.53L8.4 10.73L6.16 6L5.21 4L4.27 2H1V4H3L6.6 11.59L5.25 14.04C5.09 14.32 5 14.65 5 15C5 16.1 5.9 17 7 17H19V15H7.42C7.29 15 7.17 14.89 7.17 14.75Z"/></svg>{{cartCount}}</span>{{cartTotal}}</a>
 <sc-if value="{{toastOn}}" hint-placeholder-val="{{ false }}">
@@ -1432,8 +1432,9 @@ return Object.assign({ accent: this.props.accent ?? '#3355F0' }, P.svcVals(this,
 }
 P.mix(Component);
 </script>
-<script src="catalog.js"></script>
-<script src="proto-logic.js?v=chain-redesign1"></script>
+<script src="catalog.js?v=chain-network2"></script>
+<script src="proto-logic.js?v=chain-network2"></script>
+<script src="chain-landing.js?v=2"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("ServiceTablet")</script>
 </body>

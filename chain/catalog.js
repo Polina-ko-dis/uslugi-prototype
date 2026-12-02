@@ -114,8 +114,10 @@
   function lineTotal(s, qty) { return s.price === null ? 0 : (s.q.per ? s.price * qty : s.price); }
 
   /* ---------- корзина ---------- */
-  var KEY = 'uslugi-chain-proto-cart-v1';
-  var OKEY = 'uslugi-chain-proto-order-v1';
+  var chainHotel = new URLSearchParams(location.search).get('hotel');
+  var hotelKey = (!window.ChainVersion || window.ChainVersion.networkEnabled !== false) && /^[1-4]$/.test(chainHotel || '') ? '-hotel-' + chainHotel : '';
+  var KEY = 'uslugi-chain-proto-cart-v1' + hotelKey;
+  var OKEY = 'uslugi-chain-proto-order-v1' + hotelKey;
   var DEFAULT = [
     { key: 'banya-master|11:00|4', id: 'banya-master', time: '11:00', qty: 4, count: 1 },
     { key: 'bike|13:30|1', id: 'bike', time: '13:30', qty: 1, count: 1 }

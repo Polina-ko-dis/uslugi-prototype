@@ -7,15 +7,16 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../chain/chain-version.js'), 'utf8');
 const root = 'https://example.test/uslugi-prototype/chain/';
 
-function page(name, width, saved = '1') {
+function page(name, width, saved = '1', network = '1') {
   const listeners = new Map(), redirects = [], assignments = [];
-  const storage = new Map([['uslugi-chain-redesign', saved]]);
+  const storage = new Map([['uslugi-chain-redesign', saved], ['uslugi-chain-network', network]]);
   const context = {
     URL, URLSearchParams, innerWidth: width,
     location: {
       href: root + name,
       replace: url => redirects.push(url),
-      assign: url => assignments.push(url)
+      assign: url => assignments.push(url),
+      reload: () => assignments.push('reload')
     },
     document: {
       currentScript: {src: root + 'chain-version.js?v=1'},
@@ -80,4 +81,24 @@ test('the baseline remains responsive without page reloads and switching off kee
   const redesign = page('ServiceTablet.html?s=breakfast&from=main', 900);
   redesign.context.ChainVersion.toggle();
   assert.deepEqual(redesign.assignments, [root + 'next/ServiceTablet.html?s=breakfast&from=main']);
+});
+
+test('network mode is shared between redesign versions and resets hotel context when disabled', () => {
+  const redesign = page('MainDesktop.html?hotel=2&ab=off&pop=1', 1440);
+  assert.equal(redesign.context.ChainVersion.networkEnabled, true);
+  redesign.context.ChainVersion.toggleNetwork();
+  assert.equal(redesign.storage.get('uslugi-chain-network'), '0');
+  assert.deepEqual(redesign.assignments, [root + 'MainDesktop.html?ab=off&pop=1']);
+  const baseline = page('next/MainDesktop.html?ab=off&pop=1', 1440, '0', redesign.storage.get('uslugi-chain-network'));
+  assert.equal(baseline.context.ChainVersion.networkEnabled, false);
+  baseline.context.ChainVersion.toggle();
+  assert.equal(baseline.storage.get('uslugi-chain-network'), '0');
+  baseline.context.ChainVersion.toggleNetwork();
+  assert.equal(baseline.storage.get('uslugi-chain-network'), '1');
+});
+
+test('single-hotel mode strips hotel deep links without affecting redesign choice', () => {
+  const p = page('MainDesktop.html?hotel=4&ab=off', 1440, '1', '0');
+  assert.deepEqual(p.redirects, [root + 'MainDesktop.html?ab=off']);
+  assert.equal(p.context.ChainVersion.enabled, true);
 });

@@ -74,8 +74,12 @@
   P.qs = qs;
   P.base = {
     redesignVals() {
-      var version = window.ChainVersion, on = version.enabled;
+      var version = window.ChainVersion, on = version.enabled, network = version.networkEnabled !== false;
       return {
+        networkAria: network ? 'true' : 'false',
+        toggleNetwork: version.toggleNetwork,
+        networkTrack: 'position: relative; width: 34px; height: 18px; border-radius: 999px; background: ' + (network ? this.acc() : '#C9C9CE'),
+        networkKnob: 'position: absolute; top: 2px; left: ' + (network ? '18px' : '2px') + '; width: 14px; height: 14px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25)',
         redesignAria: on ? 'true' : 'false',
         toggleRedesign: version.toggle,
         redesignTrack: 'position: relative; width: 34px; height: 18px; border-radius: 999px; background: ' + (on ? this.acc() : '#C9C9CE'),

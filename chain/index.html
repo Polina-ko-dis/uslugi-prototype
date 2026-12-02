@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="chain-version.js?v=2"></script>
+<script src="chain-version.js?v=3"></script>
 <title>Услуги — прототип</title>
 <script>
 (function () {
@@ -16,7 +16,8 @@
   var ab = new URLSearchParams(location.search).get('ab');
   // ?pop=2|3 — вариант расположения подборки; без него основной (над блоком услуг)
   var pop = new URLSearchParams(location.search).get('pop');
-  location.replace(page + '.html?ab=' + (ab === 'a' || ab === 'b' ? ab : 'off') + '&pop=' + (pop === '2' || pop === '3' ? pop : '1'));
+  var hotel = new URLSearchParams(location.search).get('hotel');
+  location.replace(page + '.html?ab=' + (ab === 'a' || ab === 'b' ? ab : 'off') + '&pop=' + (pop === '2' || pop === '3' ? pop : '1') + (/^[1-4]$/.test(hotel || '') ? '&hotel=' + hotel : ''));
 })();
 </script>
 </head>

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="chain-version.js?v=2"></script>
+<script src="chain-version.js?v=3"></script>
 <title>Услуги — главная, десктоп</title>
-<link rel="stylesheet" href="hotel-network.css?v=hotel-menu6">
+<link rel="stylesheet" href="hotel-network.css?v=chain-network3">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
 <style>
 body{margin:0;background:#F4F3EF}
@@ -57,10 +57,11 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <body data-collection-drag="mouse">
 <div id="app"></div>
 <template data-dc="MainDesktop">
-<div ref="{{setRoot}}" style="width: 100%; height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; background: {{pageBg}}; font-family: {{fontFamily}}; --tx: {{textColor}}; color: var(--tx)">
+<div class="{{chainPageClass}}" ref="{{setRoot}}" style="width: 100%; height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; background: {{pageBg}}; font-family: {{fontFamily}}; --tx: {{textColor}}; color: var(--tx)">
 <sc-if value="{{payOn}}" hint-placeholder-val="{{ false }}"><div data-pay-err="1" style="position: absolute; inset: 0; z-index: 55; overflow: hidden; display: flex"><iframe ref="{{payFrame}}" src="{{paySrc}}" title="Экран оплаты" style="display: block; width: 100%; height: 100%; border: 0"></iframe></div></sc-if>
 <div aria-label="Демо-настройки" style="position: absolute; z-index: 60; right: 16px; bottom: 16px; display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 32px); box-sizing: border-box; align-items: center; gap: 8px; padding: 8px; border-radius: 24px; background: rgba(255,255,255,0.92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(21,22,26,0.14), 0 0 0 1px rgba(21,22,26,0.06)">
 <button type="button" onClick="{{toggleRedesign}}" role="switch" aria-checked="{{redesignAria}}" title="Демо: редизайн сетевой витрины" style="height: 30px; padding: 0 4px 0 12px; border: 1px solid #E4E2DC; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; font: 600 12px system-ui, sans-serif; color: #3F4147; cursor: pointer">Редизайн<span style="{{redesignTrack}}"><span style="{{redesignKnob}}"></span></span></button>
+<button type="button" onClick="{{toggleNetwork}}" role="switch" aria-checked="{{networkAria}}" title="Демо: режим сетевого отеля" style="height: 30px; padding: 0 4px 0 12px; border: 1px solid #E4E2DC; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; font: 600 12px system-ui, sans-serif; color: #3F4147; cursor: pointer">Сетевой отель<span style="{{networkTrack}}"><span style="{{networkKnob}}"></span></span></button>
 <button type="button" onClick="{{togglePhoto}}" role="switch" aria-checked="{{photoAria}}" title="Демо: у отеля есть фото" style="height: 30px; padding: 0 4px 0 12px; border: 1px solid #E4E2DC; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; font: 600 12px system-ui, sans-serif; color: #3F4147; cursor: pointer">Фото<span style="{{swTrack}}"><span style="{{swKnob}}"></span></span></button>
 <select aria-label="Объём стилей" value="{{scopeVal}}" onChange="{{onScope}}" style="{{demoSel}}"><option value="accent">Только акцентный цвет</option><option value="all">Все стили</option></select>
 <select aria-label="Стили отеля" value="{{themeVal}}" onChange="{{onTheme}}" style="{{demoSel}}"><sc-for list="{{themeOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select>
@@ -73,7 +74,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="{{layerStyle}}"><img src="{{hotelPhoto}}" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: {{hotelPhotoPos}}; display: block"><span style="{{shadeStyle}}"></span></div></sc-if>
 <div style="{{topRowStyle}}">
 <div class="hotel-header__identity">
-<a href="MainDesktop.html" aria-label="{{hotelLogoAlt}} — на главную" style="display: flex; align-items: center; height: 44px"><img src="{{hotelLogo}}" alt="{{hotelLogoAlt}}" style="height: {{hotelLogoH}}; width: auto; display: block"></a>
+<a href="{{chainHomeHref}}" aria-label="{{hotelLogoAlt}} — на главную" style="display: flex; align-items: center; height: 44px"><img src="{{hotelLogo}}" alt="{{hotelLogoAlt}}" style="height: {{hotelLogoH}}; width: auto; display: block"></a>
 </div>
 <div class="hotel-header__actions" style="display: flex; gap: 12px">
 <div class="hotel-menu" ref="{{setHotelControl}}" onKeyDown="{{onHotelMenuKey}}" onFocusOut="{{onHotelMenuBlur}}">
@@ -110,7 +111,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <a href="#login" onClick="{{onLogin}}" style="height: 44px; padding: 0 14px 0 12px; border-radius: {{rBtnRound}}; background: #F4F3EF; color: var(--tx); display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_guest-avatar_24"><path d="M12 12C14.7625 12 17 9.7625 17 7C17 4.2375 14.7625 2 12 2C9.2375 2 7 4.2375 7 7C7 9.7625 9.2375 12 12 12ZM12 14.5C8.6625 14.5 2 16.175 2 19.5V22H22V19.5C22 16.175 15.3375 14.5 12 14.5Z"/></svg>Войти</a>
 </div>
 </div>
-<sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ true }}"><h1 aria-hidden="{{titleHidden}}" style="{{titleStyle}}">{{hotelTitle}}</h1></sc-if>
+<sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ true }}"><div class="chain-hero-title" aria-hidden="{{titleHidden}}" style="{{titleStyle}}"><sc-if value="{{hotelPage}}"><a class="chain-back-link" href="{{networkHref}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20z"/></svg>К услугам сети</a></sc-if><h1 style="margin:0;font:inherit">{{hotelTitle}}</h1></div></sc-if>
 <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
 <div role="dialog" aria-label="Язык и валюта" style="position: absolute; z-index: 30; top: {{menuTop}}; right: 24px; width: 340px; box-sizing: border-box; background: #FFFFFF; border-radius: 24px; box-shadow: 0 18px 48px rgba(21,22,26,0.18), 0 0 0 1px rgba(21,22,26,0.05); padding: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
 <div style="display: flex; flex-direction: column; gap: 2px">
@@ -130,6 +131,38 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 
 
 </header>
+<sc-if value="{{compactTitleOn}}"><div class="chain-compact-title"><sc-if value="{{hotelPage}}"><a class="chain-back-link" href="{{networkHref}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20z"/></svg>К услугам сети</a></sc-if><h1 style="margin:0;font:inherit">{{hotelTitle}}</h1></div></sc-if>
+<sc-if value="{{networkCollectionsOn}}"><sc-for list="{{networkCollections}}" as="hotelCollection"><section aria-labelledby="{{hotelCollection.titleId}}" class="chain-hotel-collection" style="position: relative; z-index: 4; container: pop / inline-size; margin: 20px max(40px, calc((100% - 1200px) / 2)) 0; padding: 16px 0 4px; background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; min-height: 44px">
+<h2 id="{{hotelCollection.titleId}}" style="margin: 0; min-width: 0; font-size: 20px; line-height: 28px; font-weight: 600">{{hotelCollection.title}}</h2>
+<a href="{{hotelCollection.href}}" class="pop-all" aria-label="{{hotelCollection.linkLabel}}" style="flex: none; height: 44px; padding: 0 12px; box-sizing: border-box; border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}; display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; white-space: nowrap"><span class="pop-all-t">Смотреть все</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_arrow-rigth_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.25 12.25L9.25 19.25L7.75 17.75L13.25 12.25L7.75 6.75L9.25 5.25L16.25 12.25Z"/></svg></a>
+</div>
+<div style="position: relative; --na-bg: {{navArrBg}}; --na-fg: {{navArrFg}}">
+<div class="hs pop-row" style="display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; padding: 16px 24px 20px">
+<sc-for list="{{hotelCollection.items}}" as="p" hint-placeholder-count="5">
+<article class="card" style="flex: none; width: calc((100% - 40px) * 2 / 9); box-sizing: border-box; background: {{cardBg}}; border: 1px solid #E4E2DC; border-radius: {{rCard}}; padding: 0 0 8px; overflow: hidden; display: flex; flex-direction: column; gap: 10px">
+<a aria-label="{{p.name}}" href="{{p.href}}" style="position: relative; display: block; height: 190px; border-radius: 0; overflow: hidden; background: #2B2F36">
+<img alt="" src="{{p.img}}" style="width: 100%; height: 100%; object-fit: cover; display: block"><sc-if value="{{p.inCart}}"><span style="position: absolute; inset: 0; background: rgba(21,22,26,0.42)"></span><span style="position: absolute; top: 10px; left: 10px; height: 28px; padding: 0 10px 0 6px; border-radius: 999px; background: rgba(255,255,255,0.92); color: var(--tx); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); display: flex; align-items: center; gap: 5px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px"><svg aria-hidden="true" height="16" viewBox="0 0 24 24" width="16" fill="currentColor" data-alma="ai_check_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 18L4 13L5.5 11.5L9 15L18.5 5.5L20 7L9 18Z"/></svg>В корзине: {{p.inCartQty}}</span></sc-if>
+<span style="position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px"><span style="height: 3px; border-radius: 2px; background: #FFFFFF"></span><span style="height: 3px; border-radius: 2px; background: rgba(255,255,255,0.45)"></span><span style="height: 3px; border-radius: 2px; background: rgba(255,255,255,0.45)"></span><span style="height: 3px; border-radius: 2px; background: rgba(255,255,255,0.45)"></span></span>
+</a>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 2px 14px 0">
+<a href="{{p.href}}" style="font-size: 16px; line-height: 24px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{p.name}}</a>
+<div style="display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 20px; font-weight: 400; color: #63656B">
+<sc-if value="{{p.guests}}"><span style="display: flex; align-items: center; gap: 5px"><svg aria-hidden="true" height="14" viewBox="0 0 24 24" width="14" fill="currentColor" data-alma="ai_guest-avatar_24"><path d="M12 12C14.7625 12 17 9.7625 17 7C17 4.2375 14.7625 2 12 2C9.2375 2 7 4.2375 7 7C7 9.7625 9.2375 12 12 12ZM12 14.5C8.6625 14.5 2 16.175 2 19.5V22H22V19.5C22 16.175 15.3375 14.5 12 14.5Z"/></svg>{{p.guests}}</span></sc-if>
+<sc-if value="{{p.duration}}"><span style="display: flex; align-items: center; gap: 5px"><svg aria-hidden="true" height="14" viewBox="0 0 24 24" width="14" fill="currentColor" data-alma="ai_time_24"><path d="M12 2C10.0222 2 8.08879 2.58649 6.4443 3.6853C4.79981 4.78412 3.51809 6.3459 2.76121 8.17317C2.00433 10.0004 1.8063 12.0111 2.19215 13.9509C2.578 15.8907 3.53041 17.6725 4.92894 19.0711C6.32746 20.4696 8.10929 21.422 10.0491 21.8079C11.9889 22.1937 13.9996 21.9957 15.8268 21.2388C17.6541 20.4819 19.2159 19.2002 20.3147 17.5557C21.4135 15.9112 22 13.9778 22 12C22 10.6868 21.7413 9.38642 21.2388 8.17317C20.7363 6.95991 19.9997 5.85752 19.0711 4.92893C18.1425 4.00035 17.0401 3.26375 15.8268 2.7612C14.6136 2.25866 13.3132 2 12 2ZM12 20C10.4178 20 8.87104 19.5308 7.55544 18.6518C6.23985 17.7727 5.21447 16.5233 4.60897 15.0615C4.00347 13.5997 3.84504 11.9911 4.15372 10.4393C4.4624 8.88743 5.22433 7.46197 6.34315 6.34315C7.46197 5.22433 8.88743 4.4624 10.4393 4.15372C11.9911 3.84504 13.5997 4.00346 15.0615 4.60896C16.5233 5.21447 17.7727 6.23984 18.6518 7.55544C19.5308 8.87103 20 10.4177 20 12C20 14.1217 19.1572 16.1566 17.6569 17.6569C16.1566 19.1571 14.1217 20 12 20ZM16.21 14.64L15.35 15.87L11.25 13V6H12.75V12.22L16.21 14.64Z"/></svg>{{p.duration}}</span></sc-if>
+</div>
+</div>
+<sc-if value="{{p.hasPrice}}"><div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 0 14px">
+<span style="font-size: 16px; line-height: 24px; font-weight: 600">{{p.priceLabel}}</span>
+
+</div></sc-if><sc-if value="{{p.noPrice}}"><div style="margin-top: auto; display: flex; padding: 0 8px">
+<a href="{{p.href}}" style="flex: 1; height: 44px; border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}; display: flex; align-items: center; justify-content: center; padding: 0 12px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; text-align: center">Узнать цену</a>
+</div></sc-if>
+</article>
+</sc-for>
+</div>
+</div>
+</section></sc-for></sc-if>
 <sc-if value="{{popTopOn}}" hint-placeholder-val="{{ true }}"><section aria-labelledby="pop-title" style="position: relative; z-index: 4; container: pop / inline-size; margin: 20px max(40px, calc((100% - 1200px) / 2)) 0; padding: 16px 0 4px; background: {{popBg}}; border: 1px solid {{secLine}}; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); overflow: hidden">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; min-height: 44px">
 <h2 id="pop-title" style="margin: 0; min-width: 0; font-size: 20px; line-height: 28px; font-weight: 600">Популярные услуги</h2>
@@ -1975,7 +2008,7 @@ const row = 'z-index: 2; display: flex; align-items: center; justify-content: sp
 const layer = 'position: absolute; z-index: 0; pointer-events: none; overflow: hidden; ';
 const title = 'position: relative; z-index: 1; margin: auto 0 0; padding: 0 40px 123px; white-space: nowrap; font-size: 42px; line-height: 48px; font-weight: 400; color: #FFFFFF; text-shadow: 0 2px 8px rgba(0,0,0,0.35), 0 6px 40px rgba(0,0,0,0.6)';
 const has0 = this.photoOn(); const has = has0 && !this.errPage() && !this.popScreen();
-const ph = has && this.cartN() === 0 && !(this.state.flying > 0) && !this.state.scrolled;
+const ph = has && !(this.state.flying > 0) && !this.state.scrolled;
 const acc = this.acc();
 const ez = 'cubic-bezier(.65,0,.35,1)';
 const side = 'max(40px, calc((100% - 1200px) / 2))';
@@ -2070,9 +2103,11 @@ onKey: (e) => { if (e.key === 'Escape') { this.setState({ query: '' }); if (this
 }
 }
 P.mix(Component);
+P.chainMain(Component, "Desktop");
 </script>
-<script src="catalog.js"></script>
-<script src="proto-logic.js?v=chain-redesign1"></script>
+<script src="catalog.js?v=chain-network2"></script>
+<script src="proto-logic.js?v=chain-network2"></script>
+<script src="chain-landing.js?v=2"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("MainDesktop")</script>
 </body>

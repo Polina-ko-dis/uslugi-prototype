@@ -7,9 +7,12 @@
   var isNext = url.pathname.indexOf(nextRoot.pathname) === 0;
   var enabled = !isNext;
   var key = 'uslugi-chain-redesign';
+  var networkKey = 'uslugi-chain-network';
+  var networkEnabled = true;
   try {
     var saved = localStorage.getItem(key);
     if (saved === '0' || saved === '1') enabled = saved === '1';
+    networkEnabled = localStorage.getItem(networkKey) !== '0';
   } catch (e) {}
 
   function target(on) {
@@ -22,16 +25,26 @@
     }
     var result = new URL(page, on ? root : nextRoot);
     result.search = current.search;
+    if (!networkEnabled) result.searchParams.delete('hotel');
     result.hash = current.hash;
     return result.href;
   }
 
   window.ChainVersion = {
     enabled: enabled,
+    networkEnabled: networkEnabled,
     redirecting: false,
     toggle: function () {
       try { localStorage.setItem(key, enabled ? '0' : '1'); } catch (e) {}
       location.assign(target(!enabled));
+    },
+    toggleNetwork: function () {
+      networkEnabled = !networkEnabled;
+      window.ChainVersion.networkEnabled = networkEnabled;
+      try { localStorage.setItem(networkKey, networkEnabled ? '1' : '0'); } catch (e) {}
+      var destination = target(enabled);
+      if (destination === location.href) location.reload();
+      else location.assign(destination);
     }
   };
   function syncLayout() {

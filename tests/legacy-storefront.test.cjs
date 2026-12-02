@@ -13,7 +13,7 @@ function storefront(width = 390, options = {}) {
   const context = vm.createContext({ Date, Intl, URL, URLSearchParams, innerWidth: width, document,
     location: { search: '?ab=off&pop=1', href: 'http://127.0.0.1:3010/chain/next/MainDesktop.html?ab=off&pop=1', assign(value) { this.destination = value; } },
     localStorage: { getItem: key => storage.get(key) || null, setItem: (key,value) => storage.set(key,value) },
-    addEventListener() {}, scrollTo() {}, ChainVersion: { toggle() {} },
+    addEventListener() {}, scrollTo() {}, ChainVersion: { networkEnabled: options.network !== false, toggle() {}, toggleNetwork() {} },
     DC: { DCLogic: class { constructor() { this.state = {}; } setState(patch) { Object.assign(this.state,patch); } } },
     setTimeout(fn) { const id = ++nextTimer; pending.set(id,fn); return id; }, clearTimeout(id) { pending.delete(id); }
   });
@@ -33,6 +33,15 @@ test('main starts with the hotel picker over the loaded catalog, including for a
   assert.equal(view().backgroundInert,true);
   assert.equal(view().storefrontBusy,'false');
   assert.equal(view().cards.length,4);
+});
+
+test('baseline single-hotel mode skips the initial hotel picker and retains the catalog', () => {
+  const {app, view} = storefront(390, {initial: true, network: false});
+  assert.equal(app.Legacy.state.localeOpen, '');
+  assert.equal(view().networkEnabled, false);
+  assert.equal(view().catalogVisible, true);
+  view().openHotel();
+  assert.equal(app.Legacy.state.localeOpen, '');
 });
 
 test('confirming a hotel and reopening the picker keep the loaded catalog background', () => {
@@ -84,12 +93,12 @@ test('an empty or invalid hotel choice cannot be confirmed', () => {
   }
 });
 
-test('dismissing the initial hotel picker keeps the catalog and focuses the hotel button', () => {
+test('dismissing the initial hotel picker keeps the catalog and focuses the language button', () => {
   const harness = storefront(390,{ initial: true }), { app, view } = harness, doc = app.document;
   const hotel = { isConnected: true, focus() { doc.activeElement = hotel; } };
   const modal = { contains(node) { return node === modal; }, focus() { doc.activeElement = modal; } };
   doc.dialogs = [modal]; app.Legacy.syncFocus(); harness.flush();
-  doc.nodes['.legacy-header__hotel'] = hotel;
+  doc.nodes['.legacy-header__actions .legacy-button--square'] = hotel;
   app.Legacy.close(); doc.dialogs = []; app.Legacy.syncFocus(); harness.flush();
   assert.equal(view().skeletonVisible,false);
   assert.equal(view().catalogVisible,true);

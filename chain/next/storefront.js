@@ -13,7 +13,8 @@
   const firstDate = service => { let date = service.id === 'billiards' ? plusDays(today, 1) : today; while (!allowed(service, date) && date < plusDays(today, 14)) date = plusDays(date, 1); return date; };
   const hotels = [1, 2, 3, 4].map(number => ({ id: String(number), name: 'Отель ' + number }));
   const rememberedHotelId = read('uslugi-chain-next-hotel', '');
-  const initialHotelPicker = document.body.dataset.page === 'main';
+  const networkEnabled = window.ChainVersion.networkEnabled !== false;
+  const initialHotelPicker = networkEnabled && document.body.dataset.page === 'main';
   const skeletonCards = Array.from({ length: 5 }, (_, id) => ({ id }));
   const themes = {
     nemchinovka: { name: 'Немчиновка-парк', accent: '134,78,75', logo: 'assets/hotel-logo.png' },
@@ -51,7 +52,7 @@
     openCart() { this.rememberFocus('cart'); this.set({ dialog: 'cart', returnTo: '' }); },
     close() {
       const layer = state.galleryOpen ? 'gallery' : state.guestOpen ? 'guest' : state.localeOpen ? 'locale' : state.dialog;
-      pendingFocus = openers[layer] || (layer === 'locale' && state.localeOpen === 'hotel' ? '.legacy-header__hotel' : null);
+      pendingFocus = openers[layer] || (layer === 'locale' && state.localeOpen === 'hotel' ? '.legacy-header__actions .legacy-button--square' : null);
       if (state.galleryOpen) this.set({ galleryOpen: false });
       else if (state.guestOpen) this.set({ guestOpen: false });
       else if (state.localeOpen) this.set({ localeOpen: '', ...(state.localeOpen === 'hotel' ? { hotelDraftId: state.hotelId } : {}) });
@@ -221,7 +222,7 @@
       hasCart: count > 0, count, cartAria: 'Корзина: ' + count, cartTotal: C.money(C.cart.total()), openCart: () => L.openCart(),
       openLanguage: () => { L.rememberFocus('locale'); L.set({ localeOpen: 'language' }); },
       openCurrency: () => { L.rememberFocus('locale'); L.set({ localeOpen: 'currency' }); },
-      openHotel: () => { L.rememberFocus('locale'); L.set({ localeOpen: 'hotel', hotelDraftId: state.hotelId }); },
+      openHotel: () => { if (!networkEnabled) return; L.rememberFocus('locale'); L.set({ localeOpen: 'hotel', hotelDraftId: state.hotelId }); },
       hotelText: hotels.find(hotel => hotel.id === state.hotelId)?.name || 'Отель сети',
       hotelAria: 'Отель сети: ' + (hotels.find(hotel => hotel.id === state.hotelId)?.name || 'выбрать отель'),
       languageAria: en ? 'Language' : 'Язык', currencyAria: en ? 'Currency' : 'Валюта', currency: state.currency,
@@ -283,6 +284,7 @@
       onTheme: event => { save('uslugi-chain-next-theme',event.target.value); L.set({ themeId: event.target.value }); },
       onScope: event => { save('uslugi-chain-next-scope',event.target.value); L.set({ scope: event.target.value }); },
       toggleRedesign: window.ChainVersion.toggle,
+      networkEnabled, networkAria: String(networkEnabled), toggleNetwork: window.ChainVersion.toggleNetwork,
       orderNo: state.order && state.order.no || '', orderLines: state.order ? state.order.lines.filter(l=>C.byId[l.id]).map(formatLine) : [],
       orderTotal: state.order ? C.money(state.order.total) : '', hasOrder: !!state.order,
       backToCatalog: () => L.navigate('Main'),

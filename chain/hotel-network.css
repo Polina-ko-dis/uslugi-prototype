@@ -1,4 +1,38 @@
 /* ALMA Text field / Filled + Select (1312:798, 1316:2010). */
+.hotel-menu { display: none; }
+.chain-hero-title { display: flex; flex-direction: column; gap: 8px; }
+.chain-back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  min-height: 28px;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  text-shadow: inherit;
+  pointer-events: auto;
+}
+.chain-back-link > svg { flex: none; }
+.chain-back-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+.chain-compact-title {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 24px max(40px, calc((100% - 1200px) / 2)) 0;
+  font-size: 32px;
+  line-height: 40px;
+}
+@media (min-width: 700px) and (max-width: 1179px) {
+  .chain-compact-title { margin: 24px 24px 0; }
+}
+@media (max-width: 699px) {
+  .chain-hero-title { left: 24px !important; right: 24px !important; }
+  .chain-compact-title { margin: 20px 24px 0; font-size: 28px; line-height: 36px; }
+}
+
 .hotel-network {
   box-sizing: border-box;
   position: relative;
@@ -28,23 +62,20 @@
   text-overflow: ellipsis;
 }
 .hotel-menu__trigger > svg { flex: none; }
-.hotel-header__row--mobile .hotel-header__identity { min-width: 0; }
-.hotel-header__row--mobile .hotel-header__identity > a { min-width: 0; max-width: 100%; }
+.hotel-header__row--mobile .hotel-header__identity { flex: 0 1 auto; min-width: 0; }
+.hotel-header__row--mobile .hotel-header__identity > a { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .hotel-header__row--mobile .hotel-header__identity img {
   max-width: 100%;
   object-fit: contain;
   object-position: left center;
 }
 .hotel-header__row--mobile .hotel-header__actions {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  justify-self: stretch;
-  justify-content: space-between;
+  flex: none;
+  margin-left: auto;
 }
 .hotel-header__row--mobile .hotel-header__login--mobile {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
+  flex: none;
+  white-space: nowrap;
 }
 .hotel-header__row--mobile .hotel-menu {
   position: static;
