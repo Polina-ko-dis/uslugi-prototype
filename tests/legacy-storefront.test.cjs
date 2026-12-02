@@ -1,0 +1,144 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+function storefront(width = 390, options = {}) {
+  const storage = new Map(), pending = new Map();
+  if (options.hotelId) storage.set('uslugi-chain-next-hotel',options.hotelId);
+  let nextTimer = 0;
+  const document = { body: { dataset: { page: options.page || 'main', device: 'desktop' }, style: {} }, activeElement: null,
+    dialogs: [], nodes: {}, querySelectorAll() { return this.dialogs; }, querySelector(selector) { return this.nodes[selector] || null; }, addEventListener() {}, removeEventListener() {} };
+  const context = vm.createContext({ Date, Intl, URL, URLSearchParams, innerWidth: width, document,
+    location: { search: '?ab=off&pop=1', href: 'http://127.0.0.1:3010/chain/next/MainDesktop.html?ab=off&pop=1', assign(value) { this.destination = value; } },
+    localStorage: { getItem: key => storage.get(key) || null, setItem: (key,value) => storage.set(key,value) },
+    addEventListener() {}, scrollTo() {}, ChainVersion: { toggle() {} },
+    DC: { DCLogic: class { constructor() { this.state = {}; } setState(patch) { Object.assign(this.state,patch); } } },
+    setTimeout(fn) { const id = ++nextTimer; pending.set(id,fn); return id; }, clearTimeout(id) { pending.delete(id); }
+  });
+  context.window = context;
+  for (const file of ['catalog.js','locale-data.js','storefront.js']) vm.runInContext(fs.readFileSync(path.join(__dirname,'../chain/next',file),'utf8'),context);
+  if (!options.initial && context.Legacy.state.localeOpen === 'hotel') context.Legacy.close();
+  return { app: context, view: () => new context.LegacyComponent().renderVals(), flush() { for (const [id,fn] of [...pending]) { pending.delete(id); fn(); } } };
+}
+
+test('main starts with the hotel picker over five skeleton cards, including for a remembered hotel', () => {
+  const { app, view } = storefront(390,{ initial: true, hotelId: '3' });
+  assert.equal(app.Legacy.state.localeOpen,'hotel');
+  assert.equal(app.Legacy.state.hotelId,'3');
+  assert.equal(view().skeletonVisible,true);
+  assert.equal(view().catalogVisible,false);
+  assert.equal(view().storefrontReady,false);
+  assert.equal(view().backgroundInert,true);
+  assert.equal(view().skeletonCards.length,5);
+});
+
+test('choosing a hotel reveals the catalog and reopening the picker keeps the loaded background', () => {
+  const { app, view } = storefront(390,{ initial: true });
+  view().localeOptions.find(option => option.label === 'Отель 2').pick();
+  assert.equal(app.localStorage.getItem('uslugi-chain-next-hotel'),'2');
+  assert.equal(view().localeOpen,false);
+  assert.equal(view().skeletonVisible,false);
+  assert.equal(view().catalogVisible,true);
+  view().openHotel();
+  assert.equal(view().localeOpen,true);
+  assert.equal(view().skeletonVisible,false);
+  assert.equal(view().catalogVisible,true);
+});
+
+test('dismissing the initial hotel picker reveals the catalog and focuses the new hotel button', () => {
+  const harness = storefront(390,{ initial: true }), { app, view } = harness, doc = app.document;
+  const hotel = { isConnected: true, focus() { doc.activeElement = hotel; } };
+  const modal = { contains(node) { return node === modal; }, focus() { doc.activeElement = modal; } };
+  doc.dialogs = [modal]; app.Legacy.syncFocus(); harness.flush();
+  doc.nodes['.legacy-header__hotel'] = hotel;
+  app.Legacy.close(); doc.dialogs = []; app.Legacy.syncFocus(); harness.flush();
+  assert.equal(view().skeletonVisible,false);
+  assert.equal(view().catalogVisible,true);
+  assert.equal(doc.activeElement,hotel);
+});
+
+test('service, cart and confirmation deep links bypass the initial hotel skeleton', () => {
+  for (const page of ['service','cart','success']) {
+    const { app, view } = storefront(390,{ initial: true, page });
+    new app.LegacyRoot().componentDidMount();
+    assert.equal(view().skeletonVisible,false,page);
+    assert.equal(view().storefrontReady,true,page);
+    assert.equal(app.Legacy.state.localeOpen,'',page);
+    assert.equal(app.Legacy.state.dialog,page === 'success' ? '' : page,page);
+  }
+});
+
+test('mobile date arrows advance by the six visible days without skipping a week', () => {
+  const { app, view } = storefront();
+  app.Legacy.openService('billiards');
+  const first = view().days[0].value;
+  view().dateNext();
+  assert.equal(view().days[0].value, app.Legacy.plusDays(first,6));
+  view().dateNext();
+  view().datePrev();
+  assert.equal(view().days[0].value, app.Legacy.plusDays(first,6));
+});
+
+test('desktop date arrows keep the twelve-day page size', () => {
+  const { app, view } = storefront(1440);
+  app.Legacy.openService('billiards');
+  const first = view().days[0].value;
+  view().dateNext();
+  assert.equal(view().days[0].value, app.Legacy.plusDays(first,12));
+});
+
+test('closing a nested guest form and cart restores the original cart opener', () => {
+  const harness = storefront(), { app } = harness, doc = app.document;
+  function element(children = []) {
+    const node = { isConnected: true, contains(other) { return children.includes(other); }, focus() { doc.activeElement = node; } };
+    return node;
+  }
+  const opener = element(), guestOpener = element(), cart = element([guestOpener]), guest = element();
+  doc.activeElement = opener;
+  app.Legacy.openCart(); doc.dialogs = [cart]; app.Legacy.syncFocus(); harness.flush();
+  doc.activeElement = guestOpener;
+  app.Legacy.openGuest(); doc.dialogs = [cart,guest]; app.Legacy.syncFocus(); harness.flush();
+  app.Legacy.close(); doc.dialogs = [cart]; app.Legacy.syncFocus(); harness.flush();
+  assert.equal(doc.activeElement,guestOpener);
+  app.Legacy.close(); doc.dialogs = []; guestOpener.isConnected = false; doc.activeElement = doc.body;
+  app.Legacy.syncFocus(); harness.flush();
+  assert.equal(doc.activeElement,opener);
+});
+
+test('checkout navigates to the matching confirmation route and keeps comparison parameters', () => {
+  const { app } = storefront();
+  app.CAT.cart.add('billiards','15:00',1,'2026-12-03');
+  app.Legacy.state.guest = { name: 'Тест', surname: 'Тестов' };
+  app.Legacy.checkout();
+  const url = new URL(app.location.destination);
+  assert.equal(url.pathname,'/chain/next/SuccessDesktop.html');
+  assert.equal(url.searchParams.get('ab'),'off');
+  assert.equal(url.searchParams.get('pop'),'1');
+  assert.equal(app.CAT.cart.lastOrder().total,2000);
+});
+
+test('a dialog keeps focus when the focused cart line is removed', () => {
+  const harness = storefront(), { app } = harness, doc = app.document;
+  const cart = { contains(node) { return node === cart; }, focus() { doc.activeElement = cart; } };
+  app.Legacy.openCart(); doc.dialogs = [cart]; app.Legacy.syncFocus(); harness.flush();
+  doc.activeElement = doc.body;
+  app.Legacy.syncFocus(); harness.flush();
+  assert.equal(doc.activeElement,cart);
+});
+
+test('tariff row amounts follow the guest counters and match the service total', () => {
+  const { app, view } = storefront();
+  const number = value => Number(value.replace(/\s/g,''));
+  app.Legacy.openService('aqua-zone');
+  view().slots[0].pick();
+  assert.deepEqual(Array.from(view().counters, counter => number(counter.amount)),[0,0]);
+  view().counters[0].increase();
+  view().counters[0].increase();
+  view().counters[1].increase();
+  assert.deepEqual(Array.from(view().counters, counter => number(counter.amount)),[4000,1000]);
+  assert.equal(view().counters.reduce((total,counter) => total + number(counter.amount),0),number(view().serviceAmount));
+  view().counters[0].decrease();
+  assert.deepEqual(Array.from(view().counters, counter => number(counter.amount)),[2000,1000]);
+});

@@ -1,0 +1,66 @@
+{
+  "reference": "https://nemchinovka-park.services-catalog.travelline.ru/?providerId=7954",
+  "captured": "2026-12-02",
+  "assets": [
+    {
+      "file": "hotel-logo.png",
+      "source": "https://secure.travelline.ru/resource/thumb/2100x100/tli/7954/single"
+    },
+    {
+      "file": "aqua-zone-1.jpg",
+      "source": "https://ru-ibe.tlintegration.ru/resource/thumb/600x400/servicephoto/019f6cb3-5af8-7f3b-8471-1bdffa75e76a/01a2363f-7814-7aac-969d-51f0c83252cd/a/sm"
+    },
+    {
+      "file": "aqua-zone-2.jpg",
+      "source": "https://ru-ibe.tlintegration.ru/resource/thumb/600x400/servicephoto/019f6cb3-5af8-7f3b-8471-1bdffa75e76a/01a217c5-e600-789c-ab1a-23e436680adb/a/sm"
+    },
+    {
+      "file": "aqua-zone-3.jpg",
+      "source": "https://ru-ibe.tlintegration.ru/resource/thumb/600x400/servicephoto/019f6cb3-5af8-7f3b-8471-1bdffa75e76a/01a217c5-e4b5-77ec-a8b8-9d632ec90d96/a/sm"
+    },
+    {
+      "file": "aqua-zone-4.jpg",
+      "source": "https://ru-ibe.tlintegration.ru/resource/thumb/600x400/servicephoto/019f6cb3-5af8-7f3b-8471-1bdffa75e76a/01a217c9-13cb-7383-8d20-f741439fefd7/a/sm"
+    },
+    {
+      "file": "billiards-1.jpg",
+      "source": "https://ru-ibe.tlintegration.ru/resource/thumb/600x400/servicephoto/01a23214-c3e6-725a-a80d-0ae5b55c2092/01a23635-530c-7f9c-b917-bf079b68a25e/a/sm"
+    },
+    {
+      "file": "billiards-2.jpg",
+      "source": "https://ru-ibe.tlintegration.ru/resource/thumb/600x400/servicephoto/01a23214-c3e6-725a-a80d-0ae5b55c2092/01a23637-aaf4-77ee-bb4b-ef4133179eae/a/sm"
+    },
+    {
+      "file": "billiards-3.jpg",
+      "source": "https://ru-ibe.tlintegration.ru/resource/thumb/600x400/servicephoto/01a23214-c3e6-725a-a80d-0ae5b55c2092/01a23637-a851-7049-b494-1eff9898cd9f/a/sm"
+    },
+    {
+      "file": "billiards-4.jpg",
+      "source": "https://ru-ibe.tlintegration.ru/resource/thumb/600x400/servicephoto/01a23214-c3e6-725a-a80d-0ae5b55c2092/01a23637-ae22-7ac0-8d07-5f2c00ac906b/a/sm"
+    },
+    {
+      "file": "cooking-class-1.jpg",
+      "source": "https://ru-ibe.tlintegration.ru/resource/thumb/600x400/servicephoto/01a2363b-c215-7947-983a-ce83d780304b/01a2363c-4fc5-70c6-9d69-c67b08698864/a/sm"
+    },
+    {
+      "file": "no-photo.svg",
+      "source": "inline-svg:08b3ca5b1fe72f69"
+    },
+    {
+      "file": "ru.svg",
+      "source": "https://nemchinovka-park.services-catalog.travelline.ru/assets/ru.BQni19oj.svg"
+    },
+    {
+      "file": "themes/default.css",
+      "source": "https://nemchinovka-park.services-catalog.travelline.ru/themes/default.css"
+    },
+    {
+      "file": "themes/nemchinovka.css",
+      "source": "https://ru-ibe.tlintegration.ru/booking2/hotel/bf3/themes/7954-2.css?v=1796209440000"
+    },
+    {
+      "file": "aqua-zone-5.jpg",
+      "source": "https://ru-ibe.tlintegration.ru/resource/thumb/400x/servicephoto/019f6cb3-5af8-7f3b-8471-1bdffa75e76a/01a217c5-e643-7d48-adeb-cc927338b1f1/a/sm"
+    }
+  ]
+}

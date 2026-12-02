@@ -73,6 +73,15 @@
   var P = {};
   P.qs = qs;
   P.base = {
+    redesignVals() {
+      var version = window.ChainVersion, on = version.enabled;
+      return {
+        redesignAria: on ? 'true' : 'false',
+        toggleRedesign: version.toggle,
+        redesignTrack: 'position: relative; width: 34px; height: 18px; border-radius: 999px; background: ' + (on ? this.acc() : '#C9C9CE'),
+        redesignKnob: 'position: absolute; top: 2px; left: ' + (on ? '18px' : '2px') + '; width: 14px; height: 14px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25)'
+      };
+    },
     headerControlStyle(open) {
       var theme = this.theme(), radius = theme.radiusBtn;
       return 'height: 44px; padding: 0 10px 0 12px; border: 0; border-radius: ' + (radius == null ? 999 : radius) + 'px; font: inherit; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px; cursor: pointer; ' + (open ? 'background: ' + theme.accentBg + '; color: ' + theme.accentText : 'background: #F4F3EF; color: var(--tx)');

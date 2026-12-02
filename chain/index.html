@@ -2,10 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script src="chain-version.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Услуги — прототип</title>
 <script>
 (function () {
+  if (window.ChainVersion.redirecting) return;
   var w = Math.min(window.innerWidth, screen.width || window.innerWidth);
   var p = new URLSearchParams(location.search).get('device');
   var page = p === 'mobile' ? 'Main' : p === 'tablet' ? 'MainTablet' : p === 'desktop' ? 'MainDesktop'

@@ -1,0 +1,154 @@
+/* ALMA Text field / Filled + Select (1312:798, 1316:2010). */
+.hotel-network {
+  box-sizing: border-box;
+  position: relative;
+  width: min(1200px, calc(100% - 80px));
+  margin: 20px auto 0;
+  padding: 16px 24px;
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 6px 20px rgba(21, 22, 26, 0.04);
+}
+.hotel-network--mobile { width: calc(100% - 16px); padding: 16px; }
+
+.hotel-header__identity {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.hotel-header__identity > a { flex: none; }
+.hotel-header__actions { flex: 0 1 auto; align-items: center; min-width: 0; }
+.hotel-header__actions > :not(.hotel-menu) { flex: none; }
+.hotel-menu { position: relative; flex: 0 1 auto; min-width: 0; }
+.hotel-menu__trigger { max-width: 100%; white-space: nowrap; }
+.hotel-menu__trigger > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hotel-menu__trigger > svg { flex: none; }
+.hotel-header__row--mobile .hotel-header__identity { min-width: 0; }
+.hotel-header__row--mobile .hotel-header__identity > a { min-width: 0; max-width: 100%; }
+.hotel-header__row--mobile .hotel-header__identity img {
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+.hotel-header__row--mobile .hotel-header__actions {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: stretch;
+  justify-content: space-between;
+}
+.hotel-header__row--mobile .hotel-header__login--mobile {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+.hotel-header__row--mobile .hotel-menu {
+  position: static;
+  max-width: 100%;
+}
+.hotel-header__row--mobile .hotel-menu__list {
+  top: calc(100% + 8px);
+  left: auto;
+  right: 8px;
+  max-width: calc(100% - 28px);
+}
+.hotel-menu__list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 14px);
+  left: 0;
+  box-sizing: border-box;
+  width: 320px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--tx);
+  box-shadow: 0 18px 48px rgba(21,22,26,0.18), 0 0 0 1px rgba(21,22,26,0.05);
+}
+.hotel-menu__option {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: left;
+  cursor: pointer;
+}
+.hotel-menu__option[aria-checked="true"] { background: #F4F3EF; font-weight: 600; }
+.hotel-menu__option:hover { background: #F4F3EF; }
+.hotel-menu__trigger:focus-visible,
+.hotel-menu__option:focus-visible { outline: 2px solid #15161A; outline-offset: 2px; }
+
+.hotel-network__field {
+  position: relative;
+  display: block;
+  width: 320px;
+  max-width: 100%;
+  font-family: 'Noto Sans', system-ui, sans-serif;
+  font-weight: 400;
+}
+.hotel-network__label {
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: 13px;
+  color: #737880;
+  font-size: 12px;
+  line-height: 12px;
+  pointer-events: none;
+}
+.hotel-network__select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 16px 44px 4px 12px;
+  border: 1px solid #a7acb5;
+  border-radius: 4px;
+  background: #eff1f4;
+  color: #44484e;
+  -webkit-appearance: none;
+  appearance: none;
+  font: inherit;
+  font-size: 16px;
+  line-height: 20px;
+  letter-spacing: -0.5px;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+.hotel-network__select:hover { background-color: #fff; }
+.hotel-network__select:focus {
+  border-color: #0075ff;
+  outline: none;
+  background-color: #fff;
+  box-shadow: 0 0 0 1px #0075ff;
+}
+.hotel-network__chevron {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: block;
+  pointer-events: none;
+}
+.hotel-network--mobile .hotel-network__field { width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .hotel-network__select { transition: none; }
+}
