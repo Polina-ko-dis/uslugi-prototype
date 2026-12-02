@@ -24,7 +24,7 @@
     zoldol: { name: 'Золотая Долина', accent: '255,200,0', radius: '30px', font: 'Arial,sans-serif', logo: '../assets/c631464bff161dbfed48c1e6d5d1c142.png' }
   };
   const state = {
-    dialog: '', guestOpen: false, galleryOpen: false, localeOpen: initialHotelPicker ? 'hotel' : '', catalogLoading: initialHotelPicker, serviceId: C.services[0].id,
+    dialog: '', guestOpen: false, galleryOpen: false, localeOpen: initialHotelPicker ? 'hotel' : '', catalogLoading: false, serviceId: C.services[0].id,
     date: today, slot: '', qty: 1, adults: 0, children: 0, offset: 0, calendarOpen: false, imageIndex: 0,
     returnTo: '', editKey: '', editCount: 1, payOnSite: false, guest: null,
     guestDraft: { surname: '', name: '', phone: '+7', email: '', consent: false }, formError: '',
@@ -51,11 +51,10 @@
     openCart() { this.rememberFocus('cart'); this.set({ dialog: 'cart', returnTo: '' }); },
     close() {
       const layer = state.galleryOpen ? 'gallery' : state.guestOpen ? 'guest' : state.localeOpen ? 'locale' : state.dialog;
-      const initialHotel = state.localeOpen === 'hotel' && state.catalogLoading;
-      pendingFocus = initialHotel ? '.legacy-header__hotel' : openers[layer];
+      pendingFocus = openers[layer] || (layer === 'locale' && state.localeOpen === 'hotel' ? '.legacy-header__hotel' : null);
       if (state.galleryOpen) this.set({ galleryOpen: false });
       else if (state.guestOpen) this.set({ guestOpen: false });
-      else if (state.localeOpen) this.set({ localeOpen: '', ...(state.localeOpen === 'hotel' ? { hotelDraftId: state.hotelId } : {}), ...(initialHotel ? { catalogLoading: false } : {}) });
+      else if (state.localeOpen) this.set({ localeOpen: '', ...(state.localeOpen === 'hotel' ? { hotelDraftId: state.hotelId } : {}) });
       else this.set({ dialog: state.dialog === 'service' ? state.returnTo : '', returnTo: '' });
     },
     confirmHotel() {

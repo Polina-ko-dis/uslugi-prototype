@@ -23,25 +23,27 @@ function storefront(width = 390, options = {}) {
   return { app: context, view: () => new context.LegacyComponent().renderVals(), flush() { for (const [id,fn] of [...pending]) { pending.delete(id); fn(); } } };
 }
 
-test('main starts with the hotel picker over five skeleton cards, including for a remembered hotel', () => {
+test('main starts with the hotel picker over the loaded catalog, including for a remembered hotel', () => {
   const { app, view } = storefront(390,{ initial: true, hotelId: '3' });
   assert.equal(app.Legacy.state.localeOpen,'hotel');
   assert.equal(app.Legacy.state.hotelId,'3');
-  assert.equal(view().skeletonVisible,true);
-  assert.equal(view().catalogVisible,false);
-  assert.equal(view().storefrontReady,false);
+  assert.equal(view().skeletonVisible,false);
+  assert.equal(view().catalogVisible,true);
+  assert.equal(view().storefrontReady,true);
   assert.equal(view().backgroundInert,true);
-  assert.equal(view().skeletonCards.length,5);
+  assert.equal(view().storefrontBusy,'false');
+  assert.equal(view().cards.length,4);
 });
 
-test('choosing a hotel reveals the catalog and reopening the picker keeps the loaded background', () => {
+test('confirming a hotel and reopening the picker keep the loaded catalog background', () => {
   const { app, view } = storefront(390,{ initial: true });
   assert.equal(view().hotelConfirmDisabled,true);
   view().localeOptions.find(option => option.label === 'Отель 2').pick();
   assert.equal(app.localStorage.getItem('uslugi-chain-next-hotel'),null);
   assert.equal(view().hotelText,'Отель сети');
   assert.equal(view().localeOpen,true);
-  assert.equal(view().skeletonVisible,true);
+  assert.equal(view().skeletonVisible,false);
+  assert.equal(view().catalogVisible,true);
   assert.equal(view().localeOptions.find(option => option.label === 'Отель 2').checked,'true');
   assert.equal(view().hotelConfirmDisabled,false);
   view().confirmHotel();
@@ -76,12 +78,13 @@ test('an empty or invalid hotel choice cannot be confirmed', () => {
     assert.equal(view().hotelConfirmDisabled,true);
     view().confirmHotel();
     assert.equal(view().localeOpen,true);
-    assert.equal(view().skeletonVisible,true);
+    assert.equal(view().skeletonVisible,false);
+    assert.equal(view().catalogVisible,true);
     assert.equal(app.Legacy.state.hotelId,hotelId);
   }
 });
 
-test('dismissing the initial hotel picker reveals the catalog and focuses the new hotel button', () => {
+test('dismissing the initial hotel picker keeps the catalog and focuses the hotel button', () => {
   const harness = storefront(390,{ initial: true }), { app, view } = harness, doc = app.document;
   const hotel = { isConnected: true, focus() { doc.activeElement = hotel; } };
   const modal = { contains(node) { return node === modal; }, focus() { doc.activeElement = modal; } };
@@ -93,7 +96,7 @@ test('dismissing the initial hotel picker reveals the catalog and focuses the ne
   assert.equal(doc.activeElement,hotel);
 });
 
-test('service, cart and confirmation deep links bypass the initial hotel skeleton', () => {
+test('service, cart and confirmation deep links do not auto-open the hotel picker', () => {
   for (const page of ['service','cart','success']) {
     const { app, view } = storefront(390,{ initial: true, page });
     new app.LegacyRoot().componentDidMount();
