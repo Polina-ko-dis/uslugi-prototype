@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Заказ подтвержден — планшет</title>
+<link rel="stylesheet" href="success-mini-card.css?v=mini-spacing1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
+<style data-pay-states="1">
+body{margin:0}
+@keyframes pay-spin{to{transform:rotate(360deg)}}
+.pay-spin{animation:pay-spin .9s linear infinite}
+@keyframes pay-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.pay-pulse{animation:pay-pulse 1.4s ease-in-out infinite}
+@keyframes sk-wave{from{background-position:100% 0}to{background-position:0 0}}
+.sk{background:linear-gradient(90deg,#EDECE8 0%,#EDECE8 35%,#F7F6F3 50%,#EDECE8 65%,#EDECE8 100%) 0 0/300% 100%;animation:sk-wave 1.6s linear infinite}
+@media (prefers-reduced-motion: reduce){.sk,.pay-pulse{animation:none}.pay-spin{animation-duration:2.4s}}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+.hs{scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+@keyframes sx-open{from{clip-path:inset(0 0 0 calc(100% - 52px) round 999px)}to{clip-path:inset(0 0 0 0 round 999px)}}
+.sx{animation:sx-open .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes sx-close{from{clip-path:inset(0 0 0 0 round 999px);opacity:1}to{clip-path:inset(0 0 0 calc(100% - 52px) round 999px);opacity:0.4}}
+.sx.sx-closing{animation:sx-close .22s cubic-bezier(.4,0,.6,1) forwards}
+.sx input::placeholder{color:#7A7C82}
+.chip{transition:transform .2s ease,box-shadow .2s ease}
+.chip:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(21,22,26,0.08)}
+.chip:active{transform:scale(0.97)}
+.chip .ic{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.chip:hover .ic{transform:scale(1.08) rotate(-8deg)}
+.chip:focus-visible{outline:2px solid #15161A;outline-offset:2px}
+.card{transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(21,22,26,0.10)}
+@keyframes ov-in{from{opacity:0}to{opacity:1}}
+@keyframes dlg-in{from{transform:translate(-50%,-48%) scale(.97);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+@keyframes drw-in{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.ov{animation:ov-in .25s ease-out both}
+.dlg{animation:dlg-in .3s cubic-bezier(.2,.8,.2,1) both}
+.drw{animation:drw-in .32s cubic-bezier(.2,.8,.2,1) both}
+textarea::placeholder{color:#7A7C82}
+</style>
+<style>html,body{height:100%;margin:0}#app{height:100vh;height:100dvh;overflow:hidden}dc-host{display:contents}</style>
+</head>
+<body>
+<div id="app"></div>
+<template data-dc="SuccessTablet">
+<div style="width: 100%; height: 100%; position: relative; overflow: hidden; background: {{pageBg}}; font-family: {{fontFamily}}; --tx: {{textColor}}; color: var(--tx)">
+<div class="hs" style="height: 100%; overflow-y: auto; padding-bottom: 48px; box-sizing: border-box">
+<sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+<header style="position: relative; z-index: 5; display: flex; flex-direction: column; padding: 14px 0; background: {{blockBg}}; border-bottom: 1px solid #EDEBE6; border-bottom-left-radius: {{rBlock}}; border-bottom-right-radius: {{rBlock}}">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 32px">
+<a href="MainTablet.html" aria-label="{{logoAlt}} — на главную" style="display: flex; align-items: center; height: 44px"><img src="{{logo}}" alt="{{logoAlt}}" style="height: {{logoH}}; width: auto; display: block"></a>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{toggleMenu}}" aria-haspopup="true" aria-expanded="{{menuExpanded}}" aria-label="Язык и валюта" style="{{globeStyle}}"><span>{{langCode}} · {{curSym}}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="{{chevStyle}}" fill="currentColor" data-alma="ai_arrow-down_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 16.5L5 9.5L6.5 8L12 13.5L17.5 8L19 9.5L12 16.5Z"/></svg></button>
+<a href="#login" style="height: 44px; padding: 0 14px 0 12px; border-radius: {{rBtnRound}}; background: #F4F3EF; color: var(--tx); display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_guest-avatar_24"><path d="M12 12C14.7625 12 17 9.7625 17 7C17 4.2375 14.7625 2 12 2C9.2375 2 7 4.2375 7 7C7 9.7625 9.2375 12 12 12ZM12 14.5C8.6625 14.5 2 16.175 2 19.5V22H22V19.5C22 16.175 15.3375 14.5 12 14.5Z"/></svg>Войти</a>
+</div>
+</div>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Язык и валюта" style="position: absolute; z-index: 30; top: 68px; right: 32px; width: 340px; box-sizing: border-box; background: #FFFFFF; border-radius: 24px; box-shadow: 0 18px 48px rgba(21,22,26,0.18), 0 0 0 1px rgba(21,22,26,0.05); padding: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="padding: 10px 12px 6px; font-size: 12px; line-height: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #63656B">Валюта</span>
+<sc-for list="{{curs}}" as="c" hint-placeholder-count="4">
+<button type="button" onClick="{{c.pick}}" style="{{c.style}}"><span style="width: 28px; height: 28px; border-radius: 999px; background: #F4F3EF; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px">{{c.sym}}</span><span style="flex: 1">{{c.code}}</span><sc-if value="{{c.sel}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="{{icAcc}}" data-alma="ai_check_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 18L4 13L5.5 11.5L9 15L18.5 5.5L20 7L9 18Z"/></svg></sc-if></button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; border-left: 1px solid #EEECE7; padding-left: 4px">
+<span style="padding: 10px 12px 6px; font-size: 12px; line-height: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #63656B">Язык</span>
+<sc-for list="{{langs}}" as="l" hint-placeholder-count="4">
+<button type="button" onClick="{{l.pick}}" style="{{l.style}}"><span style="flex: 1">{{l.name}}</span><sc-if value="{{l.sel}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="{{icAcc}}" data-alma="ai_check_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 18L4 13L5.5 11.5L9 15L18.5 5.5L20 7L9 18Z"/></svg></sc-if></button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</header>
+<main style="width: calc(100% - 64px); margin: 0 auto; padding-top: 40px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 8px">
+<div style="display: flex; align-items: center; gap: 16px">
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ true }}"><span style="flex: none; width: 56px; height: 56px; border-radius: 999px; background: #1E9E5A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(30,158,90,0.28)"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_check_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 18L4 13L5.5 11.5L9 15L18.5 5.5L20 7L9 18Z"/></svg></span></sc-if><sc-if value="{{isWaiting}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 56px; height: 56px; border-radius: 999px; background: #FDF0D5; color: #8A5300; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></sc-if><sc-if value="{{isChecking}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 56px; height: 56px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{secBg}}; color: {{icAcc}}"><svg class="pay-spin" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" opacity="0.22"></circle><path d="M21 12a9 9 0 0 0-9-9"></path></svg></span></sc-if><sc-if value="{{isFail}}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 56px; height: 56px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: #D8443A; color: #FFFFFF; box-shadow: 0 6px 16px rgba(216,68,58,0.28)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 4.5v9.5"></path><path d="M12 19.5h.01"></path></svg></span></sc-if>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<h1 style="margin: 0; font-size: 28px; line-height: 32px; font-weight: 400">{{title}}</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 400; color: #4A4C52">{{subtitle}}</p>
+</div>
+</div>
+<sc-if value="{{showBack}}" hint-placeholder-val="{{ true }}"><a href="MainTablet.html" style="flex: none; height: 44px; padding: 0 24px; border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px">Назад к услугам</a></sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ true }}"><section aria-label="Заказчик" style="background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); padding: 20px; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start">
+<span style="width: 40px; height: 40px; border-radius: 999px; background: #F4F3EF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_email_24"><path d="M14.3 14.39L22 9V18C22 18.5304 21.7893 19.0391 21.4142 19.4142C21.0391 19.7893 20.5304 20 20 20H4C3.46957 20 2.96086 19.7893 2.58579 19.4142C2.21071 19.0391 2 18.5304 2 18V9L9.7 14.39C10.3735 14.8634 11.1767 15.1174 12 15.1174C12.8233 15.1174 13.6265 14.8634 14.3 14.39ZM20 4H4C3.46957 4 2.96086 4.21071 2.58579 4.58579C2.21071 4.96086 2 5.46957 2 6V7L9.7 12.39C10.3735 12.8634 11.1767 13.1174 12 13.1174C12.8233 13.1174 13.6265 12.8634 14.3 12.39L22 7V6C22 5.46957 21.7893 4.96086 21.4142 4.58579C21.0391 4.21071 20.5304 4 20 4Z"/></svg></span>
+<p style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 400; color: #4A4C52; text-wrap: pretty">Иван Иванович, благодарим за выбор! Подтверждение бронирования отправили на <strong style="font-weight: 600; color: var(--tx)">ivanov_ivan@guest.mail</strong></p>
+</section></sc-if>
+<section aria-label="Оплата" style="background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.5px">Оплата</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="{{pillStyle}}">{{pillText}}</span>
+<span style="font-size: 20px; line-height: 24px; font-weight: 600; letter-spacing: -0.5px; white-space: nowrap">{{orderTotal}}</span>
+</div>
+</div>
+<sc-if value="{{failAlert}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: {{rInner}}; background: #FDF1F0; box-shadow: inset 0 0 0 1px #F3C4BF; color: #A8261D"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; margin-top: 0" fill="currentColor" data-alma="ai_warning_24"><path d="M11.5 14.8233L10.5288 9.82333C10.5288 9.42551 10.6869 9.04397 10.9682 8.76267C11.2495 8.48137 11.631 8.32333 12.0288 8.32333C12.4266 8.32333 12.8082 8.48137 13.0895 8.76267C13.3708 9.04397 13.5288 9.42551 13.5288 9.82333L12.5 14.8233H11.5Z"/><path d="M12 18.8233C11.7033 18.8233 11.4133 18.7354 11.1666 18.5705C10.92 18.4057 10.7277 18.1714 10.6142 17.8974C10.5006 17.6233 10.4709 17.3217 10.5288 17.0307C10.5867 16.7397 10.7296 16.4725 10.9393 16.2627C11.1491 16.0529 11.4164 15.91 11.7074 15.8522C11.9983 15.7943 12.2999 15.824 12.574 15.9375C12.8481 16.051 13.0824 16.2433 13.2472 16.49C13.412 16.7367 13.5 17.0267 13.5 17.3233C13.5 17.7212 13.342 18.1027 13.0607 18.384C12.7794 18.6653 12.3978 18.8233 12 18.8233Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M10.2442 3.04228C11.0022 1.65255 12.9978 1.65255 13.7558 3.04228L22.3867 18.8656C23.1137 20.1984 22.149 21.8233 20.6309 21.8233H3.36908C1.85096 21.8233 0.886337 20.1984 1.61329 18.8656L10.2442 3.04228ZM3.36908 19.8233L12 3.99998L20.6309 19.8233H3.36908Z"/></svg><span style="font-size: 14px; line-height: 20px; font-weight: 400">{{failText}}</span></div></sc-if>
+<sc-if value="{{checkNote}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: {{rInner}}; background: #F4F3EF"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; color: #63656B" fill="currentColor" data-alma="ai_time_24"><path d="M12 2C10.0222 2 8.08879 2.58649 6.4443 3.6853C4.79981 4.78412 3.51809 6.3459 2.76121 8.17317C2.00433 10.0004 1.8063 12.0111 2.19215 13.9509C2.578 15.8907 3.53041 17.6725 4.92894 19.0711C6.32746 20.4696 8.10929 21.422 10.0491 21.8079C11.9889 22.1937 13.9996 21.9957 15.8268 21.2388C17.6541 20.4819 19.2159 19.2002 20.3147 17.5557C21.4135 15.9112 22 13.9778 22 12C22 10.6868 21.7413 9.38642 21.2388 8.17317C20.7363 6.95991 19.9997 5.85752 19.0711 4.92893C18.1425 4.00035 17.0401 3.26375 15.8268 2.7612C14.6136 2.25866 13.3132 2 12 2ZM12 20C10.4178 20 8.87104 19.5308 7.55544 18.6518C6.23985 17.7727 5.21447 16.5233 4.60897 15.0615C4.00347 13.5997 3.84504 11.9911 4.15372 10.4393C4.4624 8.88743 5.22433 7.46197 6.34315 6.34315C7.46197 5.22433 8.88743 4.4624 10.4393 4.15372C11.9911 3.84504 13.5997 4.00346 15.0615 4.60896C16.5233 5.21447 17.7727 6.23984 18.6518 7.55544C19.5308 8.87103 20 10.4177 20 12C20 14.1217 19.1572 16.1566 17.6569 17.6569C16.1566 19.1571 14.1217 20 12 20ZM16.21 14.64L15.35 15.87L11.25 13V6H12.75V12.22L16.21 14.64Z"/></svg><span style="font-size: 14px; line-height: 20px; font-weight: 400; color: #4A4C52; text-wrap: pretty">Не закрывайте страницу — подтверждение займёт не больше 15 минут. Письмо с бронированием придёт на почту.</span></div></sc-if>
+<sc-if value="{{canRetry}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{retry}}" style="height: 44px; padding: 0 24px; border: 0; border-radius: {{rBtnRound}}; background: {{accent}}; color: {{accentText}}; font: inherit; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; cursor: pointer">{{retryLabel}}</button></sc-if>
+<sc-if value="{{pending}}" hint-placeholder-val="{{ false }}">
+<button type="button" style="height: 44px; padding: 0 24px; border: 0; border-radius: {{rBtnRound}}; background: {{accent}}; color: {{accentText}}; font: inherit; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; cursor: pointer">Оплатить {{orderTotal}}</button>
+</sc-if>
+</section>
+</div>
+<section aria-label="Состав заказа" style="background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); padding: 8px 20px; display: flex; flex-direction: column">
+<div style="padding: 12px 0; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.5px">Состав заказа</div>
+<div class="order-mini-cards" role="list">
+<sc-for list="{{orderLines}}" as="l"><article class="order-mini-card" role="listitem">
+<img class="order-mini-card__image" src="{{l.img}}" alt="">
+<div class="order-mini-card__content">
+<p class="order-mini-card__title">{{l.name}}</p>
+<div class="order-mini-card__properties"><sc-for list="{{l.properties}}" as="property"><span class="order-mini-card__property">{{property}}</span></sc-for></div>
+<div class="order-mini-card__price"><span>{{l.price}}</span><sc-if value="{{l.currency}}"><span class="order-mini-card__currency">{{l.currency}}</span></sc-if></div>
+</div>
+</article></sc-for>
+</div>
+</section>
+</div>
+</main>
+</sc-if>
+<sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: relative; z-index: 5; display: flex; flex-direction: column; padding: 14px 0; background: {{blockBg}}; border-bottom: 1px solid #EDEBE6; border-bottom-left-radius: {{rBlock}}; border-bottom-right-radius: {{rBlock}}"><div style="display: flex; align-items: center; justify-content: space-between; padding: 0 32px"><span class="sk" style="display: block; flex: none; width: 120px; height: 34px; border-radius: 8px"></span><div style="display: flex; gap: 8px"><span class="sk" style="display: block; flex: none; width: 84px; height: 44px; border-radius: {{rBtnRound}}"></span><span class="sk" style="display: block; flex: none; width: 96px; height: 44px; border-radius: {{rBtnRound}}"></span></div></div></div><main aria-busy="true" style="width: calc(100% - 64px); margin: 0 auto; padding-top: 40px; display: flex; flex-direction: column; gap: 28px"><span class="sr-only" role="status">Загружаем статус оплаты</span><div style="display: flex; align-items: center; gap: 16px; padding: 0 8px"><span class="sk" style="display: block; flex: none; width: 56px; height: 56px; border-radius: 999px"></span><span style="display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1"><span class="sk" style="display: block; flex: none; width: min(420px, 70%); height: 30px; border-radius: 10px"></span><span class="sk" style="display: block; flex: none; width: 140px; height: 14px; border-radius: 7px"></span></span></div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start"><div style="background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); padding: 20px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; justify-content: space-between"><span class="sk" style="display: block; flex: none; width: 72px; height: 16px; border-radius: 8px"></span><span class="sk" style="display: block; flex: none; width: 150px; height: 32px; border-radius: 999px"></span></div><div style="display: flex; align-items: center; justify-content: space-between"><span class="sk" style="display: block; flex: none; width: 110px; height: 14px; border-radius: 7px"></span><span class="sk" style="display: block; flex: none; width: 96px; height: 22px; border-radius: 8px"></span></div><span class="sk" style="display: block; flex: none; width: 100%; height: 68px; border-radius: {{rInner}}"></span></div><div style="background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); padding: 8px 20px; display: flex; flex-direction: column"><div style="padding: 14px 0 8px"><span class="sk" style="display: block; flex: none; width: 132px; height: 16px; border-radius: 8px"></span></div><div style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 0 14px; border-bottom: 1px solid #EEECE7"><span class="sk" style="display: block; flex: none; width: 56px; height: 56px; border-radius: 14px"></span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1"><span class="sk" style="display: block; flex: none; width: 62%; height: 16px; border-radius: 8px"></span><span class="sk" style="display: block; flex: none; width: 44%; height: 14px; border-radius: 7px"></span><span class="sk" style="display: block; flex: none; width: 52%; height: 14px; border-radius: 7px"></span></span><span class="sk" style="display: block; flex: none; width: 64px; height: 18px; border-radius: 8px"></span></div><div style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 0 14px"><span class="sk" style="display: block; flex: none; width: 56px; height: 56px; border-radius: 14px"></span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1"><span class="sk" style="display: block; flex: none; width: 62%; height: 16px; border-radius: 8px"></span><span class="sk" style="display: block; flex: none; width: 44%; height: 14px; border-radius: 7px"></span><span class="sk" style="display: block; flex: none; width: 52%; height: 14px; border-radius: 7px"></span></span><span class="sk" style="display: block; flex: none; width: 64px; height: 18px; border-radius: 8px"></span></div></div></div></main></sc-if>
+
+</div>
+</div>
+</template>
+<script type="text/x-dc-logic" data-dc="SuccessTablet" data-props='{"accent":{"editor":"color","default":"#1B5EB2","options":["#1B5EB2","#15161A","#E2572B","#1F7A55"]},"showMenu":{"editor":"boolean","default":false},"payment":{"editor":"enum","default":"paid","options":["paid","pending","hotel"]},"status":{"editor":"enum","default":"confirmed","options":["confirmed","loading","checking","failed","failedFinal"]},"$preview":{"width":834,"height":1194}}'>
+class Component extends DCLogic {
+themesAll() {
+return {
+default: { name: 'Дефолтный', accentBg: '#1B5EB2', accentText: '#FFFFFF', pageBg: '#F4F3EF', blockBg: '#FFFFFF', radiusBtn: null, radiusCard: 24, font: "'Noto Sans', system-ui, sans-serif", text: '#15161A', cardBg: '#FFFFFF', hotel: 'Услуги и сервисы', logo: 'assets/71f2b8ba869ca24ce665ae6a8b5d5182.svg', logoAlt: 'Логотип отеля', logoH: 34, photo: 'assets/194c581a51832f8d117efe20ac6d059e.webp', photoPos: '50% 60%' },
+cosmos: { name: 'Cosmos', accentBg: '#00A5B5', accentText: '#FFFFFF', pageBg: '#FFFFFF', blockBg: '#FFFFFF', radiusBtn: 2, radiusCard: 4, font: "'Circe', Arial, sans-serif", text: '#323232', cardBg: '#FFFFFF', hotel: 'Услуги в гостинице «Космос»', logo: 'assets/e61c0e74ae9b8b9fc548604cdf741b10.png', logoAlt: 'Cosmos Москва ВДНХ', logoH: 34, photo: 'assets/17814eb412adbe740e438842d121f330.jpg', photoPos: '50% 38.4305%' },
+ohta: { name: 'Охта Парк', accentBg: '#006738', accentText: '#FFFFFF', pageBg: '#FFFFFF', blockBg: '#FFFFFF', radiusBtn: 10, radiusCard: 20, font: "'Montserrat', system-ui, sans-serif", text: '#000000', cardBg: '#F9FAF9', hotel: 'Услуги курорта «Охта Парк»', logo: 'assets/49695d9890919d24f3b1c1a6d0a47f86.svg', logoAlt: 'Охта Парк', logoH: 40, photo: 'assets/7f883da43b7e27ddcb0e290435b1fb65.webp', photoPos: '50% 55%' },
+territoria: { name: 'Территория', accentBg: '#986E61', accentText: '#FFFFFF', pageBg: '#FFFFFF', blockBg: '#FFFFFF', radiusBtn: 999, radiusCard: 0, font: "'Roboto', system-ui, sans-serif", text: '#1C2631', cardBg: '#FFFFFF', hotel: 'Услуги глэмпинга «Территория»', logo: 'assets/af765d90b6cbb1f7f82594328f1058f7.png', logoAlt: 'Глэмпинг Территория', logoH: 26, photo: 'assets/4a9cd242cf35a8a207249a4f60d8e155.webp', photoPos: '50% 72%' },
+zoldol: { name: 'Золотая Долина', accentBg: '#FFC800', accentText: '#3F4E5F', pageBg: '#FFFFFF', blockBg: '#FFFFFF', radiusBtn: 999, radiusCard: 30, font: "'Roboto', system-ui, sans-serif", text: '#000000', cardBg: '#FFFFFF', hotel: 'Услуги курорта «Золотая Долина»', logo: 'assets/c631464bff161dbfed48c1e6d5d1c142.png', logoAlt: 'Золотая долина', logoH: 36, photo: 'assets/da8651ce8e6beb681775930db4c3e6a6.webp', photoPos: '50% 50%' }
+};
+}lsGet(k) { return window.P.lsGet(k); }
+succTheme() {
+const all = this.themesAll();
+const id = this.lsGet('uslugi-chain-theme') || this.props.theme || 'default';
+const scope = this.lsGet('uslugi-chain-scope') || this.props.styleScope || 'accent';
+const D = { ...all.default, accentBg: this.props.accent ?? all.default.accentBg };
+const T = all[id] || D;
+const H = all[id] || all.default;
+const t = id === 'default' ? D : scope === 'all' ? { ...D, ...T } : { ...D, accentBg: T.accentBg, accentText: T.accentText };
+const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const tint = (p) => '#' + rgb(t.accentBg).map((v) => Math.round(255 - (255 - v) * p).toString(16).padStart(2, '0')).join('');
+const lum = (h) => rgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+// same hue, lower lightness until the contrast is reached (as deepen() on the main screens)
+const deepen = (hex, bg, min) => {
+if (contrast(hex, bg) >= min) return hex;
+const [r, g, b] = rgb(hex).map((v) => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0, s = 0; const l0 = (mx + mn) / 2;
+if (d) { s = l0 > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+const hex3 = (l) => { const a = s * Math.min(l, 1 - l); const f = (k) => { const m = (k + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(m - 3, 9 - m, 1)))); }; return '#' + [f(0), f(8), f(4)].map((v) => v.toString(16).padStart(2, '0')).join(''); };
+for (let l = l0; l > 0; l -= 0.01) { const c = hex3(l); if (contrast(c, bg) >= min) return c; }
+return hex3(0);
+};
+const rb = (d) => t.radiusBtn == null ? d : t.radiusBtn + 'px';
+return {
+themeId: id, scope, accent: t.accentBg, accentText: t.accentText, fontFamily: t.font, textColor: t.text, pageBg: t.pageBg, blockBg: t.blockBg,
+rBlock: t.radiusCard + 'px', rBtnRound: rb('999px'), rBtn16: rb('16px'), rBtn18: rb('18px'),
+secBg: tint(0.12), secLine: tint(0.3), secText: deepen(t.accentBg, tint(0.12), 4.5), icAcc: deepen(t.accentBg, tint(0.07), 3),
+logo: H.logo, logoAlt: H.logoAlt, logoH: H.logoH + 'px'
+};
+}
+hdr() {
+const st = this.state || {};
+const open = st.menu ?? (this.props.showMenu ?? false);
+const cur = st.cur || 'RUB';
+const lang = st.lang || 'ru';
+const item = 'width: 100%; min-height: 44px; padding: 0 10px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; line-height: 24px; font-weight: 400; color: #15161A; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; ';
+const curList = [['RUB', '₽'], ['USD', '$'], ['EUR', '€'], ['KZT', '₸']];
+const langList = [['ru', 'Русский', 'RU'], ['en', 'English', 'EN'], ['de', 'Deutsch', 'DE'], ['zh', '中文', 'ZH']];
+const on = 'background: #F4F3EF; font-weight: 600';
+const off = 'background: transparent; font-weight: 400';
+const curs = curList.map(([code, sym]) => ({ code, sym, sel: code === cur, style: item + (code === cur ? on : off), pick: () => this.setState({ cur: code }) }));
+const langs = langList.map(([id, name]) => ({ name, sel: id === lang, style: item + (id === lang ? on : off), pick: () => this.setState({ lang: id }) }));
+return {
+menuOpen: open,
+menuExpanded: open ? 'true' : 'false',
+toggleMenu: () => this.setState({ menu: !open }),
+curs, langs,
+curSym: curList.find((c) => c[0] === cur)[1],
+langCode: langList.find((l) => l[0] === lang)[2],
+globeStyle: 'height: 44px; padding: 0 10px 0 12px; border: 0; border-radius: ' + this.succTheme().rBtnRound + '; font: inherit; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px; cursor: pointer; ' + (open ? 'background: #15161A; color: #FFFFFF' : 'background: #F4F3EF; color: #15161A'),
+chevStyle: 'transition: transform .2s; transform: rotate(' + (open ? '180' : '0') + 'deg)'
+};
+}
+
+payVals(v) {
+const st = this.state || {};
+const q = (typeof window !== 'undefined' && window.P && window.P.qs) ? window.P.qs.get('status') : null;
+const s = st.pay || q || this.props.status || 'confirmed';
+const no = v.orderNo || '482317105-1';
+const total = v.orderTotal || '1 500 ₽';
+const fail = s === 'failed' || s === 'failedFinal';
+const waiting = s === 'confirmed' && v.pending;
+const base = 'height: 32px; padding: 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; ';
+const retry = () => {
+clearTimeout(this._payT);
+this.setState({ pay: 'loading' });
+this._payT = setTimeout(() => { this.setState({ pay: 'checking' }); this._payT = setTimeout(() => this.setState({ pay: 'confirmed' }), 4000); }, 1200);
+};
+const out = {
+loading: s === 'loading', ready: s !== 'loading', isDone: s === 'confirmed' && !waiting, isWaiting: waiting, isChecking: s === 'checking', isFail: fail, pending: waiting,
+showBack: s !== 'checking', canRetry: s === 'failed', failAlert: fail, checkNote: s === 'checking',
+retry, retryLabel: 'Повторить оплату ' + total, subtitle: '№ ' + no, dotCls: '',
+rInner: Math.max(0, parseInt(v.rBlock, 10) - 8) + 'px', title: waiting ? 'Заказ ожидает оплаты' : 'Заказ подтвержден'
+};
+if (s === 'checking') Object.assign(out, { title: 'Подтверждаем бронирование', pillText: 'Проверяем оплату', payNote: 'Картой онлайн', pillStyle: base + 'background: #E3EDFB; color: #1D4F8F', dotCls: 'pay-pulse' });
+if (fail) Object.assign(out, { title: 'Заказ не оформлен', pillText: 'Не оплачено', payNote: 'К оплате', pillStyle: base + 'background: #FDE8E6; color: #A8261D', failText: s === 'failed' ? 'Оплата заказа не прошла. Повторите попытку' : 'Оплата заказа не прошла' });
+return out;
+}
+renderVals() {
+const v = this.baseVals();
+return { ...v, ...this.payVals(v) };
+}
+baseVals() {
+const th = this.succTheme();
+const accent = th.accent;
+const payment = P.qs.get('payment') || this.props.payment || 'paid';
+const base = 'height: 32px; padding: 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; ';
+const map = {
+paid: { text: 'Оплачен онлайн', note: 'Картой онлайн', style: 'background: #DFF3E7; color: #17633B' },
+pending: { text: 'Ожидает оплаты', note: 'К оплате', style: 'background: #FDF0D5; color: #8A5300' },
+hotel: { text: 'Оплата на месте', note: 'При получении услуги', style: 'background: #FDF0D5; color: #8A5300' }
+};
+const s = payment === 'paid' ? map.paid : payment === 'pending' ? map.pending : map.hotel;
+return { ...this.hdr(), ...th, ...P.successVals(this, 'Tablet'), accent, pillText: s.text, payNote: s.note, pillStyle: base + s.style, pending: payment === 'pending' };
+}
+}
+P.mix(Component);
+</script>
+<script src="catalog.js"></script>
+<script src="proto-logic.js?v=mini-card1"></script>
+<script src="dc-runtime.js"></script>
+<script>DC.boot("SuccessTablet")</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Услуги — прототип</title>
+<script>
+(function () {
+  var w = Math.min(window.innerWidth, screen.width || window.innerWidth);
+  var p = new URLSearchParams(location.search).get('device');
+  var page = p === 'mobile' ? 'Main' : p === 'tablet' ? 'MainTablet' : p === 'desktop' ? 'MainDesktop'
+    : (w < 700 ? 'Main' : w < 1180 ? 'MainTablet' : 'MainDesktop');
+  // ?ab=a|b — вариант A/B-теста; без него обычный прототип с демо-панелью
+  var ab = new URLSearchParams(location.search).get('ab');
+  // ?pop=2|3 — вариант расположения подборки; без него основной (над блоком услуг)
+  var pop = new URLSearchParams(location.search).get('pop');
+  location.replace(page + '.html?ab=' + (ab === 'a' || ab === 'b' ? ab : 'off') + '&pop=' + (pop === '2' || pop === '3' ? pop : '1'));
+})();
+</script>
+</head>
+<body></body>
+</html>
