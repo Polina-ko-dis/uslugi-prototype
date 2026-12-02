@@ -36,7 +36,15 @@ test('main starts with the hotel picker over five skeleton cards, including for 
 
 test('choosing a hotel reveals the catalog and reopening the picker keeps the loaded background', () => {
   const { app, view } = storefront(390,{ initial: true });
+  assert.equal(view().hotelConfirmDisabled,true);
   view().localeOptions.find(option => option.label === 'Отель 2').pick();
+  assert.equal(app.localStorage.getItem('uslugi-chain-next-hotel'),null);
+  assert.equal(view().hotelText,'Отель сети');
+  assert.equal(view().localeOpen,true);
+  assert.equal(view().skeletonVisible,true);
+  assert.equal(view().localeOptions.find(option => option.label === 'Отель 2').checked,'true');
+  assert.equal(view().hotelConfirmDisabled,false);
+  view().confirmHotel();
   assert.equal(app.localStorage.getItem('uslugi-chain-next-hotel'),'2');
   assert.equal(view().localeOpen,false);
   assert.equal(view().skeletonVisible,false);
@@ -45,6 +53,32 @@ test('choosing a hotel reveals the catalog and reopening the picker keeps the lo
   assert.equal(view().localeOpen,true);
   assert.equal(view().skeletonVisible,false);
   assert.equal(view().catalogVisible,true);
+});
+
+test('dismissing a hotel draft preserves the confirmed hotel and restores its highlight on reopen', () => {
+  const { app, view } = storefront(390,{ hotelId: '1' });
+  view().openHotel();
+  view().localeOptions.find(option => option.label === 'Отель 3').pick();
+  assert.equal(view().hotelText,'Отель 1');
+  app.Legacy.close();
+  assert.equal(app.localStorage.getItem('uslugi-chain-next-hotel'),'1');
+  view().openHotel();
+  assert.equal(view().localeOptions.find(option => option.label === 'Отель 1').checked,'true');
+  assert.equal(view().localeOptions.find(option => option.label === 'Отель 3').checked,'false');
+  view().confirmHotel();
+  assert.equal(view().localeOpen,false);
+  assert.equal(view().hotelText,'Отель 1');
+});
+
+test('an empty or invalid hotel choice cannot be confirmed', () => {
+  for (const hotelId of ['', 'missing']) {
+    const { app, view } = storefront(390,{ initial: true, hotelId });
+    assert.equal(view().hotelConfirmDisabled,true);
+    view().confirmHotel();
+    assert.equal(view().localeOpen,true);
+    assert.equal(view().skeletonVisible,true);
+    assert.equal(app.Legacy.state.hotelId,hotelId);
+  }
 });
 
 test('dismissing the initial hotel picker reveals the catalog and focuses the new hotel button', () => {

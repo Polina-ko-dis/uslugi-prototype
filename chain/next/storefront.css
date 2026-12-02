@@ -162,6 +162,7 @@ dc-host { display: contents; }
 .legacy-slots + .legacy-description { margin-top: 1.5rem; }
 .legacy-dialog__footer { display: flex; align-items: center; gap: 2rem; min-height: 8rem; padding: 2rem 2.5rem; border-top: 1px solid rgb(var(--comp-line-color-default)); background: rgb(var(--popup-background-color)); }
 .legacy-dialog--cart .legacy-dialog__footer { padding: 2.5rem 2rem; }
+.legacy-hotel-picker__footer { justify-content: flex-end; }
 .legacy-summary { flex: 1; font-size: var(--c1-font-size); color: rgb(var(--comp-text-color-secondary)); }
 .legacy-dialog__footer .legacy-price { font-size: var(--h4-font-size,2.5rem); white-space: nowrap; }
 .legacy-cart__section { margin-block: 2.5rem; padding: 2rem; border: 1px solid rgb(var(--comp-line-color-default)); border-radius: var(--panel-border-radius); }
@@ -210,6 +211,7 @@ dc-host { display: contents; }
 .legacy-locale__text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.25; }
 .legacy-locale__text strong { margin-top: .5rem; font-size: inherit; line-height: 1.25; }
 @media (max-width:637px) {
+  .legacy-hotel-picker__footer .legacy-button { width: 100%; }
   .legacy-locale__grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .legacy-dialog__header { padding-inline: 2rem 7.5rem; }
   .legacy-dialog .legacy-dialog__header h2 { font-size: var(--h4-font-size); line-height: var(--h4-line-height); }

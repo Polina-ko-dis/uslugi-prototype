@@ -172,7 +172,13 @@
       <sc-if value="{{hotelPicker}}"><dc-import name="LegacyHotelPicker"></dc-import></sc-if>
       <sc-if value="{{localePreview}}"><dc-import name="LegacyLocalePreview"></dc-import></sc-if>`,
     LegacyHotelPicker: `
-      <div class="legacy-overlay legacy-overlay--nested" onClick="{{overlayClick}}"><section class="legacy-dialog legacy-dialog--small" role="dialog" aria-modal="true" aria-labelledby="locale-title" tabindex="-1" data-legacy-dialog="locale"><header class="legacy-dialog__header"><h2 id="locale-title">{{localeTitle}}</h2>${localeClose}</header><div class="legacy-dialog__scroll legacy-dialog__scroll--below-header"><div role="group" aria-label="{{localeTitle}}"><sc-for list="{{localeOptions}}" as="option"><button type="button" class="{{option.className}}" aria-pressed="{{option.checked}}" onClick="{{option.pick}}"><span>{{option.label}}</span><strong>{{option.code}}</strong></button></sc-for></div></div></section></div>`,
+      <div class="legacy-overlay legacy-overlay--nested" onClick="{{overlayClick}}">
+        <section class="legacy-dialog legacy-dialog--small" role="dialog" aria-modal="true" aria-labelledby="locale-title" tabindex="-1" data-legacy-dialog="locale">
+          <header class="legacy-dialog__header"><h2 id="locale-title">{{localeTitle}}</h2>${localeClose}</header>
+          <div class="legacy-dialog__scroll legacy-dialog__scroll--below-header"><div role="group" aria-label="{{localeTitle}}"><sc-for list="{{localeOptions}}" as="option"><button type="button" class="{{option.className}}" aria-pressed="{{option.checked}}" onClick="{{option.pick}}"><span>{{option.label}}</span><strong>{{option.code}}</strong></button></sc-for></div></div>
+          <footer class="legacy-dialog__footer legacy-hotel-picker__footer"><button type="button" class="legacy-button legacy-button--primary" disabled="{{hotelConfirmDisabled}}" onClick="{{confirmHotel}}">Выбрать отель</button></footer>
+        </section>
+      </div>`,
     LegacyLocalePreview: `
       <div class="legacy-overlay legacy-overlay--nested legacy-overlay--locale" onClick="{{overlayClick}}">
         <section class="legacy-dialog legacy-dialog--locale" role="dialog" aria-modal="true" aria-labelledby="locale-title" tabindex="-1" data-legacy-dialog="locale">

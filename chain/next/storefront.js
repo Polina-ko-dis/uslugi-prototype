@@ -12,6 +12,7 @@
   const allowed = (service, date) => date >= today && date <= plusDays(today, 14) && (service.weekday == null || dateObject(date).getUTCDay() === service.weekday);
   const firstDate = service => { let date = service.id === 'billiards' ? plusDays(today, 1) : today; while (!allowed(service, date) && date < plusDays(today, 14)) date = plusDays(date, 1); return date; };
   const hotels = [1, 2, 3, 4].map(number => ({ id: String(number), name: 'Отель ' + number }));
+  const rememberedHotelId = read('uslugi-chain-next-hotel', '');
   const initialHotelPicker = document.body.dataset.page === 'main';
   const skeletonCards = Array.from({ length: 5 }, (_, id) => ({ id }));
   const themes = {
@@ -28,7 +29,7 @@
     returnTo: '', editKey: '', editCount: 1, payOnSite: false, guest: null,
     guestDraft: { surname: '', name: '', phone: '+7', email: '', consent: false }, formError: '',
     themeId: read('uslugi-chain-next-theme', 'nemchinovka'), scope: read('uslugi-chain-next-scope', 'all'),
-    language: 'ru', currency: 'RUB', hotelId: read('uslugi-chain-next-hotel', ''), success: document.body.dataset.page === 'success',
+    language: 'ru', currency: 'RUB', hotelId: rememberedHotelId, hotelDraftId: rememberedHotelId, success: document.body.dataset.page === 'success',
     order: C.cart.lastOrder(), live: ''
   };
   const listeners = new Set();
@@ -54,8 +55,15 @@
       pendingFocus = initialHotel ? '.legacy-header__hotel' : openers[layer];
       if (state.galleryOpen) this.set({ galleryOpen: false });
       else if (state.guestOpen) this.set({ guestOpen: false });
-      else if (state.localeOpen) this.set({ localeOpen: '', ...(initialHotel ? { catalogLoading: false } : {}) });
+      else if (state.localeOpen) this.set({ localeOpen: '', ...(state.localeOpen === 'hotel' ? { hotelDraftId: state.hotelId } : {}), ...(initialHotel ? { catalogLoading: false } : {}) });
       else this.set({ dialog: state.dialog === 'service' ? state.returnTo : '', returnTo: '' });
+    },
+    confirmHotel() {
+      const hotel = hotels.find(hotel => hotel.id === state.hotelDraftId);
+      if (!hotel || state.localeOpen !== 'hotel') return;
+      save('uslugi-chain-next-hotel', hotel.id);
+      this.set({ hotelId: hotel.id, live: 'Выбран ' + hotel.name });
+      this.close();
     },
     gallery(id, index) {
       const service = C.byId[id]; if (!service || !service.images.length) return;
@@ -214,7 +222,7 @@
       hasCart: count > 0, count, cartAria: 'Корзина: ' + count, cartTotal: C.money(C.cart.total()), openCart: () => L.openCart(),
       openLanguage: () => { L.rememberFocus('locale'); L.set({ localeOpen: 'language' }); },
       openCurrency: () => { L.rememberFocus('locale'); L.set({ localeOpen: 'currency' }); },
-      openHotel: () => { L.rememberFocus('locale'); L.set({ localeOpen: 'hotel' }); },
+      openHotel: () => { L.rememberFocus('locale'); L.set({ localeOpen: 'hotel', hotelDraftId: state.hotelId }); },
       hotelText: hotels.find(hotel => hotel.id === state.hotelId)?.name || 'Отель сети',
       hotelAria: 'Отель сети: ' + (hotels.find(hotel => hotel.id === state.hotelId)?.name || 'выбрать отель'),
       languageAria: en ? 'Language' : 'Язык', currencyAria: en ? 'Currency' : 'Валюта', currency: state.currency,
@@ -261,9 +269,10 @@
       saveGuest: event => L.saveGuest(event), formError: state.formError,
       localeTitle: state.localeOpen === 'hotel' ? 'Отель сети' : state.localeOpen === 'language' ? 'Язык' : 'Валюта',
       hotelPicker: state.localeOpen === 'hotel', localePreview: state.localeOpen === 'language' || state.localeOpen === 'currency',
+      hotelConfirmDisabled: !hotels.some(hotel => hotel.id === state.hotelDraftId), confirmHotel: () => L.confirmHotel(),
       localeOptions: (state.localeOpen === 'hotel' ? hotels.map(hotel => ({
-        label: hotel.name, code: '', selected: hotel.id === state.hotelId,
-        pick: () => { save('uslugi-chain-next-hotel', hotel.id); L.set({ hotelId: hotel.id, live: 'Выбран ' + hotel.name }); L.close(); }
+        label: hotel.name, code: '', selected: hotel.id === state.hotelDraftId,
+        pick: () => L.set({ hotelDraftId: hotel.id })
       })) : state.localeOpen === 'language'
         ? window.LegacyLocales.languages.map(language => ({ ...language, selected: language.flag === 'ru' }))
         : window.LegacyLocales.currencies.map(currency => ({ ...currency, selected: currency.code === 'RUB' }))
