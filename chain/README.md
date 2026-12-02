@@ -23,6 +23,6 @@ Independent snapshot of the approved local hotel-chain storefront.
 - With network mode on, Main without `hotel` is the chain landing: **Услуги сети отелей**, four **Услуги отеля 1–4** collections, no booking controls or complete category catalog.
 - Collection cards and **Смотреть все** lead to `Main*.html?hotel=1|2|3|4`.
 - Hotel pages retain the full bookable catalog; **К услугам сети** above the hotel heading returns to the chain landing.
-- The header hotel selector is retained in the templates but hidden at every viewport size. The redesigned header keeps the logo, combined language/currency control and login in one row, including mobile (8 px between controls).
+- The redesigned header hotel selector is retained in the templates but hidden at every viewport size. The redesigned header keeps the logo, combined language/currency control and login in one row, including mobile (8 px between controls). The baseline retains its header hotel picker when network mode is enabled.
 - `chain-landing.js` supplies shared view values and keeps hotel context through services, cart, confirmation and resize routing.
 - Cart and order storage keys are isolated with `-hotel-1` through `-hotel-4`. The four hotel collections currently reuse the prototype catalog.

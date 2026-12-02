@@ -93,12 +93,12 @@ test('an empty or invalid hotel choice cannot be confirmed', () => {
   }
 });
 
-test('dismissing the initial hotel picker keeps the catalog and focuses the language button', () => {
+test('dismissing the initial hotel picker keeps the catalog and focuses the hotel button', () => {
   const harness = storefront(390,{ initial: true }), { app, view } = harness, doc = app.document;
   const hotel = { isConnected: true, focus() { doc.activeElement = hotel; } };
   const modal = { contains(node) { return node === modal; }, focus() { doc.activeElement = modal; } };
   doc.dialogs = [modal]; app.Legacy.syncFocus(); harness.flush();
-  doc.nodes['.legacy-header__actions .legacy-button--square'] = hotel;
+  doc.nodes['.legacy-header__hotel'] = hotel;
   app.Legacy.close(); doc.dialogs = []; app.Legacy.syncFocus(); harness.flush();
   assert.equal(view().skeletonVisible,false);
   assert.equal(view().catalogVisible,true);

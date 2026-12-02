@@ -52,7 +52,7 @@
     openCart() { this.rememberFocus('cart'); this.set({ dialog: 'cart', returnTo: '' }); },
     close() {
       const layer = state.galleryOpen ? 'gallery' : state.guestOpen ? 'guest' : state.localeOpen ? 'locale' : state.dialog;
-      pendingFocus = openers[layer] || (layer === 'locale' && state.localeOpen === 'hotel' ? '.legacy-header__actions .legacy-button--square' : null);
+      pendingFocus = openers[layer] || (layer === 'locale' && state.localeOpen === 'hotel' ? '.legacy-header__hotel' : null);
       if (state.galleryOpen) this.set({ galleryOpen: false });
       else if (state.guestOpen) this.set({ guestOpen: false });
       else if (state.localeOpen) this.set({ localeOpen: '', ...(state.localeOpen === 'hotel' ? { hotelDraftId: state.hotelId } : {}) });
