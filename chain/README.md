@@ -2,7 +2,7 @@
 
 Independent snapshot of the approved local hotel-chain storefront.
 
-- Entry point: `index.html`; `?device=mobile|tablet|desktop` selects a viewport variant.
+- Entry point: `index.html`. The approved design automatically selects the mobile (<700 px), tablet (700–1179 px) or desktop (≥1180 px) page on entry and when the window changes size. The baseline uses responsive CSS.
 - All page links and assets stay within `/chain/`.
 - Browser storage keys use `uslugi-chain-` so this version has its own cart and demo settings.
 - The original storefront at the repository root is published separately.

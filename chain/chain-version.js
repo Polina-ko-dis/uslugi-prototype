@@ -13,24 +13,36 @@
   } catch (e) {}
 
   function target(on) {
+    var current = new URL(location.href);
     var currentRoot = isNext ? nextRoot : root;
-    var page = url.pathname.slice(currentRoot.pathname.length);
+    var page = current.pathname.slice(currentRoot.pathname.length);
+    if (on) {
+      var suffix = window.innerWidth < 700 ? '' : window.innerWidth < 1180 ? 'Tablet' : 'Desktop';
+      page = page.replace(/^(Main|Service|Cart|Success)(?:Desktop|Tablet)?\.html$/, '$1' + suffix + '.html');
+    }
     var result = new URL(page, on ? root : nextRoot);
-    result.search = url.search;
-    result.hash = url.hash;
+    result.search = current.search;
+    result.hash = current.hash;
     return result.href;
   }
 
   window.ChainVersion = {
     enabled: enabled,
-    redirecting: enabled === isNext,
+    redirecting: false,
     toggle: function () {
       try { localStorage.setItem(key, enabled ? '0' : '1'); } catch (e) {}
       location.assign(target(!enabled));
     }
   };
-  if (window.ChainVersion.redirecting) {
-    document.documentElement.style.visibility = 'hidden';
-    location.replace(target(enabled));
+  function syncLayout() {
+    if (window.ChainVersion.redirecting) return;
+    var destination = target(enabled);
+    if (destination !== location.href) {
+      window.ChainVersion.redirecting = true;
+      document.documentElement.style.visibility = 'hidden';
+      location.replace(destination);
+    }
   }
+  syncLayout();
+  if (enabled && !window.ChainVersion.redirecting) window.addEventListener('resize', syncLayout);
 })();
