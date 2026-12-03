@@ -42,9 +42,77 @@
   };
 
   P.chainMain = function (Cls, S) {
+    var flyToCart = Cls.prototype.flyToCart;
+    Cls.prototype.flyToCart = function () {
+      if (hotel && this.photoOn()) this.setState({chainHeaderCollapsed: true});
+      return flyToCart.apply(this, arguments);
+    };
+    var mount = Cls.prototype.componentDidMount;
+    var update = Cls.prototype.componentDidUpdate;
+    var requestedService = P.qs.get('service');
+    var targetService = requestedService || P.qs.get('focus');
+    var validTarget = hotel && Object.prototype.hasOwnProperty.call(window.CAT.byId, targetService);
+
+    function revealService(page, id, focus) {
+      var root = page.rootEl;
+      var card = root && root.querySelector('[data-chain-service="' + id + '"]');
+      var scroll = root && root.querySelector('[data-main-scroll]');
+      if (!card || !scroll) return false;
+      var header = root.querySelector('header');
+      var bounds = scroll.getBoundingClientRect();
+      var rect = card.getBoundingClientRect();
+      var inset = header ? Math.max(0, header.getBoundingClientRect().bottom - bounds.top) + 16 : 16;
+      var offset = inset + Math.max(0, (scroll.clientHeight - inset - rect.height) / 2);
+      scroll.scrollTo({top: Math.max(0, scroll.scrollTop + rect.top - bounds.top - offset), behavior: 'instant'});
+      if (focus) {
+        var link = card.querySelector('a');
+        if (link) link.focus({preventScroll: true});
+      }
+      return true;
+    }
+
+    Cls.prototype.componentDidMount = function () {
+      if (mount) mount.call(this);
+      if (!validTarget || this.errPage()) return;
+      this.__chainReveal = targetService;
+      this.__chainEntryService = requestedService;
+      this.setState({tab: null, sub: 'all', query: '', screen: 'main', scrolled: true});
+      if (requestedService) this.openModal(requestedService);
+    };
+    Cls.prototype.componentDidUpdate = function (props, prevState) {
+      if (update) update.call(this, props, prevState);
+      if (!hotel) return;
+      var restoreFocus = false;
+      if (this.__chainEntryService && prevState.modal && !this.state.modal) {
+        var id = this.__chainEntryService;
+        this.__chainEntryService = null;
+        var url = new URL(location.href);
+        url.searchParams.delete('service');
+        url.searchParams.set('focus', id);
+        history.replaceState(null, '', url.href);
+        P.qs.delete('service');
+        P.qs.set('focus', id);
+        this.__chainReveal = id;
+        restoreFocus = true;
+      }
+      if (this.__chainReveal && revealService(this, this.__chainReveal, restoreFocus || !this.state.modal)) {
+        this.__chainReveal = null;
+      }
+      if (prevState.modal && !this.state.modal) {
+        var opener = this.__chainModalOpener;
+        if (!restoreFocus && opener && opener.isConnected) opener.focus({preventScroll: true});
+        this.__chainModalOpener = null;
+      }
+      if (this.state.modal && this.state.modal !== prevState.modal && this.rootEl) {
+        this.__chainModalOpener = document.activeElement;
+        var close = this.rootEl.querySelector('[role="dialog"] button[aria-label="Закрыть"]');
+        if (close) close.focus({preventScroll: true});
+      }
+    };
     var render = Cls.prototype.renderVals;
     Cls.prototype.renderVals = function () {
       var values = render.call(this);
+      values.compactHeaderClass = !values.hasPhoto && !this.errPage() ? "chain-header--compact" : "";
       if (!network) {
         values.hotelPage = false;
         values.networkCollectionsOn = false;
@@ -67,10 +135,13 @@
           id: id, title: 'Услуги отеля ' + id, titleId: 'chain-hotel-' + id,
           href: href, linkLabel: 'Смотреть все услуги отеля ' + id,
           items: values.popItems.map(function (card) {
+            var serviceHref = new URL(href, location.href);
+            serviceHref.searchParams.set('service', card.id);
             return {
+              id: card.id,
               name: card.name, img: card.img, guests: card.guests, duration: card.duration,
               hasPrice: card.hasPrice, noPrice: card.noPrice, priceLabel: card.priceLabel,
-              inCart: false, href: href
+              inCart: false, href: serviceHref.pathname.slice(serviceHref.pathname.lastIndexOf('/') + 1) + serviceHref.search
             };
           })
         };

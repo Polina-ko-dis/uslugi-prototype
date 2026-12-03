@@ -7,6 +7,12 @@ Independent snapshot of the approved local hotel-chain storefront.
 - Browser storage keys use `uslugi-chain-` so this version has its own cart and demo settings.
 - The original storefront at the repository root is published separately.
 
+## ALMA typography
+
+- Source: [ALMA Foundation / Typography](https://www.figma.com/design/AOIjZFCupnwK3Nqbiu3ovw/ALMA-Foundation?node-id=2977-1604).
+- Use the bound Figma text styles and variables for typography, including font family, size, line height, weight and letter spacing. When the printed size labels differ from their bound values, the bound values take precedence.
+- The verified reference is [alma-typography.reference.json](../docs/design/alma-typography.reference.json). For example, Headline Medium is **28/32**, and Body Large is **16/24**.
+
 ## Local design comparison
 
 - The floating demo panel includes **Редизайн** and **Сетевой отель** switches at every viewport size (both on by default).
@@ -21,8 +27,10 @@ Independent snapshot of the approved local hotel-chain storefront.
 ## Chain landing and hotel pages
 
 - With network mode on, Main without `hotel` is the chain landing: **Услуги сети отелей**, four **Услуги отеля 1–4** collections, no booking controls or complete category catalog.
-- Collection cards and **Смотреть все** lead to `Main*.html?hotel=1|2|3|4`.
+- Collection headings and **Смотреть все** lead to `Main*.html?hotel=1|2|3|4`.
+- Collection services lead to the matching hotel Main page with `service=<catalog ID>` and open that service modal. Closing or adding replaces `service` with `focus=<catalog ID>` without creating another history entry; the catalog stays at the service card. Responsive navigation preserves the open modal or closed card position.
 - Hotel pages retain the full bookable catalog; **К услугам сети** above the hotel heading returns to the chain landing.
+- Adding a service on a hotel page collapses its photo hero into the compact title header for the current page view, while keeping the **Фото** preference on. Toggling photos off and back on expands the hero again.
 - The redesigned header hotel selector is retained in the templates but hidden at every viewport size. The redesigned header keeps the logo, combined language/currency control and login in one row, including mobile (8 px between controls). The baseline retains its header hotel picker when network mode is enabled.
 - `chain-landing.js` supplies shared view values and keeps hotel context through services, cart, confirmation and resize routing.
 - Cart and order storage keys are isolated with `-hotel-1` through `-hotel-4`. The four hotel collections currently reuse the prototype catalog.

@@ -51,6 +51,13 @@ test('redesign follows width thresholds in both directions for every page type',
   }
 });
 
+test('responsive hotel navigation retains an open service or a closed service card position', () => {
+  for (const key of ['service', 'focus']) {
+    const p = page('MainDesktop.html?hotel=3&' + key + '=sup&ab=off&pop=1', 390);
+    assert.deepEqual(p.redirects, [root + 'Main.html?hotel=3&' + key + '=sup&ab=off&pop=1']);
+  }
+});
+
 test('resizing within one layout does not reload, while crossing a threshold selects the next layout', () => {
   const desktop = page('MainDesktop.html?ab=off&pop=1', 1440);
   desktop.resize(1200);

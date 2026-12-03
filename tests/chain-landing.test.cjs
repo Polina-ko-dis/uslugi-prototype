@@ -16,6 +16,7 @@ function app(search = '', storage = new Map(), network = true) {
       removeItem: key => storage.delete(key)
     },
     addEventListener() {},
+    history: {replaceState(_state, _title, href) {context.location.href = new URL(href, context.location.href).href;}},
     DCLogic: class {constructor(props) {this.props = props; this.state = {};} setState(patch) {Object.assign(this.state, patch);}}
   };
   context.window = context;
@@ -50,11 +51,106 @@ test('chain landing has four read-only hotel collections and no full service cat
       assert.ok(collection.items.length > 0);
       for (const card of collection.items) {
         assert.equal(new URL(card.href, state.location.href).searchParams.get('hotel'), String(index + 1));
+        assert.ok(card.id && state.CAT.byId[card.id]);
+        assert.equal(new URL(card.href, state.location.href).searchParams.get('service'), card.id);
+        assert.equal(new URL(card.href, state.location.href).searchParams.get('ab'), 'off');
+        assert.equal(new URL(card.href, state.location.href).searchParams.get('pop'), '3');
         assert.equal(card.add, undefined);
         assert.equal(card.open, undefined);
         assert.equal(card.inCart, false);
       }
     }
+  }
+});
+
+test('a collection service opens its modal on the hotel page and closes at its catalog card', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    const state = app('?hotel=3&service=sup&ab=off&pop=1');
+    const page = main(state, suffix);
+    const scrolls = [], focuses = [];
+    const serviceLink = {isConnected: true, focus: options => focuses.push(['card', options])};
+    const card = {
+      getBoundingClientRect: () => ({top: 1000, height: 320}),
+      querySelector: () => serviceLink
+    };
+    const scroller = {
+      scrollTop: 0, clientHeight: 800,
+      getBoundingClientRect: () => ({top: 0}),
+      scrollTo(options) {scrolls.push(options); this.scrollTop = options.top;}
+    };
+    page.rootEl = {querySelector(selector) {
+      if (selector === '[data-chain-service="sup"]') return card;
+      if (selector === '[data-main-scroll]') return scroller;
+      if (selector === 'header') return {getBoundingClientRect: () => ({bottom: 100})};
+      if (selector === '[role="dialog"] button[aria-label="Закрыть"]') return {focus: () => focuses.push(['modal'])};
+      return null;
+    }};
+    const before = {...page.state};
+    page.componentDidMount();
+    assert.equal(page.state.modal, 'sup');
+    page.componentDidUpdate(page.props, before);
+    assert.ok(scrolls.length > 0);
+    assert.equal(focuses.at(-1)[0], 'modal');
+    const opened = {...page.state};
+    page.renderVals().m.close();
+    page.componentDidUpdate(page.props, opened);
+    assert.equal(page.state.modal, null);
+    const closedURL = new URL(state.location.href);
+    assert.equal(closedURL.searchParams.get('hotel'), '3');
+    assert.equal(closedURL.searchParams.has('service'), false);
+    assert.equal(closedURL.searchParams.get('focus'), 'sup');
+    assert.equal(closedURL.searchParams.get('pop'), '1');
+    assert.equal(focuses.at(-1)[0], 'card');
+    const serviceCard = page.renderVals().items.find(item => item.id === 'sup');
+    const closed = {...page.state};
+    state.document.activeElement = serviceLink;
+    serviceCard.open({preventDefault() {}});
+    assert.equal(page.state.modal, 'sup');
+    page.componentDidUpdate(page.props, closed);
+    assert.equal(focuses.at(-1)[0], 'modal');
+    const reopened = {...page.state};
+    page.renderVals().m.onKey({key: 'Escape'});
+    page.componentDidUpdate(page.props, reopened);
+    assert.equal(page.state.modal, null);
+    assert.equal(focuses.at(-1)[0], 'card', 'closing a reopened modal must restore its opener too');
+  }
+});
+
+test('restoring service position does not reopen a closed modal', () => {
+  const state = app('?hotel=2&focus=champagne&c=food');
+  const page = main(state, 'Tablet');
+  page.componentDidMount();
+  assert.equal(page.state.modal, undefined);
+  assert.equal(page.state.tab, null);
+  assert.ok(page.renderVals().items.some(item => item.id === 'champagne'));
+});
+
+test('adding a deep-linked service closes its modal without losing hotel or card position', () => {
+  const state = app('?hotel=4&service=breakfast&ab=off');
+  const page = main(state, 'Desktop');
+  const added = [];
+  page.flyToCart = (_picture, id) => added.push(id);
+  page.componentDidMount();
+  const opened = {...page.state};
+  page.renderVals().m.add();
+  page.componentDidUpdate(page.props, opened);
+  assert.deepEqual(added, ['breakfast']);
+  assert.equal(page.state.modal, null);
+  const url = new URL(state.location.href);
+  assert.equal(url.searchParams.get('hotel'), '4');
+  assert.equal(url.searchParams.get('focus'), 'breakfast');
+  assert.equal(url.searchParams.has('service'), false);
+});
+
+test('service deep links cannot open modals on the landing, outside network mode or for unknown services', () => {
+  for (const [search, network] of [
+    ['?service=sup', true], ['?hotel=5&service=sup', true],
+    ['?hotel=1&service=unknown', true], ['?hotel=1&service=constructor', true],
+    ['?hotel=1&service=sup', false]
+  ]) {
+    const page = main(app(search, new Map(), network), 'Desktop');
+    page.componentDidMount();
+    assert.equal(page.renderVals().modalOn, false);
   }
 });
 
@@ -99,6 +195,48 @@ test('a saved hotel booking does not hide the hotel title and return link on ini
   const state = app('?hotel=2');
   state.CAT.cart.add('breakfast', '07:30', 1);
   assert.equal(main(state, 'Desktop').renderVals().photoOn, true);
+});
+
+test('adding a hotel service collapses the photo hero into the compact title while the photo switch stays on', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    for (const source of ['card', 'modal']) {
+      const state = app('?hotel=2&ab=off&pop=1');
+      state.setTimeout = () => 0;
+      state.clearTimeout = () => {};
+      const page = main(state, suffix);
+      assert.equal(page.renderVals().photoOn, true);
+      if (source === 'modal') {
+        page.openModal('breakfast');
+        page.renderVals().m.add();
+      } else {
+        page.renderVals().popItems.find(card => card.id === 'breakfast').add();
+      }
+      assert.equal(state.CAT.cart.count(), 1);
+      page.setState({flying: 0, scrolled: false});
+      const compact = page.renderVals();
+      assert.equal(compact.hasPhoto, false, suffix + ': ' + source);
+      assert.equal(compact.photoOn, false);
+      assert.equal(compact.compactTitleOn, true);
+      assert.equal(compact.compactHeaderClass, 'chain-header--compact');
+      assert.equal(compact.hotelTitle, 'Услуги отеля 2');
+      assert.equal(compact.photoAria, 'true');
+      assert.equal(new URL(compact.networkHref, state.location.href).searchParams.has('hotel'), false);
+      compact.togglePhoto();
+      assert.equal(page.renderVals().photoAria, 'false');
+      page.renderVals().togglePhoto();
+      assert.equal(page.renderVals().photoOn, true, 'explicitly turning photos back on expands the hero');
+    }
+  }
+});
+
+test('adding a service in single-hotel mode does not activate the chain compact header', () => {
+  const state = app('?ab=off&pop=1', new Map(), false);
+  state.setTimeout = () => 0;
+  state.clearTimeout = () => {};
+  const page = main(state, 'Tablet');
+  page.renderVals().popItems[0].add();
+  assert.equal(page.renderVals().photoOn, true);
+  assert.equal(page.renderVals().compactTitleOn, false);
 });
 
 test('the photo demo setting survives switching between mobile, tablet and desktop', () => {

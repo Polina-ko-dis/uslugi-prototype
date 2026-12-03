@@ -18,19 +18,74 @@
 .chain-back-link > svg { flex: none; }
 .chain-back-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 .chain-compact-title {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 24px max(40px, calc((100% - 1200px) / 2)) 0;
-  font-size: 32px;
-  line-height: 40px;
+  margin: -24px 24px 0;
+  padding: 32px 16px 12px;
+  background: color-mix(in srgb, var(--chain-header-bg, #fff) 50%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(237, 235, 230, 0.65);
+  border-radius: inherit;
+  box-shadow: 0 6px 20px rgba(21, 22, 26, 0.04);
+  font-size: 24px;
+  line-height: 32px;
+  text-align: center;
 }
-@media (min-width: 700px) and (max-width: 1179px) {
-  .chain-compact-title { margin: 24px 24px 0; }
+.chain-hotel-page .chain-compact-title {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  align-items: center;
+}
+.chain-hotel-page .chain-compact-title > h1 {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chain-back-link--compact {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  color: #1B5EB2;
+  flex: none;
+  align-self: stretch;
+  justify-content: center;
+  width: 32px;
+  height: auto;
+  min-height: 32px;
+  border-radius: 999px;
+}
+.chain-back-link--compact > svg { display: block; }
+.chain-back-link--compact:hover { background: rgba(255, 255, 255, 0.65); }
+.chain-header--compact {
+  height: auto !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.chain-header--compact .chain-header__row {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  height: 80px !important;
+  padding: 0 24px !important;
+  background: var(--chain-header-bg, #fff) !important;
+  border: 1px solid #EDEBE6;
+  border-radius: inherit !important;
+  box-shadow: 0 6px 20px rgba(21, 22, 26, 0.06) !important;
 }
 @media (max-width: 699px) {
   .chain-hero-title { left: 24px !important; right: 24px !important; }
-  .chain-compact-title { margin: 20px 24px 0; font-size: 28px; line-height: 36px; }
+  .chain-compact-title { margin-inline: 12px; font-size: 20px; line-height: 28px; }
+  .chain-header--compact .chain-header__row { padding: 0 12px 0 20px !important; }
 }
 
 .hotel-network {

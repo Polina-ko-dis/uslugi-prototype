@@ -1,0 +1,335 @@
+{
+  "source": {
+    "url": "https://www.figma.com/design/AOIjZFCupnwK3Nqbiu3ovw/ALMA-Foundation?node-id=2977-1604",
+    "fileKey": "AOIjZFCupnwK3Nqbiu3ovw",
+    "nodeId": "2977:1604",
+    "checkedOn": "2026-12-03"
+  },
+  "basis": "bound-figma-styles-and-variables",
+  "note": "Use bound Figma styles and variables as the authoritative typography reference. The printed specimen labels are retained only for comparison and must not override bound values.",
+  "styles": [
+    {
+      "name": "Display Large",
+      "figmaSizeVariable": "Font/Size/DL",
+      "figmaLineHeightVariable": "Font/Lineheight/DL",
+      "bound": {
+        "size": 42,
+        "lineHeight": 48
+      },
+      "printed": {
+        "size": 42,
+        "lineHeight": 48
+      }
+    },
+    {
+      "name": "Display Medium",
+      "figmaSizeVariable": "Font/Size/DM",
+      "figmaLineHeightVariable": "Font/Lineheight/DM",
+      "bound": {
+        "size": 36,
+        "lineHeight": 44
+      },
+      "printed": {
+        "size": 36,
+        "lineHeight": 44
+      }
+    },
+    {
+      "name": "Display Small",
+      "figmaSizeVariable": "Font/Size/DS",
+      "figmaLineHeightVariable": "Font/Lineheight/DS",
+      "bound": {
+        "size": 32,
+        "lineHeight": 40
+      },
+      "printed": {
+        "size": 32,
+        "lineHeight": 40
+      }
+    },
+    {
+      "name": "Headline Large",
+      "figmaSizeVariable": "Font/Size/HL",
+      "figmaLineHeightVariable": "Font/Lineheight/HL",
+      "bound": {
+        "size": 32,
+        "lineHeight": 36
+      },
+      "printed": {
+        "size": 28,
+        "lineHeight": 36
+      }
+    },
+    {
+      "name": "Headline Medium",
+      "figmaSizeVariable": "Font/Size/HM",
+      "figmaLineHeightVariable": "Font/Lineheight/HM",
+      "bound": {
+        "size": 28,
+        "lineHeight": 32
+      },
+      "printed": {
+        "size": 24,
+        "lineHeight": 32
+      }
+    },
+    {
+      "name": "Title Large",
+      "figmaSizeVariable": "Font/Size/TL",
+      "figmaLineHeightVariable": "Font/Lineheight/TL",
+      "bound": {
+        "size": 20,
+        "lineHeight": 28
+      },
+      "printed": {
+        "size": 20,
+        "lineHeight": 28
+      }
+    },
+    {
+      "name": "Title Medium",
+      "figmaSizeVariable": "Font/Size/TM",
+      "figmaLineHeightVariable": "Font/Lineheight/TM",
+      "bound": {
+        "size": 16,
+        "lineHeight": 24
+      },
+      "printed": {
+        "size": 16,
+        "lineHeight": 24
+      }
+    },
+    {
+      "name": "Title Small",
+      "figmaSizeVariable": "Font/Size/TS",
+      "figmaLineHeightVariable": "Font/Lineheight/TS",
+      "bound": {
+        "size": 14,
+        "lineHeight": 20
+      },
+      "printed": {
+        "size": 14,
+        "lineHeight": 20
+      }
+    },
+    {
+      "name": "Label Extra Large",
+      "figmaSizeVariable": "Font/Size/LXL",
+      "figmaLineHeightVariable": "Font/Lineheight/LXL",
+      "bound": {
+        "size": 28,
+        "lineHeight": 28
+      },
+      "printed": {
+        "size": 28,
+        "lineHeight": 28
+      }
+    },
+    {
+      "name": "Label Large",
+      "figmaSizeVariable": "Font/Size/LL",
+      "figmaLineHeightVariable": "Font/Lineheight/LL",
+      "bound": {
+        "size": 20,
+        "lineHeight": 24
+      },
+      "printed": {
+        "size": 20,
+        "lineHeight": 24
+      }
+    },
+    {
+      "name": "Label Medium",
+      "figmaSizeVariable": "Font/Size/LM",
+      "figmaLineHeightVariable": "Font/Lineheight/LM",
+      "bound": {
+        "size": 16,
+        "lineHeight": 20
+      },
+      "printed": {
+        "size": 16,
+        "lineHeight": 20
+      }
+    },
+    {
+      "name": "Label Small",
+      "figmaSizeVariable": "Font/Size/LS",
+      "figmaLineHeightVariable": "Font/Lineheight/LS",
+      "bound": {
+        "size": 14,
+        "lineHeight": 16
+      },
+      "printed": {
+        "size": 14,
+        "lineHeight": 16
+      }
+    },
+    {
+      "name": "Label Extra Small",
+      "figmaSizeVariable": "Font/Size/LXS",
+      "figmaLineHeightVariable": "Font/Lineheight/LXS",
+      "bound": {
+        "size": 12,
+        "lineHeight": 12
+      },
+      "printed": {
+        "size": 12,
+        "lineHeight": 12
+      }
+    },
+    {
+      "name": "Body Large",
+      "figmaSizeVariable": "Font/Size/BL",
+      "figmaLineHeightVariable": "Font/Lineheight/BL",
+      "bound": {
+        "size": 16,
+        "lineHeight": 24
+      },
+      "printed": {
+        "size": 16,
+        "lineHeight": 20
+      }
+    },
+    {
+      "name": "Body Medium",
+      "figmaSizeVariable": "Font/Size/BM",
+      "figmaLineHeightVariable": "Font/Lineheight/BM",
+      "bound": {
+        "size": 14,
+        "lineHeight": 20
+      },
+      "printed": {
+        "size": 14,
+        "lineHeight": 16
+      }
+    },
+    {
+      "name": "Body Small",
+      "figmaSizeVariable": "Font/Size/BS",
+      "figmaLineHeightVariable": "Font/Lineheight/BS",
+      "bound": {
+        "size": 12,
+        "lineHeight": 20
+      },
+      "printed": {
+        "size": 12,
+        "lineHeight": 16
+      }
+    },
+    {
+      "name": "Body Extra Small",
+      "figmaSizeVariable": "Font/Size/BXS",
+      "figmaLineHeightVariable": "Font/Lineheight/BXS",
+      "bound": {
+        "size": 10,
+        "lineHeight": 16
+      },
+      "printed": {
+        "size": 10,
+        "lineHeight": 16
+      }
+    }
+  ],
+  "variables": {
+    "Ref/Palette/Neutral/N 20": "#2e3236",
+    "Typography/Size/LXS": "12",
+    "Typography/Family/Label": "Noto Sans",
+    "Typography/Lineheight/LXS": "12",
+    "Typography/Weight/Regular/Label": "400",
+    "Typography/Lable/Lable Extra Small": "Font(family: \"Typography/Family/Label\", style: Display Regular, size: Typography/Size/LXS, weight: Typography/Weight/Regular/Label, lineHeight: Typography/Lineheight/LXS, letterSpacing: 0)",
+    "Ref/Palette/Neutral/N 98": "#f9fafb",
+    "Ref/Palette/Neutral/N 50": "#737880",
+    "Text/text-primary": "#1C2B36",
+    "Ref/Palette/Warning/W 50": "#9d6f00",
+    "Text / text-primary": "#1C2B36",
+    "Ref/Palette/Neutral/N 40": "#5b6067",
+    "Ref/Palette/Neutral/N 80": "#c3c8cf",
+    "Sys/Color/On Surface": "#2e3236",
+    "Font/Letter spacing/Display": "0",
+    "Font/Size/DL": "42",
+    "Font/Family/Display": "Noto Sans",
+    "Font/Lineheight/DL": "48",
+    "Font/Weight/Regular/Display": "400",
+    "Typography/Display/Display Large": "Font(family: \"Font/Family/Display\", style: Display Regular, size: Font/Size/DL, weight: Font/Weight/Regular/Display, lineHeight: Font/Lineheight/DL, letterSpacing: Font/Letter spacing/Display)",
+    "Font/Size/DM": "36",
+    "Font/Lineheight/DM": "44",
+    "Typography/Display/Display Medium": "Font(family: \"Font/Family/Display\", style: Display Regular, size: Font/Size/DM, weight: Font/Weight/Regular/Display, lineHeight: Font/Lineheight/DM, letterSpacing: Font/Letter spacing/Display)",
+    "Font/Size/DS": "32",
+    "Font/Lineheight/DS": "40",
+    "Typography/Display/Display Small": "Font(family: \"Font/Family/Display\", style: Display Regular, size: Font/Size/DS, weight: Font/Weight/Regular/Display, lineHeight: Font/Lineheight/DS, letterSpacing: 0)",
+    "Sys/Color/Container High": "#c3c8cf",
+    "Font/Letter spacing/Headline": "0",
+    "Font/Size/HL": "32",
+    "Font/Family/Headline": "Noto Sans",
+    "Font/Lineheight/HL": "36",
+    "Font/Weight/Regular/Headline": "400",
+    "Typography/Headline/Headline Large": "Font(family: \"Font/Family/Headline\", style: Display Regular, size: Font/Size/HL, weight: Font/Weight/Regular/Headline, lineHeight: Font/Lineheight/HL, letterSpacing: Font/Letter spacing/Headline)",
+    "Font/Size/HM": "28",
+    "Font/Lineheight/HM": "32",
+    "Typography/Headline/Headline Medium": "Font(family: \"Font/Family/Headline\", style: Display Regular, size: Font/Size/HM, weight: Font/Weight/Regular/Headline, lineHeight: Font/Lineheight/HM, letterSpacing: Font/Letter spacing/Headline)",
+    "Font/Letter spacing/Title": "0",
+    "Font/Size/TL": "20",
+    "Font/Family/Title": "Noto Sans",
+    "Font/Lineheight/TL": "28",
+    "Font/Weight/Regular/Title": "400",
+    "Typography/Title/Title Large": "Font(family: \"Font/Family/Title\", style: Display Regular, size: Font/Size/TL, weight: Font/Weight/Regular/Title, lineHeight: Font/Lineheight/TL, letterSpacing: Font/Letter spacing/Title)",
+    "Font/Size/TM": "16",
+    "Font/Lineheight/TM": "24",
+    "Typography/Title/Title Medium": "Font(family: \"Font/Family/Title\", style: Display Regular, size: Font/Size/TM, weight: Font/Weight/Regular/Title, lineHeight: Font/Lineheight/TM, letterSpacing: Font/Letter spacing/Title)",
+    "Font/Size/TS": "14",
+    "Font/Lineheight/TS": "20",
+    "Typography/Title/Title Small": "Font(family: \"Font/Family/Title\", style: Display Regular, size: Font/Size/TS, weight: Font/Weight/Regular/Title, lineHeight: Font/Lineheight/TS, letterSpacing: Font/Letter spacing/Title)",
+    "Font/Letter spacing/Label": "-0.5",
+    "Font/Size/LXL": "28",
+    "Font/Family/Label": "Noto Sans",
+    "Font/Lineheight/LXL": "28",
+    "Font/Weight/Bold/Label": "600",
+    "Typography/Lable/Lable Extra Large Bold": "Font(family: \"Font/Family/Label\", style: Display SemiBold, size: Font/Size/LXL, weight: Font/Weight/Bold/Label, lineHeight: Font/Lineheight/LXL, letterSpacing: Font/Letter spacing/Label)",
+    "Font/Weight/Regular/Label": "400",
+    "Typography/Lable/Lable Extra Large Strikethrough": "Font(family: \"Font/Family/Label\", style: Display SemiBold, size: Font/Size/LXL, weight: Font/Weight/Regular/Label, lineHeight: Font/Lineheight/LXL, letterSpacing: Font/Letter spacing/Label)",
+    "Typography/Lable/Lable Extra Large": "Font(family: \"Font/Family/Label\", style: Display SemiBold, size: Font/Size/LXL, weight: Font/Weight/Regular/Label, lineHeight: Font/Lineheight/LXL, letterSpacing: Font/Letter spacing/Label)",
+    "Font/Size/LL": "20",
+    "Font/Lineheight/LL": "24",
+    "Typography/Lable/Lable Large Bold": "Font(family: \"Font/Family/Label\", style: Display SemiBold, size: Font/Size/LL, weight: Font/Weight/Bold/Label, lineHeight: Font/Lineheight/LL, letterSpacing: Font/Letter spacing/Label)",
+    "Typography/Lable/Lable Large Strikethrough": "Font(family: \"Font/Family/Label\", style: Display SemiBold, size: Font/Size/LL, weight: Font/Weight/Regular/Label, lineHeight: Font/Lineheight/LL, letterSpacing: Font/Letter spacing/Label)",
+    "Typography/Lable/Lable Large": "Font(family: \"Font/Family/Label\", style: Display SemiBold, size: Font/Size/LL, weight: Font/Weight/Regular/Label, lineHeight: Font/Lineheight/LL, letterSpacing: Font/Letter spacing/Label)",
+    "Font/Size/LM": "16",
+    "Font/Lineheight/LM": "20",
+    "Typography/Lable/Lable Medium Bold": "Font(family: \"Font/Family/Label\", style: Display SemiBold, size: Font/Size/LM, weight: Font/Weight/Bold/Label, lineHeight: Font/Lineheight/LM, letterSpacing: Font/Letter spacing/Label)",
+    "Typography/Lable/Lable Medium Strikethrough": "Font(family: \"Font/Family/Label\", style: Display Regular, size: Font/Size/LM, weight: Font/Weight/Regular/Label, lineHeight: Font/Lineheight/LM, letterSpacing: Font/Letter spacing/Label)",
+    "Typography/Lable/Lable Medium": "Font(family: \"Font/Family/Label\", style: Display Regular, size: Font/Size/LM, weight: Font/Weight/Regular/Label, lineHeight: Font/Lineheight/LM, letterSpacing: Font/Letter spacing/Label)",
+    "Font/Size/LS": "14",
+    "Font/Lineheight/LS": "16",
+    "Typography/Lable/Lable Small Bold": "Font(family: \"Font/Family/Label\", style: Display SemiBold, size: Font/Size/LS, weight: Font/Weight/Bold/Label, lineHeight: Font/Lineheight/LS, letterSpacing: Font/Letter spacing/Label)",
+    "Typography/Lable/Lable Small Strikethrough": "Font(family: \"Font/Family/Label\", style: SemiCondensed, size: Font/Size/LS, weight: Font/Weight/Regular/Label, lineHeight: Font/Lineheight/LS, letterSpacing: Font/Letter spacing/Label)",
+    "Typography/Lable/Lable Small": "Font(family: \"Font/Family/Label\", style: SemiCondensed, size: Font/Size/LS, weight: Font/Weight/Regular/Label, lineHeight: Font/Lineheight/LS, letterSpacing: Font/Letter spacing/Label)",
+    "Font/Size/LXS": "12",
+    "Font/Lineheight/LXS": "12",
+    "Typography/Lable/Lable Extra Small Bold": "Font(family: \"Font/Family/Label\", style: Display SemiBold, size: Font/Size/LXS, weight: Font/Weight/Bold/Label, lineHeight: Font/Lineheight/LXS, letterSpacing: Font/Letter spacing/Label)",
+    "Typography/Lable/Lable Extra Small Strikethrough": "Font(family: \"Typography/Family/Label\", style: Display Regular, size: Typography/Size/LXS, weight: Typography/Weight/Regular/Label, lineHeight: Typography/Lineheight/LXS, letterSpacing: 0)",
+    "Font/Letter spacing/Body": "0",
+    "Font/Size/BL": "16",
+    "Font/Family/Body": "Noto Sans",
+    "Font/Lineheight/BL": "24",
+    "Font/Weight/Regular/Body": "400",
+    "Typography/Body/Body Large": "Font(family: \"Font/Family/Body\", style: Display Regular, size: Font/Size/BL, weight: Font/Weight/Regular/Body, lineHeight: Font/Lineheight/BL, letterSpacing: Font/Letter spacing/Body)",
+    "Typography/Body/Body Large Underline": "Font(family: \"Font/Family/Body\", style: Display Regular, size: Font/Size/BL, weight: Font/Weight/Regular/Body, lineHeight: Font/Lineheight/BL, letterSpacing: Font/Letter spacing/Body)",
+    "Font/Weight/Bold/Body": "600",
+    "Typography/Body/Body Large Bold": "Font(family: \"Font/Family/Body\", style: Display SemiBold, size: Font/Size/BL, weight: Font/Weight/Bold/Body, lineHeight: Font/Lineheight/BL, letterSpacing: Font/Letter spacing/Body)",
+    "Font/Size/BM": "14",
+    "Font/Lineheight/BM": "20",
+    "Typography/Body/Body Medium": "Font(family: \"Font/Family/Body\", style: Display Regular, size: Font/Size/BM, weight: Font/Weight/Regular/Body, lineHeight: Font/Lineheight/BM, letterSpacing: Font/Letter spacing/Body)",
+    "Typography/Body/Body Medium Underline": "Font(family: \"Font/Family/Body\", style: Display Regular, size: Font/Size/BM, weight: Font/Weight/Regular/Body, lineHeight: Font/Lineheight/BM, letterSpacing: Font/Letter spacing/Body)",
+    "Typography/Body/Body Medium Bold": "Font(family: \"Font/Family/Body\", style: Display SemiBold, size: Font/Size/BM, weight: Font/Weight/Bold/Body, lineHeight: Font/Lineheight/BM, letterSpacing: Font/Letter spacing/Body)",
+    "Font/Size/BS": "12",
+    "Font/Lineheight/BS": "20",
+    "Typography/Body/Body Small": "Font(family: \"Font/Family/Body\", style: Display Regular, size: Font/Size/BS, weight: Font/Weight/Regular/Body, lineHeight: Font/Lineheight/BS, letterSpacing: Font/Letter spacing/Body)",
+    "Typography/Body/Body Small Underline": "Font(family: \"Font/Family/Body\", style: Display Regular, size: Font/Size/BS, weight: Font/Weight/Regular/Body, lineHeight: Font/Lineheight/BS, letterSpacing: Font/Letter spacing/Body)",
+    "Typography/Body/Body Small Bold": "Font(family: \"Font/Family/Body\", style: Display SemiBold, size: Font/Size/BS, weight: Font/Weight/Bold/Body, lineHeight: Font/Lineheight/BS, letterSpacing: Font/Letter spacing/Body)",
+    "Font/Size/BXS": "10",
+    "Font/Lineheight/BXS": "16",
+    "Typography/Body/Body Extra Small": "Font(family: \"Font/Family/Body\", style: Display Regular, size: Font/Size/BXS, weight: Font/Weight/Regular/Body, lineHeight: Font/Lineheight/BXS, letterSpacing: Font/Letter spacing/Body)",
+    "Typography/Body/Body Extra Small Underline": "Font(family: \"Font/Family/Body\", style: Display Regular, size: Font/Size/BXS, weight: Font/Weight/Regular/Body, lineHeight: Font/Lineheight/BXS, letterSpacing: Font/Letter spacing/Body)",
+    "Typography/Body/Body Extra Small Bold": "Font(family: \"Font/Family/Body\", style: Display SemiBold, size: Font/Size/BXS, weight: Font/Weight/Bold/Body, lineHeight: Font/Lineheight/BXS, letterSpacing: Font/Letter spacing/Body)"
+  }
+}
