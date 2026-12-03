@@ -11,13 +11,31 @@
   const dateLabel = value => dateObject(value).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const allowed = (service, date) => date >= today && date <= plusDays(today, 14) && (service.weekday == null || dateObject(date).getUTCDay() === service.weekday);
   const firstDate = service => { let date = service.id === 'billiards' ? plusDays(today, 1) : today; while (!allowed(service, date) && date < plusDays(today, 14)) date = plusDays(date, 1); return date; };
-  const hotels = [1, 2, 3, 4].map(number => ({ id: String(number), name: 'Отель ' + number }));
+  const hotels = [
+    { id: '1', city: 'Санкт-Петербург', name: 'Marata', description: 'Исторический центр Санкт-Петербурга' },
+    { id: '2', city: 'Санкт-Петербург', name: 'Hoshimina', description: 'Шаговая доступность от метро' },
+    { id: '3', city: 'Москва', name: 'Mitino', description: 'Рядом МВЦ Крокус Экспо' },
+    { id: '4', city: 'Москва', name: 'Botanica', description: 'Рядом ВДНХ и Ботанический сад' },
+    { id: '5', city: 'Москва', name: 'Technopark', description: 'Напротив парка развлечений «Остров мечты»' },
+    { id: '6', city: 'Нижний Новгород', name: 'Volga', description: 'У набережной Волги' },
+    { id: '7', city: 'Нижний Новгород', name: 'Strelka', description: 'Рядом со слиянием Оки и Волги' },
+    { id: '8', city: 'Нижний Новгород', name: 'Pokrovka — апарт-отель в историческом центре Нижнего Новгорода', description: 'В центре, у пешеходной Большой Покровской' },
+    { id: '9', city: 'Нижний Новгород', name: 'Sormovo', description: 'Тихий район рядом с парком' },
+    { id: '10', city: 'Казань', name: 'Kazanka', description: 'У набережной Казанки' },
+    { id: '11', city: 'Казань', name: 'Bulak', description: 'В центре, рядом с каналом Булак' },
+    { id: '12', city: 'Казань', name: 'Zilant', description: 'Рядом с Казанским кремлём' },
+    { id: '13', city: 'Казань', name: 'Dubrava', description: 'Зелёный район у Дубравного леса' },
+    { id: '14', city: 'Новосибирск', name: 'Ob', description: 'Рядом с набережной Оби' },
+    { id: '15', city: 'Новосибирск', name: 'Akadem', description: 'Среди сосен Академгородка' },
+    { id: '16', city: 'Новосибирск', name: 'Central', description: 'В центре, рядом с площадью Ленина' },
+    { id: '17', city: 'Новосибирск', name: 'Zaeltsovsky', description: 'У Заельцовского парка' }
+  ];
   const rememberedHotelId = read('uslugi-chain-next-hotel', '');
   const networkEnabled = window.ChainVersion.networkEnabled !== false;
   const initialHotelPicker = networkEnabled && document.body.dataset.page === 'main';
   const skeletonCards = Array.from({ length: 5 }, (_, id) => ({ id }));
   const themes = {
-    nemchinovka: { name: 'Немчиновка-парк', accent: '134,78,75', logo: 'assets/hotel-logo.png' },
+    nemchinovka: { name: 'Немчиновка-парк', accent: '134,78,75', logo: 'assets/yes-logo.png' },
     default: { name: 'Дефолтный', accent: '27,94,178', radius: '8px', font: 'Arial,sans-serif', logo: '../assets/71f2b8ba869ca24ce665ae6a8b5d5182.svg' },
     cosmos: { name: 'Cosmos', accent: '0,165,181', radius: '4px', font: 'Arial,sans-serif', logo: '../assets/e61c0e74ae9b8b9fc548604cdf741b10.png' },
     ohta: { name: 'Охта Парк', accent: '0,103,56', radius: '20px', font: 'Arial,sans-serif', logo: '../assets/49695d9890919d24f3b1c1a6d0a47f86.svg' },
@@ -26,6 +44,7 @@
   };
   const state = {
     dialog: '', guestOpen: false, galleryOpen: false, localeOpen: initialHotelPicker ? 'hotel' : '', catalogLoading: false, serviceId: C.services[0].id,
+    initialHotelPickerOpen: initialHotelPicker,
     date: today, slot: '', qty: 1, adults: 0, children: 0, offset: 0, calendarOpen: false, imageIndex: 0,
     returnTo: '', editKey: '', editCount: 1, payOnSite: false, guest: null,
     guestDraft: { surname: '', name: '', phone: '+7', email: '', consent: false }, formError: '',
@@ -55,7 +74,7 @@
       pendingFocus = openers[layer] || (layer === 'locale' && state.localeOpen === 'hotel' ? '.legacy-header__hotel' : null);
       if (state.galleryOpen) this.set({ galleryOpen: false });
       else if (state.guestOpen) this.set({ guestOpen: false });
-      else if (state.localeOpen) this.set({ localeOpen: '', ...(state.localeOpen === 'hotel' ? { hotelDraftId: state.hotelId } : {}) });
+      else if (state.localeOpen) this.set({ localeOpen: '', initialHotelPickerOpen: false, ...(state.localeOpen === 'hotel' ? { hotelDraftId: state.hotelId } : {}) });
       else this.set({ dialog: state.dialog === 'service' ? state.returnTo : '', returnTo: '' });
     },
     confirmHotel() {
@@ -199,9 +218,16 @@
     const galleryService = C.byId[state.galleryServiceId] || s;
     const theme = themes[state.themeId] || themes.nemchinovka;
     const count = C.cart.count();
+    const yesLogo = theme === themes.nemchinovka;
     const namesEn = { 'aqua-zone': 'Aqua zone session', billiards: 'Billiards', 'cooking-class': 'Sunday cooking class for children 6+', 'game-room': 'Games room' };
     const draft = state.guestDraft;
     const noModal = !(state.dialog || state.guestOpen || state.galleryOpen || state.localeOpen);
+    const hotelOptions = hotels.map(hotel => ({
+      id: hotel.id, city: hotel.city, label: hotel.name, description: hotel.description,
+      selected: hotel.id === state.hotelDraftId, checked: String(hotel.id === state.hotelDraftId),
+      className: 'legacy-option' + (hotel.id === state.hotelDraftId ? ' is-selected' : ''),
+      pick: () => L.set({ hotelDraftId: hotel.id })
+    }));
     const formatLine = line => {
       const service = C.byId[line.id];
       const details = [line.date ? dateLabel(line.date) : '', line.time, service.q.unit === 'hour' ? '1 гость' : C.qtyWord('guest', line.qty),
@@ -217,7 +243,7 @@
       localeOpen: !!state.localeOpen, success: state.success, catalogVisible: !state.success && !state.catalogLoading, live: state.live,
       skeletonVisible: state.catalogLoading, skeletonCards, storefrontReady: !state.catalogLoading, storefrontBusy: String(state.catalogLoading),
       nestedInert: state.guestOpen || state.galleryOpen || !!state.localeOpen,
-      logoStyle: 'background-image:url("' + theme.logo + '")', logoAlt: theme.name,
+      yesLogo, logoStyle: yesLogo ? '' : 'background-image:url("' + theme.logo + '")', logoAlt: yesLogo ? 'Апарт-отели YES' : theme.name,
       mainTitle: en ? 'Enhance your stay' : 'Дополните проживание',
       hasCart: count > 0, count, cartAria: 'Корзина: ' + count, cartTotal: C.money(C.cart.total()), openCart: () => L.openCart(),
       openLanguage: () => { L.rememberFocus('locale'); L.set({ localeOpen: 'language' }); },
@@ -267,13 +293,14 @@
       onEmail: event => L.set({ guestDraft: { ...state.guestDraft, email: event.target.value } }),
       onConsent: event => L.set({ guestDraft: { ...state.guestDraft, consent: event.target.checked } }),
       saveGuest: event => L.saveGuest(event), formError: state.formError,
-      localeTitle: state.localeOpen === 'hotel' ? 'Отель сети' : state.localeOpen === 'language' ? 'Язык' : 'Валюта',
+      localeTitle: state.localeOpen === 'hotel' ? 'Апарт-отели YES' : state.localeOpen === 'language' ? 'Язык' : 'Валюта',
       hotelPicker: state.localeOpen === 'hotel', localePreview: state.localeOpen === 'language' || state.localeOpen === 'currency',
+      hotelPickerBackdropClass: state.localeOpen === 'hotel' && state.initialHotelPickerOpen ? 'legacy-overlay--initial-hotel' : '',
       hotelConfirmDisabled: !hotels.some(hotel => hotel.id === state.hotelDraftId), confirmHotel: () => L.confirmHotel(),
-      localeOptions: (state.localeOpen === 'hotel' ? hotels.map(hotel => ({
-        label: hotel.name, code: '', selected: hotel.id === state.hotelDraftId,
-        pick: () => L.set({ hotelDraftId: hotel.id })
-      })) : state.localeOpen === 'language'
+      hotelGroups: [...new Set(hotels.map(hotel => hotel.city))].map((name, index) => ({
+        name, headingId: 'yes-hotel-city-' + index, hasDivider: index > 0, hotels: hotelOptions.filter(hotel => hotel.city === name)
+      })),
+      localeOptions: state.localeOpen === 'hotel' ? hotelOptions : (state.localeOpen === 'language'
         ? window.LegacyLocales.languages.map(language => ({ ...language, selected: language.flag === 'ru' }))
         : window.LegacyLocales.currencies.map(currency => ({ ...currency, selected: currency.code === 'RUB' }))
       ).map(o => ({ ...o, className: 'legacy-option' + (o.selected ? ' is-selected' : ''), checked: String(o.selected) })),
@@ -291,6 +318,25 @@
       year: new Date().getFullYear()
     };
   }
+  function syncHeaderLogo() {
+    const row = document.querySelector('.legacy-header__row');
+    if (!row) return;
+    if (innerWidth > 637) { row.classList.remove('legacy-header__row--hide-logo'); return; }
+    const logo = row.querySelector('.legacy-logo'), actions = row.querySelector('.legacy-header__actions');
+    if (!logo || !actions) return;
+    const number = value => parseFloat(value) || 0;
+    const rowStyle = getComputedStyle(row), actionsStyle = getComputedStyle(actions);
+    const available = row.clientWidth - number(rowStyle.paddingLeft) - number(rowStyle.paddingRight);
+    const controls = [...actions.children].filter(element => getComputedStyle(element).display !== 'none');
+    // Measure the full label and ignore flexible spacing, so a hidden logo can return.
+    const controlsWidth = controls.reduce((total, element) => {
+      const label = element.querySelector('.legacy-header__hotel-label'), style = getComputedStyle(element);
+      return total + (label ? label.scrollWidth + number(style.paddingLeft) + number(style.paddingRight) + number(style.borderLeftWidth) + number(style.borderRightWidth) : element.getBoundingClientRect().width);
+    }, number(actionsStyle.columnGap) * Math.max(0, controls.length - 1));
+    const required = number(getComputedStyle(logo).width) + Math.max(12, number(rowStyle.columnGap)) + controlsWidth;
+    row.classList.toggle('legacy-header__row--hide-logo', required > available + .5);
+  }
+
   window.LegacyComponent = class extends window.DC.DCLogic {
     componentDidMount() { this.unsubscribe = L.subscribe(() => this.setState({ tick: (this.state.tick || 0) + 1 })); }
     componentWillUnmount() { if (this.unsubscribe) this.unsubscribe(); }
@@ -313,12 +359,15 @@
         }
       };
       document.addEventListener('keydown',this.onKey);
+      window.addEventListener('resize',syncHeaderLogo);
+      if (document.fonts) document.fonts.ready.then(syncHeaderLogo);
       const page = document.body.dataset.page;
       if (page === 'service') L.openService(new URLSearchParams(location.search).get('s') || C.services[0].id);
       else if (page === 'cart') L.openCart();
       L.syncFocus();
+      syncHeaderLogo();
     }
-    componentDidUpdate() { L.syncFocus(); }
-    componentWillUnmount() { super.componentWillUnmount(); document.removeEventListener('keydown',this.onKey); document.body.style.overflow = ''; }
+    componentDidUpdate() { L.syncFocus(); syncHeaderLogo(); }
+    componentWillUnmount() { super.componentWillUnmount(); document.removeEventListener('keydown',this.onKey); window.removeEventListener('resize',syncHeaderLogo); document.body.style.overflow = ''; }
   };
 })();

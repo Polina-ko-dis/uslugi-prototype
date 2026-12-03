@@ -35,11 +35,89 @@ test('main starts with the hotel picker over the loaded catalog, including for a
   assert.equal(view().cards.length,4);
 });
 
+test('the YES hotel picker keeps the supplied hotels and adds four demo hotels in each new city', () => {
+  for (const width of [390, 834, 1440]) {
+    const {view} = storefront(width, {initial: true});
+    const groups = Array.from(view().hotelGroups || [], city => ({
+      name: city.name,
+      hotels: Array.from(city.hotels, hotel => [hotel.label, hotel.description])
+    }));
+    assert.deepEqual(groups.slice(0, 2), [
+      {name: 'Санкт-Петербург', hotels: [
+        ['Marata', 'Исторический центр Санкт-Петербурга'],
+        ['Hoshimina', 'Шаговая доступность от метро']
+      ]},
+      {name: 'Москва', hotels: [
+        ['Mitino', 'Рядом МВЦ Крокус Экспо'],
+        ['Botanica', 'Рядом ВДНХ и Ботанический сад'],
+        ['Technopark', 'Напротив парка развлечений «Остров мечты»']
+      ]}
+    ]);
+    assert.deepEqual(groups.slice(2).map(city => [city.name, city.hotels.length]), [
+      ['Нижний Новгород', 4], ['Казань', 4], ['Новосибирск', 4]
+    ]);
+    const options = view().hotelGroups.flatMap(city => city.hotels);
+    assert.equal(new Set(options.map(hotel => hotel.id)).size, 17);
+    assert.ok(options.every(hotel => hotel.label && hotel.description));
+  }
+});
+
+test('the fifth YES hotel can be confirmed and an unconfirmed city change is discarded', () => {
+  const {app, view} = storefront(834, {initial: true});
+  const technopark = view().localeOptions.find(hotel => hotel.label === 'Technopark');
+  assert.ok(technopark, 'Technopark must be selectable');
+  technopark.pick();
+  assert.equal(view().hotelText, 'Отель сети');
+  assert.equal(view().hotelConfirmDisabled, false);
+  view().confirmHotel();
+  assert.equal(view().hotelText, 'Technopark');
+  assert.equal(app.localStorage.getItem('uslugi-chain-next-hotel'), '5');
+  view().openHotel();
+  assert.equal(view().hotelGroups[1].hotels.find(hotel => hotel.label === 'Technopark').checked, 'true');
+  view().hotelGroups[0].hotels[0].pick();
+  app.Legacy.close();
+  assert.equal(view().hotelText, 'Technopark');
+  view().openHotel();
+  assert.equal(view().localeOptions.find(hotel => hotel.label === 'Technopark').checked, 'true');
+  assert.equal(view().localeOptions.find(hotel => hotel.label === 'Marata').checked, 'false');
+});
+
+test('only the startup hotel picker blurs the loaded storefront, including while choosing an option', () => {
+  for (const width of [390, 834, 1440]) {
+    const {view} = storefront(width, {initial: true, hotelId: '1'});
+    assert.equal(view().hotelPickerBackdropClass, 'legacy-overlay--initial-hotel');
+    view().localeOptions.find(option => option.label === 'Hoshimina').pick();
+    assert.equal(view().hotelPickerBackdropClass, 'legacy-overlay--initial-hotel');
+    assert.equal(view().catalogVisible, true);
+    view().confirmHotel();
+    assert.equal(view().hotelPickerBackdropClass, '');
+    view().openHotel();
+    assert.equal(view().localeOpen, true);
+    assert.equal(view().hotelPickerBackdropClass, '');
+  }
+});
+
+test('dismissing the startup picker removes blur for every later hotel opening', () => {
+  const {app, view} = storefront(834, {initial: true});
+  const backdrop = {};
+  view().overlayClick({target: backdrop, currentTarget: backdrop});
+  assert.equal(view().hotelPickerBackdropClass, '');
+  view().openHotel();
+  assert.equal(view().hotelPickerBackdropClass, '');
+  app.Legacy.close();
+  view().openLanguage();
+  assert.equal(view().hotelPickerBackdropClass, '');
+  app.Legacy.close();
+  view().openCurrency();
+  assert.equal(view().hotelPickerBackdropClass, '');
+});
+
 test('baseline single-hotel mode skips the initial hotel picker and retains the catalog', () => {
   const {app, view} = storefront(390, {initial: true, network: false});
   assert.equal(app.Legacy.state.localeOpen, '');
   assert.equal(view().networkEnabled, false);
   assert.equal(view().catalogVisible, true);
+  assert.equal(view().hotelPickerBackdropClass, '');
   view().openHotel();
   assert.equal(app.Legacy.state.localeOpen, '');
 });
@@ -47,13 +125,13 @@ test('baseline single-hotel mode skips the initial hotel picker and retains the 
 test('confirming a hotel and reopening the picker keep the loaded catalog background', () => {
   const { app, view } = storefront(390,{ initial: true });
   assert.equal(view().hotelConfirmDisabled,true);
-  view().localeOptions.find(option => option.label === 'Отель 2').pick();
+  view().localeOptions.find(option => option.label === 'Hoshimina').pick();
   assert.equal(app.localStorage.getItem('uslugi-chain-next-hotel'),null);
   assert.equal(view().hotelText,'Отель сети');
   assert.equal(view().localeOpen,true);
   assert.equal(view().skeletonVisible,false);
   assert.equal(view().catalogVisible,true);
-  assert.equal(view().localeOptions.find(option => option.label === 'Отель 2').checked,'true');
+  assert.equal(view().localeOptions.find(option => option.label === 'Hoshimina').checked,'true');
   assert.equal(view().hotelConfirmDisabled,false);
   view().confirmHotel();
   assert.equal(app.localStorage.getItem('uslugi-chain-next-hotel'),'2');
@@ -69,16 +147,16 @@ test('confirming a hotel and reopening the picker keep the loaded catalog backgr
 test('dismissing a hotel draft preserves the confirmed hotel and restores its highlight on reopen', () => {
   const { app, view } = storefront(390,{ hotelId: '1' });
   view().openHotel();
-  view().localeOptions.find(option => option.label === 'Отель 3').pick();
-  assert.equal(view().hotelText,'Отель 1');
+  view().localeOptions.find(option => option.label === 'Mitino').pick();
+  assert.equal(view().hotelText,'Marata');
   app.Legacy.close();
   assert.equal(app.localStorage.getItem('uslugi-chain-next-hotel'),'1');
   view().openHotel();
-  assert.equal(view().localeOptions.find(option => option.label === 'Отель 1').checked,'true');
-  assert.equal(view().localeOptions.find(option => option.label === 'Отель 3').checked,'false');
+  assert.equal(view().localeOptions.find(option => option.label === 'Marata').checked,'true');
+  assert.equal(view().localeOptions.find(option => option.label === 'Mitino').checked,'false');
   view().confirmHotel();
   assert.equal(view().localeOpen,false);
-  assert.equal(view().hotelText,'Отель 1');
+  assert.equal(view().hotelText,'Marata');
 });
 
 test('an empty or invalid hotel choice cannot be confirmed', () => {
@@ -112,6 +190,7 @@ test('service, cart and confirmation deep links do not auto-open the hotel picke
     assert.equal(view().skeletonVisible,false,page);
     assert.equal(view().storefrontReady,true,page);
     assert.equal(app.Legacy.state.localeOpen,'',page);
+    assert.equal(view().hotelPickerBackdropClass,'',page);
     assert.equal(app.Legacy.state.dialog,page === 'success' ? '' : page,page);
   }
 });

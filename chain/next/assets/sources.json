@@ -3,6 +3,10 @@
   "captured": "2026-12-02",
   "assets": [
     {
+      "file": "yes-logo.png",
+      "source": "User-provided YES logo, 2026-12-03; original PNG preserved."
+    },
+    {
       "file": "hotel-logo.png",
       "source": "https://secure.travelline.ru/resource/thumb/2100x100/tli/7954/single"
     },

@@ -29,6 +29,7 @@
             <span>© TravelLine: Platform ― автоматизация процессов для гостиничного бизнеса. {{year}}</span>
             <span>Номер записи в Едином реестре объектов классификации: <a href="https://tourism.fsa.gov.ru/ru/resorts/hotels/b6f82134-c607-11ef-92da-85f68cf8749c/about-resort" target="_blank" rel="noopener noreferrer">С502024016385</a></span>
           </footer></sc-if>
+          <sc-if value="{{hasCart}}"><dc-import name="LegacyFloatingCart"></dc-import></sc-if>
         </div>
         <div role="status" aria-live="polite" class="sr-only">{{live}}</div>
         <sc-if value="{{serviceOpen}}"><dc-import name="LegacyService"></dc-import></sc-if>
@@ -41,15 +42,23 @@
     LegacyHeader: `
       <header class="legacy-header legacy-container">
         <div class="legacy-header__row">
-          <div class="legacy-logo" role="img" aria-label="{{logoAlt}}" style="{{logoStyle}}"></div>
+          <div class="legacy-logo" role="img" aria-label="{{logoAlt}}" style="{{logoStyle}}"><sc-if value="{{yesLogo}}"><svg class="legacy-logo__yes" viewBox="323 443 1914 554" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><image href="assets/yes-logo.png" width="2560" height="1440"/></svg></sc-if></div>
           <div class="legacy-header__actions">
             <sc-if value="{{hasCart}}"><button type="button" class="legacy-button legacy-button--primary legacy-cart-trigger" aria-label="{{cartAria}}" onClick="{{openCart}}">${icon.cart}<span class="legacy-cart-trigger__count">{{count}}</span><span>{{cartTotal}}</span></button></sc-if>
-            <sc-if value="{{networkEnabled}}"><button type="button" class="legacy-button legacy-button--secondary legacy-header__hotel" aria-haspopup="dialog" aria-label="{{hotelAria}}" onClick="{{openHotel}}">{{hotelText}}</button></sc-if>
-            <button type="button" class="legacy-button legacy-button--secondary legacy-button--square" aria-haspopup="dialog" aria-label="{{languageAria}}" onClick="{{openLanguage}}"><sc-if value="{{isRussian}}"><img class="legacy-flag" src="assets/ru.svg" alt=""></sc-if>{{languageText}}</button>
-            <button type="button" class="legacy-button legacy-button--secondary" aria-haspopup="dialog" aria-label="{{currencyAria}}" onClick="{{openCurrency}}">{{currency}}</button>
+            <sc-if value="{{networkEnabled}}"><button type="button" class="legacy-button legacy-button--secondary legacy-header__hotel" aria-haspopup="dialog" aria-label="{{hotelAria}}" title="{{hotelText}}" onClick="{{openHotel}}"><span class="legacy-header__hotel-label">{{hotelText}}</span></button></sc-if>
+            <div class="legacy-header__switches">
+              <button type="button" class="legacy-button legacy-button--secondary legacy-button--square" aria-haspopup="dialog" aria-label="{{languageAria}}" onClick="{{openLanguage}}"><sc-if value="{{isRussian}}"><img class="legacy-flag" src="assets/ru.svg" alt=""></sc-if>{{languageText}}</button>
+              <button type="button" class="legacy-button legacy-button--secondary" aria-haspopup="dialog" aria-label="{{currencyAria}}" onClick="{{openCurrency}}">{{currency}}</button>
+            </div>
           </div>
         </div>
       </header>`,
+    LegacyFloatingCart: `
+      <button type="button" class="legacy-floating-cart" aria-label="{{cartAria}}" onClick="{{openCart}}">
+        <span class="legacy-floating-cart__icon">${icon.cart}<span class="legacy-floating-cart__count">{{count}}</span></span>
+        <span class="legacy-floating-cart__summary"><span class="legacy-floating-cart__quantity">{{countLabel}}</span><strong class="legacy-floating-cart__total">{{cartTotal}}</strong></span>
+        <span class="legacy-floating-cart__action">Корзина${icon.chevron}</span>
+      </button>`,
     LegacySkeletonHeader: `
       <header class="legacy-header legacy-container" aria-hidden="true"><div class="legacy-header__row">
         <div class="legacy-logo"></div><div class="legacy-header__actions"><span class="legacy-skeleton legacy-skeleton--header-language"></span><span class="legacy-skeleton legacy-skeleton--header-currency"></span></div>
@@ -172,10 +181,16 @@
       <sc-if value="{{hotelPicker}}"><dc-import name="LegacyHotelPicker"></dc-import></sc-if>
       <sc-if value="{{localePreview}}"><dc-import name="LegacyLocalePreview"></dc-import></sc-if>`,
     LegacyHotelPicker: `
-      <div class="legacy-overlay legacy-overlay--nested" onClick="{{overlayClick}}">
+      <div class="legacy-overlay legacy-overlay--nested {{hotelPickerBackdropClass}}" onClick="{{overlayClick}}">
         <section class="legacy-dialog legacy-dialog--small" role="dialog" aria-modal="true" aria-labelledby="locale-title" tabindex="-1" data-legacy-dialog="locale">
           <header class="legacy-dialog__header"><h2 id="locale-title">{{localeTitle}}</h2>${localeClose}</header>
-          <div class="legacy-dialog__scroll legacy-dialog__scroll--below-header"><div role="group" aria-label="{{localeTitle}}"><sc-for list="{{localeOptions}}" as="option"><button type="button" class="{{option.className}}" aria-pressed="{{option.checked}}" onClick="{{option.pick}}"><span>{{option.label}}</span><strong>{{option.code}}</strong></button></sc-for></div></div>
+          <div class="legacy-dialog__scroll legacy-dialog__scroll--below-header"><div class="legacy-hotel-groups">
+            <sc-for list="{{hotelGroups}}" as="city"><section class="legacy-hotel-city" aria-labelledby="{{city.headingId}}">
+              <sc-if value="{{city.hasDivider}}"><div class="legacy-hotel-city__divider" role="separator" aria-orientation="horizontal"><span></span></div></sc-if>
+              <h3 id="{{city.headingId}}" class="legacy-hotel-city__title">{{city.name}}</h3>
+              <div role="group" aria-label="{{city.name}}"><sc-for list="{{city.hotels}}" as="option"><button type="button" class="{{option.className}} legacy-hotel-option" aria-pressed="{{option.checked}}" onClick="{{option.pick}}"><span class="legacy-hotel-option__name">{{option.label}}</span><span class="legacy-hotel-option__description">{{option.description}}</span></button></sc-for></div>
+            </section></sc-for>
+          </div></div>
           <footer class="legacy-dialog__footer legacy-hotel-picker__footer"><button type="button" class="legacy-button legacy-button--primary" disabled="{{hotelConfirmDisabled}}" onClick="{{confirmHotel}}">Выбрать отель</button></footer>
         </section>
       </div>`,
