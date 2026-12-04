@@ -253,7 +253,7 @@
       hotelText: selectedHotel?.name || 'Отель сети',
       hotelDisplayName: selectedHotel?.name || 'Выберите отель',
       hotelExpanded: String(state.localeOpen === 'hotel'),
-      hotelAria: 'Отель сети: ' + (selectedHotel?.name || 'выбрать отель'),
+      hotelAria: 'Апарт-отели YES: ' + (selectedHotel?.name || 'выбрать отель'),
       languageAria: en ? 'Language' : 'Язык', currencyAria: en ? 'Currency' : 'Валюта', currency: state.currency,
       languageText: en ? 'EN' : '', isRussian: !en,
       cards: C.services.map(service => {
