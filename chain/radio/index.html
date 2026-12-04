@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Апарт-отели YES — выбор с радио</title>
+<script>
+(function () {
+  var current = new URL(location.href);
+  var device = current.searchParams.get('device');
+  var width = Math.min(window.innerWidth, screen.width || window.innerWidth);
+  var page = device === 'mobile' ? 'Main' : device === 'tablet' ? 'MainTablet' : device === 'desktop' ? 'MainDesktop'
+    : width <= 637 ? 'Main' : width <= 1279 ? 'MainTablet' : 'MainDesktop';
+  var destination = new URL(page + '.html', current);
+  destination.search = current.search;
+  destination.hash = current.hash;
+  if (!destination.searchParams.has('ab')) destination.searchParams.set('ab', 'off');
+  if (!destination.searchParams.has('pop')) destination.searchParams.set('pop', '1');
+  location.replace(destination.href);
+})();
+</script>
+</head>
+<body></body>
+</html>
