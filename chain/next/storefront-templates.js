@@ -44,8 +44,11 @@
         <div class="legacy-header__row">
           <div class="legacy-logo" role="img" aria-label="{{logoAlt}}" style="{{logoStyle}}"><sc-if value="{{yesLogo}}"><svg class="legacy-logo__yes" viewBox="323 443 1914 554" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><image href="assets/yes-logo.png" width="2560" height="1440"/></svg></sc-if></div>
           <div class="legacy-header__actions">
+            <sc-if value="{{networkEnabled}}"><button type="button" class="legacy-button legacy-button--secondary legacy-header__hotel" aria-haspopup="dialog" aria-expanded="{{hotelExpanded}}" aria-label="{{hotelAria}}" title="{{hotelDisplayName}}" onClick="{{openHotel}}">
+              <span class="legacy-header__hotel-copy"><span class="legacy-header__hotel-heading">Отель сети</span><span class="legacy-header__hotel-label">{{hotelDisplayName}}</span></span>
+              <span class="legacy-header__hotel-chevron">${icon.chevron}</span>
+            </button></sc-if>
             <sc-if value="{{hasCart}}"><button type="button" class="legacy-button legacy-button--primary legacy-cart-trigger" aria-label="{{cartAria}}" onClick="{{openCart}}">${icon.cart}<span class="legacy-cart-trigger__count">{{count}}</span><span>{{cartTotal}}</span></button></sc-if>
-            <sc-if value="{{networkEnabled}}"><button type="button" class="legacy-button legacy-button--secondary legacy-header__hotel" aria-haspopup="dialog" aria-label="{{hotelAria}}" title="{{hotelText}}" onClick="{{openHotel}}"><span class="legacy-header__hotel-label">{{hotelText}}</span></button></sc-if>
             <div class="legacy-header__switches">
               <button type="button" class="legacy-button legacy-button--secondary legacy-button--square" aria-haspopup="dialog" aria-label="{{languageAria}}" onClick="{{openLanguage}}"><sc-if value="{{isRussian}}"><img class="legacy-flag" src="assets/ru.svg" alt=""></sc-if>{{languageText}}</button>
               <button type="button" class="legacy-button legacy-button--secondary" aria-haspopup="dialog" aria-label="{{currencyAria}}" onClick="{{openCurrency}}">{{currency}}</button>

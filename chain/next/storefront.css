@@ -23,12 +23,18 @@ dc-host { display: contents; }
 .legacy-header__row { min-height: 10.25rem; padding: 2.25rem 3rem; display: flex; flex-wrap: nowrap; align-items: center; gap: 1.5rem; background: rgb(var(--sys-color-surface-bright)); border: 1px solid rgb(var(--comp-line-color-default)); border-radius: var(--panel-border-radius); box-shadow: 0 .75rem 2.5rem rgba(var(--sys-color-on-surface),.04); }
 .legacy-logo { flex: 0 0 auto; width: 17.25rem; height: 5rem; background-position: left center; background-size: contain; background-repeat: no-repeat; }
 .legacy-logo__yes { display: block; width: 100%; height: 100%; overflow: hidden; }
-.legacy-header__actions { display: flex; flex: 0 1 auto; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: .5rem; min-width: 0; max-width: 100%; margin-left: auto; }
+.legacy-header__actions { display: flex; flex: 1; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: .5rem; min-width: 0; max-width: 100%; }
 .legacy-header__actions > button { flex: 0 0 auto; }
 .legacy-header__switches { display: flex; flex: 0 0 auto; gap: .5rem; }
 .legacy-header__switches > button { flex: 0 0 auto; }
-.legacy-header__actions > .legacy-header__hotel { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
-.legacy-header__hotel-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legacy-header__actions > .legacy-header__hotel { flex: 0 1 auto; min-width: 0; height: 5.5rem; margin-right: auto; padding-block: 0; gap: 1.5rem; border: 1px solid rgb(var(--comp-line-color-default)); background: transparent; font-family: var(--text-font-family),sans-serif; text-transform: none; white-space: nowrap; }
+.legacy-header__actions > .legacy-header__hotel:is(:hover,:active,:focus-visible,[aria-expanded="true"]) { border-color: rgb(var(--comp-button-secondary-enabled-text-color)); background: transparent; }
+.legacy-header__hotel-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; text-align: left; }
+/* ALMA filled select 1316:2010: Label Extra Small and Label Medium; keep the theme font. */
+.legacy-header__hotel-heading { display: block; font-size: 1.5rem; line-height: 1.5rem; font-weight: 400; letter-spacing: 0; color: rgb(var(--comp-text-color-secondary)); }
+.legacy-header__hotel-label { display: block; min-width: 0; margin-top: -.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 2rem; line-height: 2.5rem; font-weight: 400; letter-spacing: -.5px; }
+.legacy-header__hotel-chevron { display: grid; flex: none; place-items: center; width: 4rem; height: 4rem; border: 0; border-radius: var(--button-border-radius); background: transparent; }
+.legacy-header__hotel .legacy-header__hotel-chevron svg { width: 2rem; height: 2rem; transform: rotate(90deg); }
 .legacy-button { display: inline-flex; align-items: center; justify-content: center; gap: 1rem; min-height: 5.5rem; padding: 1rem 1.5rem; border-radius: var(--button-border-radius); font-family: var(--button-font-family),serif; font-weight: var(--button-font-weight,400); text-transform: var(--button-text-transform); font-size: var(--button-font-size,1.75rem); line-height: 2.5rem; transition: background .2s,color .2s; }
 .legacy-button svg { width: 3rem; height: 3rem; flex: none; fill: currentColor; }
 .legacy-button--primary { background: linear-gradient(var(--comp-button-primary-enabled-gradient-direction,0deg),rgb(var(--comp-button-primary-enabled-background-color-from)),rgb(var(--comp-button-primary-enabled-background-color-to))); color: rgb(var(--comp-button-primary-enabled-text-color)); border: var(--button-primary-border-size,0px) solid rgb(var(--comp-button-primary-enabled-border-color)); box-shadow: var(--comp-button-primary-enabled-container-shadow-position-x) var(--comp-button-primary-enabled-container-shadow-position-y) var(--comp-button-primary-enabled-container-shadow-blur) var(--comp-button-primary-enabled-container-shadow-spread) var(--comp-button-primary-enabled-container-shadow-color); }
@@ -171,7 +177,7 @@ dc-host { display: contents; }
 .legacy-slots + .legacy-description { margin-top: 1.5rem; }
 .legacy-dialog__footer { display: flex; align-items: center; gap: 2rem; min-height: 8rem; padding: 2rem 2.5rem; border-top: 1px solid rgb(var(--comp-line-color-default)); background: rgb(var(--popup-background-color)); }
 .legacy-dialog--cart .legacy-dialog__footer { padding: 2.5rem 2rem; }
-.legacy-hotel-picker__footer { justify-content: flex-end; }
+.legacy-hotel-picker__footer { flex: none; justify-content: flex-end; }
 .legacy-summary { flex: 1; font-size: var(--c1-font-size); color: rgb(var(--comp-text-color-secondary)); }
 .legacy-dialog__footer .legacy-price { font-size: var(--h4-font-size,2.5rem); white-space: nowrap; }
 .legacy-cart__section { margin-block: 2.5rem; padding: 2rem; border: 1px solid rgb(var(--comp-line-color-default)); border-radius: var(--panel-border-radius); }
@@ -254,9 +260,7 @@ dc-host { display: contents; }
   .legacy-header__row { padding-inline: 2.25rem; }
   .legacy-logo { width: 13.8rem; height: 4rem; }
   .legacy-header__row--hide-logo .legacy-logo { display: none; }
-  .legacy-header__actions { flex: 1; }
   .legacy-header__actions > .legacy-cart-trigger { display: none; }
-  .legacy-header__actions > .legacy-header__hotel { margin-right: auto; }
   /* Mobile cart follows the original storefront: glass bar, 12px sides, 16px from the bottom. */
   .legacy-floating-cart { position: fixed; left: 1.5rem; right: 1.5rem; bottom: calc(2rem + env(safe-area-inset-bottom,0px)); z-index: 20; display: flex; align-items: center; gap: 1.5rem; min-height: 8.5rem; padding: 1rem 1.25rem 1rem 1.5rem; border: 1px solid rgba(var(--ref-palette-neutral-n-98),.7); border-radius: var(--panel-border-radius); background: rgba(var(--ref-palette-primary-emphasis-pe-98),.62); color: rgb(var(--comp-text-color-default)); box-shadow: inset 0 1px 0 rgba(var(--ref-palette-neutral-n-98),.8),0 0 0 1px rgba(var(--sys-color-primary),.14),0 10px 28px rgba(var(--sys-color-primary),.14); -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7); text-align: left; font-family: var(--text-font-family),sans-serif; }
   .legacy-floating-cart__icon { position: relative; flex: 0 0 5.5rem; height: 5.5rem; display: grid; place-items: center; background: rgba(var(--ref-palette-neutral-n-98),.85); color: rgb(var(--sys-color-primary)); border-radius: var(--button-border-radius); }

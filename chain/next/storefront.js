@@ -219,6 +219,7 @@
     const theme = themes[state.themeId] || themes.nemchinovka;
     const count = C.cart.count();
     const yesLogo = theme === themes.nemchinovka;
+    const selectedHotel = hotels.find(hotel => hotel.id === state.hotelId);
     const namesEn = { 'aqua-zone': 'Aqua zone session', billiards: 'Billiards', 'cooking-class': 'Sunday cooking class for children 6+', 'game-room': 'Games room' };
     const draft = state.guestDraft;
     const noModal = !(state.dialog || state.guestOpen || state.galleryOpen || state.localeOpen);
@@ -249,8 +250,10 @@
       openLanguage: () => { L.rememberFocus('locale'); L.set({ localeOpen: 'language' }); },
       openCurrency: () => { L.rememberFocus('locale'); L.set({ localeOpen: 'currency' }); },
       openHotel: () => { if (!networkEnabled) return; L.rememberFocus('locale'); L.set({ localeOpen: 'hotel', hotelDraftId: state.hotelId }); },
-      hotelText: hotels.find(hotel => hotel.id === state.hotelId)?.name || 'Отель сети',
-      hotelAria: 'Отель сети: ' + (hotels.find(hotel => hotel.id === state.hotelId)?.name || 'выбрать отель'),
+      hotelText: selectedHotel?.name || 'Отель сети',
+      hotelDisplayName: selectedHotel?.name || 'Выберите отель',
+      hotelExpanded: String(state.localeOpen === 'hotel'),
+      hotelAria: 'Отель сети: ' + (selectedHotel?.name || 'выбрать отель'),
       languageAria: en ? 'Language' : 'Язык', currencyAria: en ? 'Currency' : 'Валюта', currency: state.currency,
       languageText: en ? 'EN' : '', isRussian: !en,
       cards: C.services.map(service => {
@@ -331,7 +334,10 @@
     // Measure the full label and ignore flexible spacing, so a hidden logo can return.
     const controlsWidth = controls.reduce((total, element) => {
       const label = element.querySelector('.legacy-header__hotel-label'), style = getComputedStyle(element);
-      return total + (label ? label.scrollWidth + number(style.paddingLeft) + number(style.paddingRight) + number(style.borderLeftWidth) + number(style.borderRightWidth) : element.getBoundingClientRect().width);
+      if (!label) return total + element.getBoundingClientRect().width;
+      const heading = element.querySelector('.legacy-header__hotel-heading'), action = element.querySelector('.legacy-header__hotel-chevron');
+      const copyWidth = Math.max(label.scrollWidth, heading ? heading.scrollWidth : 0);
+      return total + copyWidth + (action ? action.getBoundingClientRect().width + number(style.columnGap) : 0) + number(style.paddingLeft) + number(style.paddingRight) + number(style.borderLeftWidth) + number(style.borderRightWidth);
     }, number(actionsStyle.columnGap) * Math.max(0, controls.length - 1));
     const required = number(getComputedStyle(logo).width) + Math.max(12, number(rowStyle.columnGap)) + controlsWidth;
     row.classList.toggle('legacy-header__row--hide-logo', required > available + .5);
