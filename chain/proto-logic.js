@@ -4,11 +4,11 @@
   if (!document.body || document.body.getAttribute('data-collection-drag') !== 'mouse') return;
   var drag = null, blockedRow = null, clickTimer;
   var style = document.createElement('style');
-  style.textContent = '.pop-row{cursor:grab}.pop-row a{cursor:inherit}.pop-row img{-webkit-user-drag:none}.pop-row,.pop-row *{-webkit-user-select:none;user-select:none}.pop-row[data-dragging]{scroll-snap-type:none;scroll-behavior:auto}.pop-row[data-dragging],.pop-row[data-dragging] *{cursor:grabbing!important}';
+  style.textContent = '.pop-row,.chain-city-tabs{cursor:grab}.pop-row a{cursor:inherit}.chain-city-tabs>.chip{cursor:inherit!important}.pop-row img{-webkit-user-drag:none}.pop-row,.pop-row *,.chain-city-tabs,.chain-city-tabs *{-webkit-user-select:none;user-select:none}.pop-row[data-dragging],.chain-city-tabs[data-dragging]{scroll-snap-type:none;scroll-behavior:auto}.pop-row[data-dragging],.pop-row[data-dragging] *,.chain-city-tabs[data-dragging],.chain-city-tabs[data-dragging] *{cursor:grabbing!important}';
   document.head.appendChild(style);
 
   function rowOf(target) {
-    return target && target.closest ? target.closest('.pop-row') : null;
+    return target && target.closest ? target.closest('.pop-row, .chain-city-tabs') : null;
   }
   function clearClick() {
     clearTimeout(clickTimer);
