@@ -1,6 +1,61 @@
 /* ALMA Text field / Filled + Select (1312:798, 1316:2010). */
 .hotel-menu { display: none; }
-.chain-hero-title { display: flex; flex-direction: column; gap: 8px; }
+.chain-city-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Keep the hover shadow inside the scrollport without moving the collections. */
+  margin: 20px max(40px, calc((100% - 1200px) / 2)) -24px;
+  padding: 8px 0 32px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.chain-city-tabs > .chip { white-space: nowrap; }
+.chain-city-tabs > .chip:hover,
+.chain-city-tabs > .chip:active { transform: none; }
+@media (hover: hover) {
+  .chain-city-tabs > .chip:hover { --chain-city-shadow: 0 8px 20px rgba(21,22,26,0.08); }
+  .chain-city-tabs--hero > .chip[aria-pressed="false"]:hover { --chain-city-photo-hover: rgba(255,255,255,0.85); }
+}
+.chain-city-tabs > .chip:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.chain-hotel-collection__heading { min-width: 0; }
+.chain-city-empty {
+  margin: 20px max(40px, calc((100% - 1200px) / 2)) 0;
+  padding: 24px;
+  border: 1px solid #EDEBE6;
+  color: #63656B;
+  font-size: 16px;
+  line-height: 24px;
+}
+/* ALMA Body Medium: Font/Size/BM 14, Font/Lineheight/BM 20, regular. */
+.chain-hotel-address {
+  margin: 4px 0 0;
+  color: #63656B;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 700px) and (max-width: 1179px) {
+  .chain-city-tabs { margin-inline: 16px; }
+  .chain-city-empty { margin-inline: 16px; }
+}
+@media (max-width: 699px) {
+  .chain-city-tabs { margin: 12px 8px -24px; }
+  .chain-city-empty { margin: 12px 8px 0; }
+}
+.chain-hero-title { --chain-hero-left-inset: 40px; display: flex; flex-direction: column; gap: 8px; }
+.chain-hero-title > .chain-city-tabs {
+  /* Let tabs scroll to both photo edges, with the initial and final insets inside the scrollport. */
+  margin: 8px -24px -32px calc(0px - var(--chain-hero-left-inset));
+  padding: 8px 24px 32px var(--chain-hero-left-inset);
+  pointer-events: auto;
+  text-shadow: none;
+}
+@media (min-width: 700px) and (max-width: 1179px) {
+  .chain-hero-title { --chain-hero-left-inset: 32px; }
+}
 .chain-back-link {
   display: inline-flex;
   align-items: center;
@@ -83,7 +138,7 @@
   box-shadow: 0 6px 20px rgba(21, 22, 26, 0.06) !important;
 }
 @media (max-width: 699px) {
-  .chain-hero-title { left: 24px !important; right: 24px !important; }
+  .chain-hero-title { --chain-hero-left-inset: 24px; left: 24px !important; right: 24px !important; }
   .chain-compact-title { margin-inline: 12px; font-size: 20px; line-height: 28px; }
   .chain-header--compact .chain-header__row { padding: 0 12px 0 20px !important; }
 }

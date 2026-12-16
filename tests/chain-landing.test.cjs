@@ -37,6 +37,80 @@ function main(app, suffix) {
   return new Class(props);
 }
 
+test('city filters show matching hotels, toggle off and retain hotel destinations', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    const state = app('?ab=off&pop=1');
+    const page = main(state, suffix);
+    const initial = page.renderVals();
+    assert.ok(Array.isArray(initial.networkCityTabs), 'chain landing needs city filters');
+    assert.deepEqual(Array.from(initial.networkCityTabs, tab => tab.label).slice(0, 4), ['Все', 'Казань', 'Москва', 'Санкт-Петербург']);
+    assert.equal(initial.networkCityTabs[0].pressed, 'true');
+    for (const label of ['Казань', 'Москва', 'Санкт-Петербург']) {
+      page.renderVals().networkCityTabs.find(tab => tab.label === label).pick();
+      const selected = page.renderVals();
+      assert.equal(selected.networkCityTabs.find(tab => tab.label === label).pressed, 'true');
+      assert.ok(selected.networkCollections.length > 0);
+      assert.ok(selected.networkCollections.length < 4);
+      for (const collection of selected.networkCollections) {
+        assert.equal(collection.city, label);
+        assert.ok(collection.address.startsWith(label + ','));
+        assert.equal(new URL(collection.href, state.location.href).searchParams.get('hotel'), String(collection.id));
+      }
+      const restored = main(app(new URL(state.location.href).search), suffix).renderVals();
+      assert.equal(restored.networkCityTabs.find(tab => tab.label === label).pressed, 'true', 'city survives reload and responsive navigation');
+      page.renderVals().networkCityTabs.find(tab => tab.label === label).pick();
+      assert.equal(page.renderVals().networkCollections.length, 4, 'repeating the selected city clears the filter');
+    }
+    page.renderVals().networkCityTabs[1].pick();
+    page.renderVals().networkCityTabs[0].pick();
+    assert.equal(page.renderVals().networkCollections.length, 4);
+    assert.equal(new URL(state.location.href).searchParams.has('city'), false);
+  }
+});
+
+test('additional demo cities show an empty result and switching back restores hotels', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    const page = main(app('?ab=off&pop=1'), suffix);
+    const extraCity = page.renderVals().networkCityPhotoTabs.find(tab => tab.label === 'Новосибирск');
+    assert.ok(extraCity, 'overflow demo needs additional cities');
+    extraCity.pick();
+    assert.equal(page.renderVals().networkCityEmpty, true);
+    assert.equal(page.renderVals().networkCollections.length, 0);
+    page.renderVals().networkCityTabs.find(tab => tab.label === 'Москва').pick();
+    assert.equal(page.renderVals().networkCityEmpty, false);
+    assert.equal(page.renderVals().networkCollections.length, 1);
+  }
+});
+
+test('city filters follow the photo hero visibility and retain the selected city', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    const page = main(app('?ab=off&pop=1'), suffix);
+    assert.equal(page.renderVals().networkCityHeroOn, true);
+    assert.equal(page.renderVals().networkCityBelowOn, false);
+    page.renderVals().networkCityTabs.find(tab => tab.label === 'Москва').pick();
+    page.renderVals().togglePhoto();
+    assert.equal(page.renderVals().networkCityHeroOn, false);
+    assert.equal(page.renderVals().networkCityBelowOn, true);
+    assert.equal(page.renderVals().networkCityTabs.find(tab => tab.label === 'Москва').pressed, 'true');
+    page.renderVals().togglePhoto();
+    assert.equal(page.renderVals().networkCityHeroOn, true);
+    page.setState({scrolled: true});
+    assert.equal(page.renderVals().networkCityHeroOn, false);
+    assert.equal(page.renderVals().networkCityBelowOn, true);
+    page.setState({scrolled: false});
+    assert.equal(page.renderVals().networkCityHeroOn, true);
+  }
+});
+
+test('unknown cities show all hotels and a hotel return link retains the city filter', () => {
+  const values = main(app('?city=unknown'), 'Desktop').renderVals();
+  assert.ok(Array.isArray(values.networkCityTabs), 'chain landing needs city filters');
+  assert.equal(values.networkCollections.length, 4);
+  assert.equal(values.networkCityTabs[0].pressed, 'true');
+  const hotel = main(app('?hotel=3&city=moscow'), 'Desktop').renderVals();
+  assert.equal(new URL(hotel.networkHref, 'https://example.test/chain/').searchParams.get('city'), 'moscow');
+});
+
 test('chain landing has four read-only hotel collections and no full service catalog', () => {
   for (const suffix of ['', 'Tablet', 'Desktop']) {
     const state = app('?ab=off&pop=3');

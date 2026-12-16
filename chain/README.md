@@ -27,6 +27,10 @@ Independent snapshot of the approved local hotel-chain storefront.
 ## Chain landing and hotel pages
 
 - With network mode on, Main without `hotel` is the chain landing: **Услуги сети отелей**, four **Услуги отеля 1–4** collections, no booking controls or complete category catalog.
+- City filters use compact category chips without icons. The three cities with demo hotels are **Казань**, **Москва**, **Санкт-Петербург**; seven additional cities demonstrate horizontal overflow. Their empty result explicitly explains that it is only a demonstration, not a real storefront state. Clicking the selected city again clears the filter. The `city` query preserves the selection through hotel navigation, reloads and responsive page changes.
+- When the photo hero is visible, city filters sit on the light hotel photo below the heading, with matte glass backgrounds and a solid white selected chip. Hover reduces the background transparency. The scroll area reaches both photo edges, with the initial and final insets inside it. The photo gradient ends at 35% black.
+- With photos off or the hero collapsed while scrolling, the city filters appear above the collections and include **Все**; the selected city is retained. The existing **Фото** switch selects between both published variants.
+- Every hotel collection includes a sample address beneath its heading, using ALMA Body Medium (14/20, regular) in secondary text color. Demo hotels 1–2 are in Saint Petersburg, 3 in Moscow, 4 in Kazan; these are prototype addresses.
 - Collection headings and **Смотреть все** lead to `Main*.html?hotel=1|2|3|4`.
 - Collection services lead to the matching hotel Main page with `service=<catalog ID>` and open that service modal. Closing or adding replaces `service` with `focus=<catalog ID>` without creating another history entry; the catalog stays at the service card. Responsive navigation preserves the open modal or closed card position.
 - Hotel pages retain the full bookable catalog; **К услугам сети** above the hotel heading returns to the chain landing.

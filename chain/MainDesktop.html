@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="chain-version.js?v=3"></script>
 <title>Услуги — главная, десктоп</title>
-<link rel="stylesheet" href="hotel-network.css?v=chain-header7">
+<link rel="stylesheet" href="hotel-network.css?v=chain-city11">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
 <style>
 body{margin:0;background:#F4F3EF}
@@ -108,10 +108,16 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </sc-if>
 </span></sc-if>
 <button type="button" onClick="{{toggleMenu}}" data-fly-anchor="1" aria-haspopup="true" aria-expanded="{{menuExpanded}}" aria-label="Язык и валюта" style="{{globeStyle}}"><span>{{langCode}} · {{curSym}}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="{{chevStyle}}" fill="currentColor" data-alma="ai_arrow-down_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 16.5L5 9.5L6.5 8L12 13.5L17.5 8L19 9.5L12 16.5Z"/></svg></button>
-<a href="#login" onClick="{{onLogin}}" style="height: 44px; padding: 0 14px 0 12px; border-radius: {{rBtnRound}}; background: #F4F3EF; color: var(--tx); display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_guest-avatar_24"><path d="M12 12C14.7625 12 17 9.7625 17 7C17 4.2375 14.7625 2 12 2C9.2375 2 7 4.2375 7 7C7 9.7625 9.2375 12 12 12ZM12 14.5C8.6625 14.5 2 16.175 2 19.5V22H22V19.5C22 16.175 15.3375 14.5 12 14.5Z"/></svg>Войти</a>
+<a href="#login" onClick="{{onLogin}}" style="box-sizing: border-box; border: 1px solid #E4E2DC; height: 44px; padding: 0 14px 0 12px; border-radius: {{rBtnRound}}; background: #F4F3EF; color: var(--tx); display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_guest-avatar_24"><path d="M12 12C14.7625 12 17 9.7625 17 7C17 4.2375 14.7625 2 12 2C9.2375 2 7 4.2375 7 7C7 9.7625 9.2375 12 12 12ZM12 14.5C8.6625 14.5 2 16.175 2 19.5V22H22V19.5C22 16.175 15.3375 14.5 12 14.5Z"/></svg>Войти</a>
 </div>
 </div>
-<sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ true }}"><div class="chain-hero-title" aria-hidden="{{titleHidden}}" style="{{titleStyle}}"><sc-if value="{{hotelPage}}"><a class="chain-back-link" href="{{networkHref}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20z"/></svg>К услугам сети</a></sc-if><h1 style="margin:0;font:inherit">{{hotelTitle}}</h1></div></sc-if>
+<sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ true }}"><div class="chain-hero-title" aria-hidden="{{titleHidden}}" style="{{titleStyle}}"><sc-if value="{{hotelPage}}"><a class="chain-back-link" href="{{networkHref}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20z"/></svg>К услугам сети</a></sc-if><h1 style="margin:0;font:inherit">{{hotelTitle}}</h1>
+<sc-if value="{{networkCityHeroOn}}">
+<nav class="hs chain-city-tabs chain-city-tabs--hero" aria-label="Города отелей">
+<sc-for list="{{networkCityPhotoTabs}}" as="cityTab"><button type="button" class="chip" onClick="{{cityTab.pick}}" aria-pressed="{{cityTab.pressed}}" style="{{cityTab.style}}">{{cityTab.label}}</button></sc-for>
+</nav>
+</sc-if>
+</div></sc-if>
 <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
 <div role="dialog" aria-label="Язык и валюта" style="position: absolute; z-index: 30; top: {{menuTop}}; right: 24px; width: 340px; box-sizing: border-box; background: #FFFFFF; border-radius: 24px; box-shadow: 0 18px 48px rgba(21,22,26,0.18), 0 0 0 1px rgba(21,22,26,0.05); padding: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
 <div style="display: flex; flex-direction: column; gap: 2px">
@@ -132,9 +138,20 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 
 <sc-if value="{{compactTitleOn}}"><div class="chain-compact-title"><sc-if value="{{hotelPage}}"><a class="chain-back-link chain-back-link--compact" aria-label="К услугам сети" title="К услугам сети" href="{{networkHref}}"><svg style="transform: rotate(180deg)" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_arrow-rigth_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.25 12.25L9.25 19.25L7.75 17.75L13.25 12.25L7.75 6.75L9.25 5.25L16.25 12.25Z"/></svg></a></sc-if><h1 style="margin:0;font:inherit">{{hotelTitle}}</h1></div></sc-if>
 </header>
-<sc-if value="{{networkCollectionsOn}}"><sc-for list="{{networkCollections}}" as="hotelCollection"><section aria-labelledby="{{hotelCollection.titleId}}" class="chain-hotel-collection" style="position: relative; z-index: 4; container: pop / inline-size; margin: 20px max(40px, calc((100% - 1200px) / 2)) 0; padding: 16px 0 4px; background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); overflow: hidden">
+<sc-if value="{{networkCollectionsOn}}">
+<sc-if value="{{networkCityBelowOn}}">
+<nav class="hs chain-city-tabs" aria-label="Города отелей">
+<sc-for list="{{networkCityTabs}}" as="cityTab"><button type="button" class="chip" onClick="{{cityTab.pick}}" aria-pressed="{{cityTab.pressed}}" style="{{cityTab.style}}">{{cityTab.label}}</button></sc-for>
+</nav>
+</sc-if>
+<div class="chain-city-results" aria-live="polite" aria-atomic="false">
+<sc-if value="{{networkCityEmpty}}"><p class="chain-city-empty" style="background: {{blockBg}}; border-radius: {{rBlock}}">Отелей нет, таб чисто для демонстрации переполнения. Состояния пустого таба в реальности не может быть.</p></sc-if>
+<sc-for list="{{networkCollections}}" as="hotelCollection"><section aria-labelledby="{{hotelCollection.titleId}}" class="chain-hotel-collection" style="position: relative; z-index: 4; container: pop / inline-size; margin: 20px max(40px, calc((100% - 1200px) / 2)) 0; padding: 16px 0 4px; background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); overflow: hidden">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; min-height: 44px">
+<div class="chain-hotel-collection__heading">
 <h2 id="{{hotelCollection.titleId}}" style="margin: 0; min-width: 0; font-size: 20px; line-height: 28px; font-weight: 600"><a class="chain-hotel-title-link" href="{{hotelCollection.href}}" style="color: inherit; text-decoration: none">{{hotelCollection.title}}</a></h2>
+<p class="chain-hotel-address" data-alma-typography="Body Medium">{{hotelCollection.address}}</p>
+</div>
 <a href="{{hotelCollection.href}}" class="pop-all" aria-label="{{hotelCollection.linkLabel}}" style="flex: none; height: 44px; padding: 0 12px; box-sizing: border-box; border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}; display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; white-space: nowrap"><span class="pop-all-t">Смотреть все</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_arrow-rigth_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.25 12.25L9.25 19.25L7.75 17.75L13.25 12.25L7.75 6.75L9.25 5.25L16.25 12.25Z"/></svg></a>
 </div>
 <div style="position: relative; --na-bg: {{navArrBg}}; --na-fg: {{navArrFg}}">
@@ -159,7 +176,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </sc-for>
 </div>
 </div>
-</section></sc-for></sc-if>
+</section></sc-for></div></sc-if>
 <sc-if value="{{popTopOn}}" hint-placeholder-val="{{ true }}"><section aria-labelledby="pop-title" style="position: relative; z-index: 4; container: pop / inline-size; margin: 20px max(40px, calc((100% - 1200px) / 2)) 0; padding: 16px 0 4px; background: {{popBg}}; border: 1px solid {{secLine}}; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); overflow: hidden">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; min-height: 44px">
 <h2 id="pop-title" style="margin: 0; min-width: 0; font-size: 20px; line-height: 28px; font-weight: 600">Популярные услуги</h2>
@@ -1699,7 +1716,7 @@ toggleMenu: () => this.setState({ menu: !open, hotelMenu: false }),
 curs, langs,
 curSym: curList.find((c) => c[0] === cur)[1],
 langCode: langList.find((l) => l[0] === lang)[2],
-globeStyle: this.headerControlStyle(open),
+globeStyle: this.headerControlStyle(open) + '; box-sizing: border-box; border: 1px solid #E4E2DC',
 chevStyle: 'transition: transform .2s; transform: rotate(' + (open ? '180' : '0') + 'deg)'
 };
 }
@@ -1779,7 +1796,7 @@ items, popItems, popInOn: this.popLayout() !== '1' && !q && !sel, gridHeadOn: th
 noResults: items.length === 0,
 nrTitle: q ? 'Ничего не нашлось' : 'В этом разделе пока нет услуг',
 nrText: q ? 'Попробуйте другое название или выберите раздел выше' : 'Выберите другой раздел или снимите фильтр',
-showAll: !abA, tabAll,
+showAll: !abA, tabAll, chipStyles: {base, on: sel_on, off: sel_off},
 xStyle: abA ? 'position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 999px; background: ' + this.icAcc() + '; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FFFFFF' : 'display: none',
 ...mv, toastOn: !!ts, toast, closeToast: () => { clearTimeout(this.toastT); this.setState({ toast: null }); }, hasCart: count > 0 && !this.errPage(), cartCount: count, cartLabel: count + ' ' + plural(count, 'услуга', 'услуги', 'услуг'), cartTotal: fmt(total),
 cartAria: 'Корзина: ' + count + ' ' + plural(count, 'услуга', 'услуги', 'услуг') + ' на ' + fmt(total), cartHref: 'Cart' + S + '.html'
@@ -2024,7 +2041,7 @@ topRowStyle: 'position: absolute; z-index: 2; display: flex; align-items: center
 ? 'top: 16px; left: 16px; right: 16px; padding: 0 14px 0 20px; background: rgba(255,255,255,0.6); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.75), 0 10px 30px rgba(21,22,26,0.14)'
 : 'top: 4px; left: 4px; right: 4px; padding: 0 20px 0 20px; background: rgba(255,255,255,0); -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); box-shadow: inset 0 0 0 1px rgba(255,255,255,0), 0 10px 30px rgba(21,22,26,0)'),
 layerStyle: 'position: absolute; z-index: 0; pointer-events: none; overflow: hidden; inset: 0; border-radius: inherit; transition: opacity .55s ease, transform .7s ' + ez + '; opacity: ' + (ph ? '1' : '0') + '; transform: ' + (ph ? 'none' : 'scale(1.06)'),
-shadeStyle: 'position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.28) 100%)', menuTop: ph ? '96px' : '84px',
+shadeStyle: 'position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.35) 100%)', menuTop: ph ? '96px' : '84px',
 titleStyle: 'position: absolute; z-index: 1; left: 40px; bottom: 40px; margin: 0; white-space: nowrap; font-size: 42px; line-height: 48px; font-weight: 400; color: #FFFFFF; text-shadow: 0 2px 8px rgba(0,0,0,0.35), 0 6px 40px rgba(0,0,0,0.6); pointer-events: none; transition: opacity .3s ease, transform .6s ' + ez + '; opacity: ' + (ph ? '1' : '0') + '; transform: ' + (ph ? 'none' : 'translateY(-40px)')
 };
 }
@@ -2104,7 +2121,7 @@ P.chainMain(Component, "Desktop");
 </script>
 <script src="catalog.js?v=chain-network2"></script>
 <script src="proto-logic.js?v=chain-network2"></script>
-<script src="chain-landing.js?v=5"></script>
+<script src="chain-landing.js?v=21"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("MainDesktop")</script>
 </body>
