@@ -143,6 +143,27 @@
   .chain-header--compact .chain-header__row { padding: 0 12px 0 20px !important; }
 }
 
+/* Narrow screens use full-width blocks; wider tablets retain 16px page gutters. */
+@media (max-width: 1023px) {
+  [data-main-scroll] > :is(header, section),
+  .chain-city-results > :is(.chain-hotel-collection, .chain-city-empty) {
+    box-sizing: border-box;
+    width: 100% !important;
+    margin-inline: 0 !important;
+  }
+  .chain-compact-title { margin-inline: 0; }
+  [data-main-scroll] > .chain-city-tabs {
+    margin-inline: 0;
+    padding-inline: 20px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .chain-compact-title { margin-inline: 0; }
+}
+@media (max-width: 699px) {
+  [data-main-scroll] > .chain-city-tabs { padding-inline: 12px; }
+}
+
 .hotel-network {
   box-sizing: border-box;
   position: relative;
