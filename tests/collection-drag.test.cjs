@@ -100,7 +100,7 @@ test('city tabs retain native touch scrolling', () => {
   assert.equal(emit('click').defaultPrevented, false);
 });
 
-test('the mobile version has no custom mouse drag or native gesture interception', () => {
+test('pages without the mouse-drag opt-in preserve native gestures', () => {
   const { row, emit } = fixture({ mouseDrag: false });
   emit('pointerdown');
   const move = emit('pointermove', { clientX: 140 });

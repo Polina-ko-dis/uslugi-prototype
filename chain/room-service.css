@@ -1,0 +1,153 @@
+.room-service {
+  --room-gutter: 24px;
+  box-sizing: border-box;
+  width: min(1200px, calc(100% - 80px));
+  margin: 16px auto 0;
+  padding: 24px;
+  border: 1px solid var(--room-line);
+  border-radius: var(--room-block-radius);
+  background: var(--room-background);
+  box-shadow: 0 6px 20px rgba(21, 22, 26, .04);
+  overflow: hidden;
+}
+.room-service__title {
+  margin: 0 0 16px;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.room-service__cards {
+  /* The next third includes the space exposed at the trailing block edge. */
+  --room-card-width: calc((100% + var(--room-gutter) - 60px) * 3 / 10);
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  cursor: grab;
+  padding: 4px var(--room-gutter);
+  margin: -4px calc(0px - var(--room-gutter));
+}
+.room-service__cards.pop-row { scroll-padding: 0 var(--room-gutter); }
+.room-service__cards--two { --room-card-width: calc((100% - 20px) / 2); }
+.room-service-card {
+  flex: 0 0 var(--room-card-width);
+  min-width: 0;
+  scroll-snap-align: start;
+  cursor: inherit;
+}
+.room-service-card:focus-visible,
+.room-service-card__indicator:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.room-service-card:focus-visible { outline-offset: -2px; border-radius: var(--room-card-radius); }
+.room-service-card__gallery {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--room-card-radius);
+  background: #e4e2dc;
+  touch-action: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.room-service-card__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter .2s ease;
+  -webkit-user-drag: none;
+}
+@media (hover: hover) {
+  .room-service-card:hover .room-service-card__photo { filter: brightness(1.08); }
+}
+.room-service-card__gallery::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 56px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .35));
+  pointer-events: none;
+}
+.room-service-card__gallery--single::after { display: none; }
+.room-service-card__indicators {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  bottom: 4px;
+  left: 12px;
+  display: flex;
+  gap: 4px;
+}
+.room-service-card__indicator {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.room-service-card__indicator::after {
+  content: '';
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .45);
+}
+.room-service-card__indicator[aria-pressed="true"]::after { background: #fff; }
+.room-service-card__content { padding: 12px 12px 8px; }
+.room-service-card__name {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.room-service-card__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.room-service-card__hours {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--room-secondary);
+}
+.room-service-card__hours > svg { flex: none; }
+.room-service-card__description {
+  flex: 0 1 auto;
+  max-width: 100%;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  color: var(--room-secondary);
+}
+.room-service__status {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.room-service__status:empty { display: none; }
+@media (min-width: 700px) and (max-width: 1179px) {
+  .room-service { width: calc(100% - 32px); padding: 24px; }
+  .room-service__cards { --room-card-width: calc((100% + var(--room-gutter) - 32px) * 3 / 7); gap: 16px; }
+  .room-service__cards--two { --room-card-width: calc((100% - 16px) / 2); }
+}
+@media (max-width: 699px) {
+  .room-service { --room-gutter: 16px; width: calc(100% - 16px); padding: 20px 16px; }
+  .room-service__cards { --room-card-width: calc((100% + var(--room-gutter) - 16px) * 3 / 4); gap: 16px; }
+  .room-service-card__name { font-size: 16px; line-height: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-service-card__photo { transition: none; }
+}

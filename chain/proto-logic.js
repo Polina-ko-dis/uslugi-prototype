@@ -256,7 +256,7 @@
   };
   if (P.ab) {
     var st = document.createElement('style');
-    st.textContent = '[aria-label="Демо-настройки"]{display:none!important}';
+    st.textContent = '[aria-label="Демо-настройки"],.prototype-settings-trigger{display:none!important}';
     document.head.appendChild(st);
   }
   window.P = P;

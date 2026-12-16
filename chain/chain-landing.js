@@ -5,6 +5,93 @@
   var network = window.ChainVersion.networkEnabled !== false;
   var rawHotel = P.qs.get('hotel');
   var hotel = network && /^[1-4]$/.test(rawHotel || '') ? Number(rawHotel) : null;
+  var roomServiceModeKey = 'uslugi-chain-room-service-mode';
+  var restaurants = [
+    {
+      id: 'lobby-bar', name: 'Лобби-бар', hours: '08:00–22:00', description: 'Кофе, чай, выпечка',
+      photos: [
+        {file: 'coffee.png', alt: 'Кофе с молочной пеной'},
+        {file: 'iced-drink.png', alt: 'Холодный напиток со льдом'},
+        {file: 'caprese.png', alt: 'Капрезе с томатами и моцареллой'},
+        {file: 'eggs-toast.png', alt: 'Тост с авокадо и яйцами'}
+      ]
+    },
+    {
+      id: 'evening-moscow', name: 'Ресторан «Вечерняя Москва»', hours: '14:00–02:00', description: 'Русская и европейская кухня',
+      photos: [
+        {file: 'pasta.png', alt: 'Паста в сливочном соусе'},
+        {file: 'dumplings.png', alt: 'Вареники со сметаной'},
+        {file: 'salad.png', alt: 'Салат с зеленью, грибами и томатами'},
+        {file: 'cheese.png', alt: 'Сырная тарелка с виноградом'}
+      ]
+    },
+    {
+      id: 'tokyo', name: 'Суши-бар «Токио»', hours: '12:00–23:00', description: 'Суши, роллы, японская кухня',
+      photos: [{file: 'sushi.png', alt: 'Ассорти суши с рыбой и икрой'}]
+    },
+    {
+      id: 'tbilisi', name: 'Ресторан «Тбилиси»', hours: '11:00–23:00', description: 'Грузинская кухня',
+      photos: [{file: 'khachapuri.png', alt: 'Хачапури по-аджарски с яйцом'}]
+    },
+    {
+      id: 'green-garden', name: 'Кафе «Зелёный сад»', hours: '09:00–21:00', description: 'Свежие салаты и лёгкие блюда',
+      photos: [{file: 'salad.png', alt: 'Зелёный салат с яйцом и томатами'}]
+    }
+  ];
+
+  function roomServiceValues(page, visible, mode) {
+    return {
+      roomServiceOn: visible,
+      roomServiceStatus: page.state.roomServiceStatus || '',
+      roomServiceCardsClass: 'room-service__cards pop-row hs' + (mode === '2' ? ' room-service__cards--two' : ''),
+      roomServiceRestaurants: visible ? restaurants.slice(0, mode === '3-plus' ? 5 : 2).map(function (restaurant) {
+        var index = (page.state.roomServicePhotos || {})[restaurant.id] || 0;
+        function pickPhoto(next, event) {
+          if (event) event.stopPropagation();
+          var photos = Object.assign({}, page.state.roomServicePhotos);
+          photos[restaurant.id] = (next + restaurant.photos.length) % restaurant.photos.length;
+          page.setState({roomServicePhotos: photos});
+        }
+        function open(event) {
+          if (event && event.target && event.target.closest('button')) return;
+          page.setState({roomServiceStatus: restaurant.name + ': меню скоро появится.'});
+        }
+        return {
+          id: restaurant.id, name: restaurant.name, hours: restaurant.hours, description: restaurant.description,
+          photo: 'assets/room-service/' + restaurant.id + '/' + restaurant.photos[index].file,
+          photoAlt: restaurant.photos[index].alt, photoNumber: index + 1,
+          photoLabel: restaurant.name + ', фото ' + (index + 1) + ' из ' + restaurant.photos.length,
+          galleryClass: 'room-service-card__gallery' + (restaurant.photos.length === 1 ? ' room-service-card__gallery--single' : ''),
+          galleryOn: restaurant.photos.length > 1,
+          indicators: restaurant.photos.length > 1 ? restaurant.photos.map(function (_photo, photoIndex) {
+            return {
+              label: 'Фото ' + (photoIndex + 1) + ': ' + restaurant.name,
+              selected: photoIndex === index ? 'true' : 'false',
+              pick: function (event) { pickPhoto(photoIndex, event); }
+            };
+          }) : [],
+          open: open,
+          onFocus: function (event) {
+            var card = event.currentTarget;
+            if (!card.matches(':focus-visible')) return;
+            var row = card.closest('.room-service__cards');
+            var bounds = row.getBoundingClientRect(), rect = card.getBoundingClientRect();
+            if (rect.left < bounds.left || rect.right > bounds.right) {
+              row.scrollTo({left: row.scrollLeft + rect.left - bounds.left, behavior: 'instant'});
+            }
+          },
+          onKey: function (event) {
+            if (event.target !== event.currentTarget) return;
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(event); }
+            if (restaurant.photos.length > 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+              event.preventDefault();
+              pickPhoto(index + (event.key === 'ArrowLeft' ? -1 : 1), event);
+            }
+          }
+        };
+      }) : []
+    };
+  }
   var cities = [
     {id: 'kazan', label: 'Казань'},
     {id: 'moscow', label: 'Москва'},
@@ -55,6 +142,49 @@
         if (values[key]) values[key] = P.chainHref(values[key], hotel);
       });
       values.chainHomeHref = P.home(suffix);
+      var page = this;
+      var savedRoomServiceMode = page.state.roomServiceMode !== undefined ? page.state.roomServiceMode : P.lsGet(roomServiceModeKey);
+      values.roomServiceMode = savedRoomServiceMode === 'none' || savedRoomServiceMode === '3-plus' ? savedRoomServiceMode : '2';
+      values.onRoomServiceMode = function (event) {
+        var next = event.target.value;
+        if (next !== 'none' && next !== '2' && next !== '3-plus') return;
+        try { localStorage.setItem(roomServiceModeKey, next); } catch (e) {}
+        page.setState({roomServiceMode: next, roomServiceStatus: ''});
+      };
+      function closeDemoSettings(event) {
+        if (event) event.preventDefault();
+        var dialog = page.demoSettingsDialogEl;
+        if (dialog && dialog.open) dialog.close();
+        page.setState({demoSettingsOpen: false});
+        var button = page.demoSettingsButtonEl;
+        if (button && button.isConnected) button.focus({preventScroll: true});
+      }
+      values.demoSettingsOpen = !!page.state.demoSettingsOpen;
+      values.demoSettingsExpanded = values.demoSettingsOpen ? 'true' : 'false';
+      values.openDemoSettings = function () { page.setState({demoSettingsOpen: true}); };
+      values.closeDemoSettings = closeDemoSettings;
+      values.setDemoSettingsButton = function (element) { page.demoSettingsButtonEl = element; };
+      values.setDemoSettingsDialog = function (element) {
+        page.demoSettingsDialogEl = element;
+        if (!element.open) element.showModal();
+      };
+      values.onDemoSettingsBackdrop = function (event) {
+        if (event.target === event.currentTarget) closeDemoSettings(event);
+      };
+      values.onDemoSettingsKey = function (event) {
+        if (event.key !== 'Tab') return;
+        var controls = Array.prototype.filter.call(event.currentTarget.querySelectorAll('button:not([disabled]), select:not([disabled])'), function (element) {
+          return element.getClientRects().length > 0;
+        });
+        var first = controls[0], last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      };
       return values;
     };
     return Cls;
@@ -132,6 +262,7 @@
     Cls.prototype.renderVals = function () {
       var values = render.call(this);
       values.compactHeaderClass = !values.hasPhoto && !this.errPage() ? "chain-header--compact" : "";
+      Object.assign(values, roomServiceValues(this, (!network || !!hotel) && !!values.mainOn && values.roomServiceMode !== 'none', values.roomServiceMode));
       if (!network) {
         values.hotelPage = false;
         values.networkCollectionsOn = false;

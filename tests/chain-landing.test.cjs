@@ -37,6 +37,188 @@ function main(app, suffix) {
   return new Class(props);
 }
 
+test('room service belongs to hotel home pages, including single-hotel mode', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    for (const [search, network, visible] of [
+      ['?hotel=2&ab=off', true, true],
+      ['?ab=off', false, true],
+      ['?ab=off', true, false],
+      ['?hotel=5&ab=off', true, false],
+      ['?hotel=2&err=tech', true, false]
+    ]) {
+      const page = main(app(search, new Map(), network), suffix);
+      assert.equal(page.renderVals().roomServiceOn, visible, `${suffix}: ${search}, network=${network}`);
+    }
+  }
+});
+
+test('room service can be turned off and restored without hiding the hotel catalog', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    for (const network of [true, false]) {
+      const page = main(app('?hotel=2&ab=off', new Map(), network), suffix);
+      assert.equal(typeof page.renderVals().onRoomServiceMode, 'function', 'room service selector must work');
+      page.renderVals().onRoomServiceMode({target: {value: 'none'}});
+      let values = page.renderVals();
+      assert.equal(values.roomServiceMode, 'none');
+      assert.equal(values.roomServiceOn, false);
+      assert.equal(values.roomServiceRestaurants.length, 0);
+      assert.equal(values.mainOn, true);
+      assert.ok(values.items.length > 0);
+      values.onRoomServiceMode({target: {value: '2'}});
+      values = page.renderVals();
+      assert.equal(values.roomServiceOn, true);
+      assert.equal(values.roomServiceRestaurants.length, 2);
+    }
+  }
+});
+
+test('room service preference survives reloads and responsive page changes', () => {
+  const storage = new Map();
+  const desktop = main(app('?hotel=1&ab=off', storage), 'Desktop');
+  assert.equal(typeof desktop.renderVals().onRoomServiceMode, 'function', 'room service selector must work');
+  desktop.renderVals().onRoomServiceMode({target: {value: 'none'}});
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    const restored = main(app('?hotel=1&ab=off', storage), suffix).renderVals();
+    assert.equal(restored.roomServiceMode, 'none');
+    assert.equal(restored.roomServiceOn, false);
+  }
+  const mobile = main(app('?hotel=1&ab=off', storage), '');
+  mobile.renderVals().onRoomServiceMode({target: {value: '2'}});
+  assert.equal(main(app('?hotel=1&ab=off', storage), 'Desktop').renderVals().roomServiceOn, true);
+});
+
+test('three-plus mode shows five restaurants and survives responsive navigation', () => {
+  const storage = new Map();
+  const desktop = main(app('?hotel=1&ab=off', storage), 'Desktop');
+  desktop.renderVals().onRoomServiceMode({target: {value: '3-plus'}});
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    const page = main(app('?hotel=1&ab=off', storage), suffix);
+    const values = page.renderVals();
+    assert.equal(values.roomServiceMode, '3-plus');
+    assert.equal(values.roomServiceRestaurants.length, 5);
+    assert.equal(new Set(values.roomServiceRestaurants.map(card => card.id)).size, 5);
+    for (const card of values.roomServiceRestaurants) {
+      assert.match(card.hours, /^\d{2}:\d{2}–\d{2}:\d{2}$/);
+      assert.ok(card.name && card.description && card.photoAlt);
+      assert.ok(fs.existsSync(path.join(root, 'chain', card.photo)), card.photo);
+    }
+    assert.deepEqual(Array.from(values.roomServiceRestaurants, card => card.indicators.length), [4, 4, 0, 0, 0]);
+    values.onRoomServiceMode({target: {value: '2'}});
+    assert.equal(page.renderVals().roomServiceRestaurants.length, 2);
+    assert.equal(page.renderVals().roomServiceRestaurants[0].name, 'Лобби-бар');
+    page.renderVals().onRoomServiceMode({target: {value: '3-plus'}});
+  }
+  desktop.renderVals().onRoomServiceMode({target: {value: 'none'}});
+  assert.equal(desktop.renderVals().roomServiceOn, false);
+  assert.equal(desktop.renderVals().roomServiceRestaurants.length, 0);
+});
+
+test('restaurant galleries retain their selected photos when changing restaurant count', () => {
+  const page = main(app('?hotel=1&ab=off'), 'Desktop');
+  page.renderVals().roomServiceRestaurants[1].indicators[2].pick({stopPropagation() {}});
+  page.renderVals().onRoomServiceMode({target: {value: '3-plus'}});
+  assert.equal(page.renderVals().roomServiceRestaurants.length, 5);
+  assert.equal(page.renderVals().roomServiceRestaurants[1].photoNumber, 3);
+  page.renderVals().onRoomServiceMode({target: {value: '2'}});
+  assert.equal(page.renderVals().roomServiceRestaurants[1].photoNumber, 3);
+});
+
+test('prototype settings open in a modal and closing preserves applied settings', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    const page = main(app('?hotel=1&ab=off'), suffix);
+    let values = page.renderVals();
+    assert.equal(values.demoSettingsOpen, false);
+    values.openDemoSettings();
+    values = page.renderVals();
+    assert.equal(values.demoSettingsOpen, true);
+    values.onRoomServiceMode({target: {value: 'none'}});
+    assert.equal(page.renderVals().demoSettingsOpen, true);
+    page.renderVals().closeDemoSettings();
+    values = page.renderVals();
+    assert.equal(values.demoSettingsOpen, false);
+    assert.equal(values.roomServiceMode, 'none');
+    assert.equal(values.roomServiceOn, false);
+    values.openDemoSettings();
+    assert.equal(page.renderVals().roomServiceMode, 'none');
+  }
+});
+
+test('prototype settings close on cancellation or backdrop, not on clicks inside the dialog', () => {
+  const page = main(app('?hotel=1&ab=off'), 'Desktop');
+  assert.equal(typeof page.renderVals().openDemoSettings, 'function', 'settings dialog must be available');
+  page.renderVals().openDemoSettings();
+  const dialog = {};
+  page.renderVals().onDemoSettingsBackdrop({target: {}, currentTarget: dialog, preventDefault() {}});
+  assert.equal(page.renderVals().demoSettingsOpen, true);
+  page.renderVals().onDemoSettingsBackdrop({target: dialog, currentTarget: dialog, preventDefault() {}});
+  assert.equal(page.renderVals().demoSettingsOpen, false);
+  page.renderVals().openDemoSettings();
+  page.renderVals().closeDemoSettings({preventDefault() {}});
+  assert.equal(page.renderVals().demoSettingsOpen, false);
+});
+
+test('restaurant galleries switch independently through photo indicators', () => {
+  const page = main(app('?hotel=1&ab=off'), 'Desktop');
+  let cards = page.renderVals().roomServiceRestaurants;
+  assert.ok(cards, 'hotel home must offer restaurant galleries');
+  const stop = {stopPropagation() {}};
+  const firstCover = cards[0].photo;
+  const secondCover = cards[1].photo;
+  cards[0].indicators[1].pick(stop);
+  cards = page.renderVals().roomServiceRestaurants;
+  assert.notEqual(cards[0].photo, firstCover);
+  assert.equal(cards[1].photo, secondCover);
+  cards[0].indicators[0].pick(stop);
+  cards = page.renderVals().roomServiceRestaurants;
+  assert.equal(cards[0].photo, firstCover);
+  cards[1].indicators[3].pick(stop);
+  cards = page.renderVals().roomServiceRestaurants;
+  assert.equal(cards[1].photoNumber, 4);
+  cards[1].indicators[0].pick(stop);
+  assert.equal(page.renderVals().roomServiceRestaurants[1].photo, secondCover);
+});
+
+test('restaurant cards support keyboard activation and gallery navigation in both modes', () => {
+  for (const mode of ['2', '3-plus']) {
+    const page = main(app('?hotel=1&ab=off'), 'Desktop');
+    page.renderVals().onRoomServiceMode({target: {value: mode}});
+    const card = page.renderVals().roomServiceRestaurants[0];
+    const target = {closest() {return null;}};
+    card.onKey({key: 'ArrowRight', target, currentTarget: target, preventDefault() {}, stopPropagation() {}});
+    assert.equal(page.renderVals().roomServiceRestaurants[0].photoNumber, 2);
+    assert.equal(page.renderVals().roomServiceStatus, '');
+    card.onKey({key: 'Enter', target, currentTarget: target, preventDefault() {}});
+    assert.ok(page.renderVals().roomServiceStatus.includes('Лобби-бар'));
+  }
+});
+
+test('gallery controls do not activate restaurant cards', () => {
+  const page = main(app('?hotel=1&ab=off'), 'Desktop');
+  const card = page.renderVals().roomServiceRestaurants?.[0];
+  assert.ok(card, 'restaurant card must exist');
+  card.open({detail: 1, target: {closest() {return {};}}});
+  assert.equal(page.renderVals().roomServiceStatus, '');
+});
+
+test('keyboard focus reveals a clipped restaurant without moving fully visible or pointer-focused cards', () => {
+  const page = main(app('?hotel=1&ab=off'), '');
+  const restaurant = page.renderVals().roomServiceRestaurants[1];
+  let destination = null, keyboard = true, left = 420, right = 700;
+  const row = {scrollLeft: 100, getBoundingClientRect() {return {left: 20, right: 500};}, scrollTo(options) {destination = options.left;}};
+  const card = {matches() {return keyboard;}, closest() {return row;}, getBoundingClientRect() {return {left, right};}};
+  assert.equal(typeof restaurant.onFocus, 'function');
+  restaurant.onFocus({currentTarget: card});
+  assert.equal(destination, 500);
+  destination = null;
+  keyboard = false;
+  restaurant.onFocus({currentTarget: card});
+  assert.equal(destination, null);
+  keyboard = true;
+  left = 30; right = 300;
+  restaurant.onFocus({currentTarget: card});
+  assert.equal(destination, null);
+});
+
 test('city filters show matching hotels, toggle off and retain hotel destinations', () => {
   for (const suffix of ['', 'Tablet', 'Desktop']) {
     const state = app('?ab=off&pop=1');

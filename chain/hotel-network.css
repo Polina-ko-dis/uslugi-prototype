@@ -5,7 +5,7 @@
   align-items: center;
   gap: 8px;
   /* Keep the hover shadow inside the scrollport without moving the collections. */
-  margin: 20px max(40px, calc((100% - 1200px) / 2)) -24px;
+  margin: 16px max(40px, calc((100% - 1200px) / 2)) -24px;
   padding: 8px 0 32px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -20,7 +20,7 @@
 .chain-city-tabs > .chip:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .chain-hotel-collection__heading { min-width: 0; }
 .chain-city-empty {
-  margin: 20px max(40px, calc((100% - 1200px) / 2)) 0;
+  margin: 16px max(40px, calc((100% - 1200px) / 2)) 0;
   padding: 24px;
   border: 1px solid #EDEBE6;
   color: #63656B;
@@ -42,8 +42,8 @@
   .chain-city-empty { margin-inline: 16px; }
 }
 @media (max-width: 699px) {
-  .chain-city-tabs { margin: 12px 8px -24px; }
-  .chain-city-empty { margin: 12px 8px 0; }
+  .chain-city-tabs { margin: 16px 8px -24px; }
+  .chain-city-empty { margin: 16px 8px 0; }
 }
 .chain-hero-title { --chain-hero-left-inset: 40px; display: flex; flex-direction: column; gap: 8px; }
 .chain-hero-title > .chain-city-tabs {
@@ -168,7 +168,7 @@
   box-sizing: border-box;
   position: relative;
   width: min(1200px, calc(100% - 80px));
-  margin: 20px auto 0;
+  margin: 16px auto 0;
   padding: 16px 24px;
   background: rgba(255, 255, 255, 0.6);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
