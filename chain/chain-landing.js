@@ -6,6 +6,8 @@
   var rawHotel = P.qs.get('hotel');
   var hotel = network && /^[1-4]$/.test(rawHotel || '') ? Number(rawHotel) : null;
   var roomServiceModeKey = 'uslugi-chain-room-service-mode';
+  var popularCollectionKey = 'uslugi-chain-popular-collection';
+  var roomServiceMealIds = ['room-breakfast', 'kids-menu'];
   var restaurants = [
     {
       id: 'lobby-bar', name: 'Лобби-бар', hours: '08:00–22:00', description: 'Кофе, чай, выпечка',
@@ -39,12 +41,74 @@
     }
   ];
 
+  var lobbyDishes = window.CAT.roomServiceDishes;
+
+  function revealRoomServiceCard(event) {
+    var card = event.currentTarget;
+    if (!card.matches(':focus-visible')) return;
+    card = card.closest('.room-service-dish') || card;
+    var row = card.closest('.room-service__cards, .room-service__dishes');
+    var bounds = row.getBoundingClientRect(), rect = card.getBoundingClientRect();
+    if (rect.left < bounds.left || rect.right > bounds.right) {
+      row.scrollTo({left: row.scrollLeft + rect.left - bounds.left, behavior: 'instant'});
+    }
+  }
+
   function roomServiceValues(page, visible, mode) {
+    var single = visible && mode === '1';
+    var lobby = restaurants[0];
     return {
       roomServiceOn: visible,
+      roomServiceSingleOn: single,
+      roomServiceRestaurantsOn: visible && !single,
+      roomServiceHeadingClass: 'room-service__heading' + (single ? ' room-service__heading--single' : ''),
+      roomServiceSubtitle: single ? lobby.name + ' · ' + lobby.hours + ' · Доставка 20–30 мин · Заказ от 300 ₽' : '',
+      roomServiceAll: function () { page.setState({roomServiceStatus: lobby.name + ': меню скоро появится.'}); },
+      roomServiceDishes: single ? lobbyDishes.map(function (dish) {
+        var cart = window.CAT.cart;
+        var quantity = cart.countOf(dish.id);
+        function changeQuantity(delta, event) {
+          if (event) { event.preventDefault(); event.stopPropagation(); }
+          var current = cart.countOf(dish.id);
+          if ((delta > 0 && current >= 9) || (delta < 0 && current === 0)) return;
+          if (event && event.detail === 0 && (current === 0 || current === 1 && delta < 0 || current === 8 && delta > 0)) {
+            page.__roomServiceFocus = {id: dish.id, action: delta < 0 ? 'add' : current === 8 ? 'dec' : 'inc'};
+          }
+          if (delta > 0) {
+            var first = current === 0;
+            var cartWasEmpty = cart.count() === 0;
+            var card = first && event && event.currentTarget && event.currentTarget.closest ? event.currentTarget.closest('article') : null;
+            var picture = card ? card.querySelector('img') : null;
+            cart.add(dish.id, '', 1);
+            if (first) page.flyToCart(picture, dish.id, dish.img, {cartAdded: true, cartWasEmpty: cartWasEmpty});
+          }
+          else {
+            var line = cart.lines().find(function (entry) { return entry.id === dish.id; });
+            if (line) cart.setCount(line.key, line.count - 1);
+          }
+        }
+        return {
+          id: dish.id, name: dish.name, price: dish.price, priceLabel: window.CAT.money(dish.price),
+          photo: dish.img, photoAlt: dish.photoAlt,
+          quantity: quantity, inCart: quantity > 0, notInCart: quantity === 0, atLimit: quantity >= 9,
+          totalLabel: window.CAT.money(dish.price * quantity),
+          quantityLabel: dish.name + ': в корзине ' + quantity + ' шт.',
+          addLabel: 'Добавить в корзину: ' + dish.name,
+          incLabel: 'Добавить ещё: ' + dish.name,
+          decLabel: 'Убрать одну порцию: ' + dish.name,
+          inc: function (event) { changeQuantity(1, event); },
+          dec: function (event) { changeQuantity(-1, event); },
+          href: '#room-service-menu',
+          onFocus: revealRoomServiceCard,
+          open: function (event) {
+            if (event) event.preventDefault();
+            page.setState({roomServiceStatus: dish.name + ': подробности блюда скоро появятся.'});
+          }
+        };
+      }) : [],
       roomServiceStatus: page.state.roomServiceStatus || '',
       roomServiceCardsClass: 'room-service__cards pop-row hs' + (mode === '2' ? ' room-service__cards--two' : ''),
-      roomServiceRestaurants: visible ? restaurants.slice(0, mode === '3-plus' ? 5 : 2).map(function (restaurant) {
+      roomServiceRestaurants: visible && !single ? restaurants.slice(0, mode === '3-plus' ? 5 : 2).map(function (restaurant) {
         var index = (page.state.roomServicePhotos || {})[restaurant.id] || 0;
         function pickPhoto(next, event) {
           if (event) event.stopPropagation();
@@ -71,15 +135,7 @@
             };
           }) : [],
           open: open,
-          onFocus: function (event) {
-            var card = event.currentTarget;
-            if (!card.matches(':focus-visible')) return;
-            var row = card.closest('.room-service__cards');
-            var bounds = row.getBoundingClientRect(), rect = card.getBoundingClientRect();
-            if (rect.left < bounds.left || rect.right > bounds.right) {
-              row.scrollTo({left: row.scrollLeft + rect.left - bounds.left, behavior: 'instant'});
-            }
-          },
+          onFocus: revealRoomServiceCard,
           onKey: function (event) {
             if (event.target !== event.currentTarget) return;
             if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(event); }
@@ -143,11 +199,20 @@
       });
       values.chainHomeHref = P.home(suffix);
       var page = this;
+      var popularCollectionOn = page.state.popularCollectionOn !== undefined ? page.state.popularCollectionOn : P.lsGet(popularCollectionKey) !== '0';
+      values.popularCollectionOn = popularCollectionOn;
+      values.popularCollectionAria = popularCollectionOn ? 'true' : 'false';
+      values.popularCollectionTrack = 'position: relative; width: 34px; height: 18px; border-radius: 999px; transition: background .2s; background: ' + (popularCollectionOn ? page.acc() : '#C9C9CE');
+      values.popularCollectionKnob = 'position: absolute; top: 2px; left: ' + (popularCollectionOn ? '18px' : '2px') + '; width: 14px; height: 14px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s';
+      values.togglePopularCollection = function () {
+        try { localStorage.setItem(popularCollectionKey, popularCollectionOn ? '0' : '1'); } catch (e) {}
+        page.setState({popularCollectionOn: !popularCollectionOn});
+      };
       var savedRoomServiceMode = page.state.roomServiceMode !== undefined ? page.state.roomServiceMode : P.lsGet(roomServiceModeKey);
-      values.roomServiceMode = savedRoomServiceMode === 'none' || savedRoomServiceMode === '3-plus' ? savedRoomServiceMode : '2';
+      values.roomServiceMode = ['none', '1', '2', '3-plus'].indexOf(savedRoomServiceMode) !== -1 ? savedRoomServiceMode : '2';
       values.onRoomServiceMode = function (event) {
         var next = event.target.value;
-        if (next !== 'none' && next !== '2' && next !== '3-plus') return;
+        if (['none', '1', '2', '3-plus'].indexOf(next) === -1) return;
         try { localStorage.setItem(roomServiceModeKey, next); } catch (e) {}
         page.setState({roomServiceMode: next, roomServiceStatus: ''});
       };
@@ -230,6 +295,12 @@
     };
     Cls.prototype.componentDidUpdate = function (props, prevState) {
       if (update) update.call(this, props, prevState);
+      if (this.__roomServiceFocus && this.rootEl) {
+        var pending = this.__roomServiceFocus;
+        this.__roomServiceFocus = null;
+        var control = this.rootEl.querySelector('[data-room-dish="' + pending.id + '"] [data-dish-action="' + pending.action + '"]');
+        if (control) control.focus({preventScroll: true});
+      }
       if (!hotel) return;
       var restoreFocus = false;
       if (this.__chainEntryService && prevState.modal && !this.state.modal) {
@@ -262,6 +333,21 @@
     Cls.prototype.renderVals = function () {
       var values = render.call(this);
       values.compactHeaderClass = !values.hasPhoto && !this.errPage() ? "chain-header--compact" : "";
+      var count = window.CAT.cart.count();
+      values.hasCart = count > 0 && !this.errPage();
+      values.cartCount = count;
+      values.cartLabel = count + ' ' + window.CAT.plural(count, 'услуга', 'услуги', 'услуг');
+      values.cartTotal = window.CAT.money(window.CAT.cart.total());
+      values.cartAria = 'Корзина: ' + values.cartLabel + ' на ' + values.cartTotal;
+      ['items', 'popItems'].forEach(function (key) {
+        values[key] = values[key].filter(function (card) { return roomServiceMealIds.indexOf(card.id) === -1; });
+      });
+      values.noResults = values.items.length === 0;
+      values.popCount = values.popItems.length + ' ' + window.CAT.plural(values.popItems.length, 'услуга', 'услуги', 'услуг');
+      values.subs = values.subs.filter(function (filter) { return filter.label !== 'В номер'; });
+      values.hasSubs = values.subs.length > 1;
+      values.popTopOn = values.popularCollectionOn && values.popTopOn;
+      values.popInOn = values.popularCollectionOn && values.popInOn;
       Object.assign(values, roomServiceValues(this, (!network || !!hotel) && !!values.mainOn && values.roomServiceMode !== 'none', values.roomServiceMode));
       if (!network) {
         values.hotelPage = false;

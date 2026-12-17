@@ -1,0 +1,5 @@
+# Room-service quantity controls
+
+In single-restaurant mode, each of the five Lobby Bar dishes always shows its fixed unit price at left and a separate primary plus button at right when absent from the cart. Adding is immediate. Once present in the shared hotel cart, the plus button becomes a compact secondary minus / quantity / plus control matching «Узнать цену». The card price stays fixed; only cart totals multiply the unit price by quantity. Minus removes one copy; zero restores the separate plus button. Respect the shared cart's existing nine-copy limit. No options or restaurant page is introduced.
+
+The cart pill, cart page and saved order use the same dishes, counts, photos and prices. Counts survive reload, responsive navigation and restaurant-mode changes, with existing hotel isolation. General-service listings remain free of these dishes. Preserve the current card hover, horizontal drag and compact shadow spacing. Keyboard users retain focus when controls switch; controls expose dish-specific accessible names. Keep prices legible at 320 px viewport width.

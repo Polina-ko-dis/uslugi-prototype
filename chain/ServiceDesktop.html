@@ -78,11 +78,12 @@ textarea::placeholder{color:#7A7C82}
 <div class="prototype-settings__header"><h2 id="prototype-settings-title" class="prototype-settings__title">Настройки прототипа</h2><button type="button" class="prototype-settings__close" aria-label="Закрыть настройки прототипа" onClick="{{closeDemoSettings}}" autofocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 <div class="prototype-settings__switches">
 <button type="button" onClick="{{togglePhoto}}" role="switch" aria-checked="{{photoAria}}" title="Демо: у отеля есть фото" style="height: 44px; padding: 0 10px 0 14px; border: 1px solid #E4E2DC; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; font: 600 14px system-ui, sans-serif; color: #3F4147; cursor: pointer; width: 100%; box-sizing: border-box; justify-content: space-between">Фото<span style="{{swTrack}}"><span style="{{swKnob}}"></span></span></button>
+<button type="button" onClick="{{togglePopularCollection}}" role="switch" aria-checked="{{popularCollectionAria}}" title="Демо: популярные услуги на главной" style="height: 44px; padding: 0 10px 0 14px; border: 1px solid #E4E2DC; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; font: 600 14px system-ui, sans-serif; color: #3F4147; cursor: pointer; width: 100%; box-sizing: border-box; justify-content: space-between">Подборка на главной<span style="{{popularCollectionTrack}}"><span style="{{popularCollectionKnob}}"></span></span></button>
 </div>
 <div class="prototype-settings__fields">
 <label class="prototype-settings__field"><span>Объём стилей</span><select aria-label="Объём стилей" value="{{scopeVal}}" onChange="{{onScope}}" style="{{demoSel}}; width: 100%; height: 40px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 400"><option value="accent">Только акцентный цвет</option><option value="all">Все стили</option></select></label>
 <label class="prototype-settings__field"><span>Стили отеля</span><select aria-label="Стили отеля" value="{{themeVal}}" onChange="{{onTheme}}" style="{{demoSel}}; width: 100%; height: 40px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 400"><sc-for list="{{themeOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
-<label class="prototype-settings__field"><span>Румсервис</span><select aria-label="Румсервис" value="{{roomServiceMode}}" onChange="{{onRoomServiceMode}}" style="{{demoSel}}; width: 100%; height: 40px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 400"><option value="none">Нет румсервиса</option><option value="1" disabled>1 рестик</option><option value="2">2 рестика</option><option value="3-plus">3 и больше рестиков</option></select></label>
+<label class="prototype-settings__field"><span>Румсервис</span><select aria-label="Румсервис" value="{{roomServiceMode}}" onChange="{{onRoomServiceMode}}" style="{{demoSel}}; width: 100%; height: 40px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 400"><option value="none">Нет румсервиса</option><option value="1">1 рестик</option><option value="2">2 рестика</option><option value="3-plus">3 и больше рестиков</option></select></label>
 </div>
 <p class="prototype-settings__note">Изменения применяются сразу</p>
 </div>
@@ -1499,9 +1500,9 @@ return Object.assign({ accent: this.props.accent ?? '#3355F0' }, P.svcVals(this,
 }
 P.mix(Component);
 </script>
-<script src="catalog.js?v=chain-network2"></script>
+<script src="catalog.js?v=room-service-cart1"></script>
 <script src="proto-logic.js?v=prototype-settings1"></script>
-<script src="chain-landing.js?v=28"></script>
+<script src="chain-landing.js?v=36"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("ServiceDesktop")</script>
 </body>

@@ -88,6 +88,20 @@
 
   var byId = {};
   S.forEach(function (s) { byId[s.id] = s; });
+  var roomServiceDishes = [
+    {id: 'cappuccino', name: 'Капучино', price: 250, img: A('room-service/lobby-bar/coffee.png'), photoAlt: 'Кофе с молочной пеной'},
+    {id: 'iced-coffee', name: 'Холодный кофе', price: 300, img: A('room-service/lobby-bar/iced-drink.png'), photoAlt: 'Холодный напиток со льдом'},
+    {id: 'caprese', name: 'Капрезе', price: 590, img: A('room-service/lobby-bar/caprese.png'), photoAlt: 'Капрезе с томатами и моцареллой'},
+    {id: 'avocado-toast', name: 'Тост с авокадо и яйцом', price: 550, img: A('room-service/lobby-bar/eggs-toast.png'), photoAlt: 'Тост с авокадо и яйцами'},
+    {id: 'lemon-tea', name: 'Чай с лимоном', price: 220, img: A('room-service/lobby-bar/tea-lemon.png'), photoAlt: 'Чёрный чай с долькой лимона в стеклянной чашке'}
+  ];
+  roomServiceDishes.forEach(function (dish) {
+    dish.roomService = true;
+    dish.q = pcs(1, 9);
+    dish.slots = null;
+    dish.guests = dish.duration = '';
+    byId[dish.id] = dish;
+  });
   var catById = {};
   CATS.forEach(function (c) { catById[c.id] = c; c.items = S.filter(function (s) { return s.cat === c.id; }); });
 
@@ -168,7 +182,7 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) { lines = load(KEY, []); listeners.forEach(function (f) { f(); }); } });
 
   window.CAT = {
-    cats: CATS, services: S, byId: byId, catById: catById,
+    cats: CATS, services: S, byId: byId, catById: catById, roomServiceDishes: roomServiceDishes,
     money: money, plural: plural, priceLabel: priceLabel, qtyWord: qtyWord, lineTotal: lineTotal,
     DATE: 'Пн, 14 декабря',
     cart: Cart

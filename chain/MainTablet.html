@@ -6,7 +6,7 @@
 <script src="chain-version.js?v=3"></script>
 <title>Услуги — главная, планшет</title>
 <link rel="stylesheet" href="hotel-network.css?v=chain-layout3">
-<link rel="stylesheet" href="room-service.css?v=13">
+<link rel="stylesheet" href="room-service.css?v=24">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
 <style>
 body{margin:0;background:#F4F3EF}
@@ -66,11 +66,12 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <button type="button" onClick="{{toggleRedesign}}" role="switch" aria-checked="{{redesignAria}}" title="Демо: редизайн сетевой витрины" style="height: 44px; padding: 0 10px 0 14px; border: 1px solid #E4E2DC; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; font: 600 14px system-ui, sans-serif; color: #3F4147; cursor: pointer; width: 100%; box-sizing: border-box; justify-content: space-between">Редизайн<span style="{{redesignTrack}}"><span style="{{redesignKnob}}"></span></span></button>
 <button type="button" onClick="{{toggleNetwork}}" role="switch" aria-checked="{{networkAria}}" title="Демо: режим сетевого отеля" style="height: 44px; padding: 0 10px 0 14px; border: 1px solid #E4E2DC; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; font: 600 14px system-ui, sans-serif; color: #3F4147; cursor: pointer; width: 100%; box-sizing: border-box; justify-content: space-between">Сетевой отель<span style="{{networkTrack}}"><span style="{{networkKnob}}"></span></span></button>
 <button type="button" onClick="{{togglePhoto}}" role="switch" aria-checked="{{photoAria}}" title="Демо: у отеля есть фото" style="height: 44px; padding: 0 10px 0 14px; border: 1px solid #E4E2DC; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; font: 600 14px system-ui, sans-serif; color: #3F4147; cursor: pointer; width: 100%; box-sizing: border-box; justify-content: space-between">Фото<span style="{{swTrack}}"><span style="{{swKnob}}"></span></span></button>
+<button type="button" onClick="{{togglePopularCollection}}" role="switch" aria-checked="{{popularCollectionAria}}" title="Демо: популярные услуги на главной" style="height: 44px; padding: 0 10px 0 14px; border: 1px solid #E4E2DC; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; font: 600 14px system-ui, sans-serif; color: #3F4147; cursor: pointer; width: 100%; box-sizing: border-box; justify-content: space-between">Подборка на главной<span style="{{popularCollectionTrack}}"><span style="{{popularCollectionKnob}}"></span></span></button>
 </div>
 <div class="prototype-settings__fields">
 <label class="prototype-settings__field"><span>Объём стилей</span><select aria-label="Объём стилей" value="{{scopeVal}}" onChange="{{onScope}}" style="{{demoSel}}; width: 100%; height: 40px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 400"><option value="accent">Только акцентный цвет</option><option value="all">Все стили</option></select></label>
 <label class="prototype-settings__field"><span>Стили отеля</span><select aria-label="Стили отеля" value="{{themeVal}}" onChange="{{onTheme}}" style="{{demoSel}}; width: 100%; height: 40px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 400"><sc-for list="{{themeOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
-<label class="prototype-settings__field"><span>Румсервис</span><select aria-label="Румсервис" value="{{roomServiceMode}}" onChange="{{onRoomServiceMode}}" style="{{demoSel}}; width: 100%; height: 40px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 400"><option value="none">Нет румсервиса</option><option value="1" disabled>1 рестик</option><option value="2">2 рестика</option><option value="3-plus">3 и больше рестиков</option></select></label>
+<label class="prototype-settings__field"><span>Румсервис</span><select aria-label="Румсервис" value="{{roomServiceMode}}" onChange="{{onRoomServiceMode}}" style="{{demoSel}}; width: 100%; height: 40px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 400"><option value="none">Нет румсервиса</option><option value="1">1 рестик</option><option value="2">2 рестика</option><option value="3-plus">3 и больше рестиков</option></select></label>
 <label class="prototype-settings__field"><span>Ошибка</span><select aria-label="Ошибка" value="{{errVal}}" onChange="{{onErr}}" style="{{demoSel}}; width: 100%; height: 40px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 400"><sc-for list="{{errOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
 <label class="prototype-settings__field"><span>Загрузка</span><select aria-label="Загрузка" value="{{ldVal}}" onChange="{{onLd}}" style="{{demoSel}}; width: 100%; height: 40px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 400"><sc-for list="{{ldOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
 </div>
@@ -187,7 +188,47 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </section></sc-for></div></sc-if>
 <sc-if value="{{roomServiceOn}}" hint-placeholder-val="{{ false }}">
 <section class="room-service" aria-labelledby="room-service-title" style="--room-line: #EDEBE6; --room-background: {{blockBg}}; --room-card-background: {{cardBg}}; --room-block-radius: {{rBlock}}; --room-card-radius: {{rCard}}; --room-secondary: color-mix(in srgb, {{textColor}} 65%, {{cardBg}})">
+<div class="{{roomServiceHeadingClass}}">
 <h2 id="room-service-title" class="room-service__title">Закажите еду в номер</h2>
+<sc-if value="{{roomServiceSingleOn}}"><button type="button" class="room-service__all" onClick="{{roomServiceAll}}" aria-label="Смотреть всё меню Лобби-бара" style="border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}"><span>Смотреть все</span><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.25 12.25L9.25 19.25L7.75 17.75L13.25 12.25L7.75 6.75L9.25 5.25L16.25 12.25Z"/></svg></button></sc-if>
+</div>
+<sc-if value="{{roomServiceSingleOn}}">
+<p class="room-service__subtitle">{{roomServiceSubtitle}}</p>
+<div class="room-service__dishes pop-row hs" aria-label="Блюда и напитки Лобби-бара">
+<sc-for list="{{roomServiceDishes}}" as="dish">
+<article class="room-service-dish card" data-room-dish="{{dish.id}}">
+<a class="room-service-dish__link" href="{{dish.href}}" onClick="{{dish.open}}" onFocus="{{dish.onFocus}}" aria-label="{{dish.name}}">
+<span class="room-service-dish__media">
+<img class="room-service-dish__photo" src="{{dish.photo}}" alt="{{dish.photoAlt}}" draggable="false" decoding="async">
+<sc-if value="{{dish.inCart}}"><span class="room-service-dish__cart-badge"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 18L4 13L5.5 11.5L9 15L18.5 5.5L20 7L9 18Z"/></svg>В корзине: {{dish.quantity}}</span></sc-if>
+</span>
+<h3 class="room-service-dish__name">{{dish.name}}</h3>
+</a>
+<div class="room-service-dish__controls">
+<sc-if value="{{dish.notInCart}}">
+<div class="room-service-dish__not-added">
+<span class="room-service-dish__price">{{dish.priceLabel}}</span>
+<button type="button" class="room-service-dish__add" data-dish-action="add" onClick="{{dish.inc}}" onFocus="{{dish.onFocus}}" aria-label="{{dish.addLabel}}" style="--dish-radius: {{rBtnRound}}; --dish-focus-color: {{accent}}; background: {{accent}}; color: {{accentText}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 11H13V5H11V11H5V13H11V19H13V13H19V11Z"/></svg>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{dish.inCart}}">
+<div class="room-service-dish__added">
+<span class="room-service-dish__price">{{dish.priceLabel}}</span>
+<div class="room-service-dish__stepper" role="group" aria-label="{{dish.quantityLabel}}" style="--dish-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}">
+<button type="button" class="room-service-dish__step-button" data-dish-action="dec" onClick="{{dish.dec}}" onFocus="{{dish.onFocus}}" aria-label="{{dish.decLabel}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 11H5V13H19V11Z"/></svg></button>
+<span class="room-service-dish__quantity" aria-live="polite" aria-atomic="true">{{dish.quantity}}</span>
+<button type="button" class="room-service-dish__step-button" data-dish-action="inc" onClick="{{dish.inc}}" onFocus="{{dish.onFocus}}" aria-label="{{dish.incLabel}}" disabled="{{dish.atLimit}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 11H13V5H11V11H5V13H11V19H13V13H19V11Z"/></svg></button>
+</div>
+</div>
+</sc-if>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{roomServiceRestaurantsOn}}">
 <div class="{{roomServiceCardsClass}}">
 <sc-for list="{{roomServiceRestaurants}}" as="restaurant" hint-placeholder-count="2">
 <article class="room-service-card" role="link" tabindex="0" aria-label="{{restaurant.name}}" data-room-restaurant="{{restaurant.id}}" onClick="{{restaurant.open}}" onKeyDown="{{restaurant.onKey}}" onFocus="{{restaurant.onFocus}}">
@@ -209,6 +250,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </article>
 </sc-for>
 </div>
+</sc-if>
 <p class="room-service__status" role="status" aria-live="polite">{{roomServiceStatus}}</p>
 </section>
 </sc-if>
@@ -1839,8 +1881,8 @@ flyToCart(pic, id, img, x) {
 const land = () => {
 const a = this.state.added || {};
 const ex = this.state.extra || {};
-const first = this.cartN() === 0;
-window.CAT.cart.add(id, x ? x.slot : undefined, x ? x.qty : undefined);
+const first = x && x.cartAdded ? x.cartWasEmpty : this.cartN() === 0;
+if (!x || !x.cartAdded) window.CAT.cart.add(id, x ? x.slot : undefined, x ? x.qty : undefined);
 const patch = { flying: Math.max(0, (this.state.flying || 1) - 1), toast: id, toastX: x ? { id, meta: x.meta, sum: x.sum } : null, pop: (this.state.pop || 0) + 1, popKind: first ? 'pop' : 'bump' };
 this.setState(patch);
 clearTimeout(this.toastT); this.toastT = setTimeout(() => this.setState({ toast: null }), 3000);
@@ -2080,9 +2122,9 @@ onKey: (e) => { if (e.key === 'Escape') { this.setState({ query: '' }); if (this
 P.mix(Component);
 P.chainMain(Component, "Tablet");
 </script>
-<script src="catalog.js?v=chain-network2"></script>
+<script src="catalog.js?v=room-service-cart1"></script>
 <script src="proto-logic.js?v=restaurant-drag1"></script>
-<script src="chain-landing.js?v=28"></script>
+<script src="chain-landing.js?v=36"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("MainTablet")</script>
 </body>

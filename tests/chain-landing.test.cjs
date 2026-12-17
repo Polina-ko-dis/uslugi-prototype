@@ -15,7 +15,7 @@ function app(search = '', storage = new Map(), network = true) {
       setItem: (key, value) => storage.set(key, value),
       removeItem: key => storage.delete(key)
     },
-    addEventListener() {},
+    addEventListener() {}, setTimeout() {return 0;}, clearTimeout() {},
     history: {replaceState(_state, _title, href) {context.location.href = new URL(href, context.location.href).href;}},
     DCLogic: class {constructor(props) {this.props = props; this.state = {};} setState(patch) {Object.assign(this.state, patch);}}
   };
@@ -123,6 +123,306 @@ test('restaurant galleries retain their selected photos when changing restaurant
   assert.equal(page.renderVals().roomServiceRestaurants[1].photoNumber, 3);
 });
 
+test('one-restaurant mode persists and shows a priced Lobby Bar dish collection', () => {
+  for (const network of [true, false]) {
+    const storage = new Map();
+    main(app('?hotel=1&ab=off', storage, network), 'Desktop').renderVals().onRoomServiceMode({target: {value: '1'}});
+    for (const suffix of ['', 'Tablet', 'Desktop']) {
+      const state = app('?hotel=1&ab=off', storage, network);
+      const values = main(state, suffix).renderVals();
+      assert.equal(values.roomServiceMode, '1');
+      assert.equal(values.roomServiceSingleOn, true);
+      assert.equal(values.roomServiceRestaurantsOn, false);
+      assert.equal(values.roomServiceRestaurants.length, 0);
+      assert.match(values.roomServiceSubtitle, /Лобби-бар/);
+      assert.match(values.roomServiceSubtitle, /08:00.*22:00/);
+      assert.equal(values.roomServiceDishes.length, 5);
+      assert.equal(new Set(values.roomServiceDishes.map(dish => dish.id)).size, 5);
+      for (const dish of values.roomServiceDishes) {
+        assert.ok(dish.name && dish.photoAlt && dish.price > 0);
+        assert.equal(dish.priceLabel, state.CAT.money(dish.price));
+        assert.ok(dish.photo.startsWith('assets/room-service/lobby-bar/'));
+        assert.ok(fs.existsSync(path.join(root, 'chain', dish.photo)), dish.photo);
+      }
+    }
+  }
+});
+
+test('switching restaurant modes never mixes dish and restaurant collections', () => {
+  const page = main(app('?hotel=1&ab=off'), 'Tablet');
+  for (const [mode, dishes, restaurants] of [['1', 5, 0], ['2', 0, 2], ['3-plus', 0, 5], ['none', 0, 0], ['1', 5, 0]]) {
+    page.renderVals().onRoomServiceMode({target: {value: mode}});
+    const values = page.renderVals();
+    assert.equal(values.roomServiceMode, mode);
+    assert.equal(values.roomServiceDishes?.length, dishes);
+    assert.equal(values.roomServiceRestaurants.length, restaurants);
+    assert.equal(values.roomServiceSingleOn, mode === '1');
+    assert.equal(values.roomServiceRestaurantsOn, restaurants > 0);
+  }
+});
+
+test('single-restaurant dishes stay hidden on chain landing and error pages', () => {
+  for (const search of ['?ab=off', '?hotel=5&ab=off', '?hotel=1&err=tech']) {
+    const storage = new Map([['uslugi-chain-room-service-mode', '1']]);
+    const values = main(app(search, storage), 'Desktop').renderVals();
+    assert.equal(values.roomServiceSingleOn, false);
+    assert.equal(values.roomServiceDishes?.length, 0);
+  }
+  const page = main(app('?hotel=1&ab=off', new Map([['uslugi-chain-room-service-mode', '1']])), 'Tablet');
+  page.setState({screen: 'popular'});
+  assert.equal(page.renderVals().roomServiceSingleOn, false);
+  assert.equal(page.renderVals().roomServiceDishes.length, 0);
+  page.setState({screen: 'main'});
+  assert.equal(page.renderVals().roomServiceDishes.length, 5);
+});
+
+test('single-restaurant dish and all-menu actions give feedback without navigating', () => {
+  const state = app('?hotel=1&ab=off');
+  const page = main(state, 'Tablet');
+  page.renderVals().onRoomServiceMode({target: {value: '1'}});
+  let values = page.renderVals();
+  assert.equal(typeof values.roomServiceAll, 'function');
+  const href = state.location.href;
+  let prevented = false;
+  values.roomServiceDishes[0].open({preventDefault() {prevented = true;}});
+  assert.equal(prevented, true);
+  assert.ok(page.renderVals().roomServiceStatus.includes(values.roomServiceDishes[0].name));
+  values = page.renderVals();
+  values.roomServiceAll();
+  assert.match(page.renderVals().roomServiceStatus, /Лобби-бар.*меню скоро появится/);
+  assert.equal(state.location.href, href);
+  assert.equal(page.renderVals().mainOn, true);
+});
+
+test('room-service add and stepper update the shared cart immediately and return to add at zero', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    const state = app('?hotel=1&ab=off', new Map([['uslugi-chain-room-service-mode', '1']]));
+    const page = main(state, suffix);
+    const dish = () => page.renderVals().roomServiceDishes[0];
+    assert.equal(dish().inCart, false);
+    assert.equal(typeof dish().inc, 'function');
+    const increment = dish().inc;
+    increment();
+    assert.equal(state.CAT.cart.countOf('cappuccino'), 1);
+    assert.equal(dish().inCart, true);
+    assert.equal(dish().totalLabel, state.CAT.money(250));
+    increment();
+    assert.equal(dish().quantity, 2, 'a stale callback must still increment the current cart quantity');
+    assert.equal(dish().totalLabel, state.CAT.money(500));
+    assert.equal(page.renderVals().hasCart, true);
+    assert.equal(page.renderVals().cartCount, 2);
+    assert.equal(page.renderVals().cartTotal, state.CAT.money(500));
+    dish().dec();
+    assert.equal(dish().quantity, 1);
+    dish().dec();
+    assert.equal(dish().inCart, false);
+    assert.equal(page.renderVals().hasCart, false);
+    assert.equal(state.CAT.cart.total(), 0);
+    dish().dec();
+    assert.equal(state.CAT.cart.count(), 0);
+  }
+});
+
+test('room-service first additions animate without delaying or duplicating cart updates; quantity changes do not animate', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    const state = app('?hotel=1&ab=off', new Map([['uslugi-chain-room-service-mode', '1']]));
+    const page = main(state, suffix);
+    const frames = [], ghosts = [];
+    const bounds = {left: 0, top: 0, width: 600, height: 800};
+    state.performance = {now: () => 0};
+    state.requestAnimationFrame = callback => frames.push(callback);
+    state.setTimeout = () => 0;
+    state.clearTimeout = () => {};
+    state.document.createElement = () => {
+      const ghost = {style: {}, setAttribute() {}, remove() {this.removed = true;}};
+      return ghost;
+    };
+    page.rootEl = {
+      offsetWidth: 600, offsetHeight: 800, getBoundingClientRect: () => bounds,
+      querySelector: () => null, appendChild: ghost => ghosts.push(ghost)
+    };
+    const picture = {getBoundingClientRect: () => ({left: 20, top: 100, width: 200, height: 140})};
+    const event = {
+      detail: 1, preventDefault() {}, stopPropagation() {},
+      currentTarget: {closest: () => ({querySelector: () => picture})}
+    };
+    const increment = page.renderVals().roomServiceDishes[0].inc;
+    increment(event);
+    assert.equal(state.CAT.cart.countOf('cappuccino'), 1, 'cart updates before the animation lands');
+    assert.equal(ghosts.length, 1, 'first addition creates the existing flying image');
+    increment(event);
+    assert.equal(state.CAT.cart.countOf('cappuccino'), 2);
+    assert.equal(ghosts.length, 1, 'incrementing during the first flight does not start another flight');
+    frames.shift()(720);
+    assert.equal(ghosts[0].removed, true);
+    assert.equal(state.CAT.cart.countOf('cappuccino'), 2, 'landing must not add another copy');
+    assert.equal(page.state.pop, 1);
+    increment(event);
+    assert.equal(state.CAT.cart.total(), 750);
+    assert.equal(ghosts.length, 1);
+    assert.equal(page.state.pop, 1, 'quantity changes do not animate the cart pill either');
+    for (let i = 0; i < 3; i++) page.renderVals().roomServiceDishes[0].dec(event);
+    increment(event);
+    assert.equal(state.CAT.cart.countOf('cappuccino'), 1);
+    assert.equal(ghosts.length, 2, 'adding again after removal is a first addition');
+  }
+});
+
+test('keyboard focus moves to minus when the room-service plus becomes disabled at the quantity limit', () => {
+  const state = app('?hotel=1&ab=off', new Map([['uslugi-chain-room-service-mode', '1']]));
+  const page = main(state, 'Desktop');
+  const increment = page.renderVals().roomServiceDishes[0].inc;
+  for (let i = 0; i < 8; i++) increment();
+  let focused = '';
+  page.rootEl = {querySelector(selector) {return {focus() {focused = selector;}};}};
+  increment({detail: 0, preventDefault() {}, stopPropagation() {}});
+  page.componentDidUpdate(page.props, {...page.state});
+  assert.match(focused, /data-room-dish="cappuccino"/);
+  assert.match(focused, /data-dish-action="dec"/);
+});
+
+test('all room-service dishes persist into cart pages, remain hotel-specific and obey the shared quantity cap', () => {
+  const storage = new Map([['uslugi-chain-room-service-mode', '1']]);
+  const state = app('?hotel=1&ab=off', storage);
+  const page = main(state, 'Desktop');
+  for (const dish of page.renderVals().roomServiceDishes) {
+    assert.equal(typeof dish.inc, 'function');
+    dish.inc();
+  }
+  const increment = page.renderVals().roomServiceDishes[0].inc;
+  for (let i = 0; i < 12; i++) increment();
+  assert.equal(page.renderVals().roomServiceDishes[0].quantity, 9);
+  assert.equal(page.renderVals().roomServiceDishes[0].atLimit, true);
+  state.CAT.cart.add('breakfast');
+  assert.equal(page.renderVals().cartCount, 14);
+  const expectedTotal = 9 * 250 + 300 + 590 + 550 + 220 + 1200;
+  assert.equal(page.renderVals().cartTotal, state.CAT.money(expectedTotal));
+  const restored = app('?hotel=1&ab=off', storage);
+  const restoredPage = main(restored, 'Tablet');
+  assert.equal(restoredPage.renderVals().roomServiceDishes[0].quantity, 9);
+  assert.equal(restored.CAT.cart.total(), expectedTotal);
+  const cart = restored.P.cartPageVals({}, 'Tablet');
+  assert.equal(cart.items.length, 6);
+  assert.equal(cart.items[0].name, 'Капучино × 9');
+  assert.equal(cart.items[0].sum, restored.CAT.money(2250));
+  assert.match(cart.items[0].thumb, /assets\/room-service\/lobby-bar\/coffee.png/);
+  cart.items[0].remove();
+  assert.equal(restoredPage.renderVals().roomServiceDishes[0].inCart, false);
+  restored.CAT.cart.placeOrder();
+  const order = restored.P.successVals({}, 'Tablet');
+  assert.equal(order.orderLines.length, 5);
+  assert.equal(order.orderLines[0].name, 'Холодный кофе');
+  assert.equal(order.orderLines[0].price, '300');
+  assert.match(order.orderLines[0].img, /room-service\/lobby-bar\/iced-drink.png/);
+  assert.equal(main(app('?hotel=2&ab=off', storage), '').renderVals().cartCount, 0);
+  assert.equal(main(app('?ab=off', storage, false), '').renderVals().cartCount, 0);
+  assert.ok(!page.renderVals().items.some(item => item.id === 'cappuccino'));
+});
+
+test('room-service meals are excluded from the general and popular catalogs in every restaurant mode', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    for (const network of [true, false]) {
+      const page = main(app('?hotel=1&ab=off', new Map(), network), suffix);
+      for (const mode of ['none', '1', '2', '3-plus']) {
+        page.renderVals().onRoomServiceMode({target: {value: mode}});
+        const values = page.renderVals();
+        for (const cards of [values.items, values.popItems]) {
+          assert.ok(!cards.some(card => ['room-breakfast', 'kids-menu'].includes(card.id)));
+        }
+        assert.ok(values.items.some(card => card.id === 'breakfast'));
+        assert.ok(values.items.some(card => card.id === 'chef-dinner'));
+        assert.ok(values.popCount.startsWith(values.popItems.length + ' '));
+      }
+    }
+  }
+});
+
+test('catalog search and food filters do not expose removed room-service meals or an empty room-delivery filter', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    const page = main(app('?hotel=1&ab=off'), suffix);
+    for (const query of ['Завтрак в номер', 'Детское меню']) {
+      page.setState({query});
+      assert.equal(page.renderVals().items.length, 0);
+      assert.equal(page.renderVals().noResults, true);
+    }
+    page.setState({query: '', tab: 'food'});
+    const values = page.renderVals();
+    assert.deepEqual(Array.from(values.items, card => card.id), ['breakfast', 'chef-dinner']);
+    assert.ok(!values.subs.some(filter => filter.label === 'В номер'));
+  }
+});
+
+test('chain hotel collections and the full popular screen omit room-service meals', () => {
+  const landing = main(app('?ab=off'), 'Desktop').renderVals();
+  for (const collection of landing.networkCollections) {
+    assert.ok(!collection.items.some(card => ['room-breakfast', 'kids-menu'].includes(card.id)));
+  }
+  const page = main(app('?hotel=1&ab=off'), 'Tablet');
+  page.setState({screen: 'popular'});
+  assert.equal(page.renderVals().popScreenOn, true);
+  assert.ok(!page.renderVals().popItems.some(card => ['room-breakfast', 'kids-menu'].includes(card.id)));
+});
+
+test('home collection switch hides popular services in every layout without hiding room service or the catalog', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    for (const network of [true, false]) {
+      for (const layout of ['1', '2', '3']) {
+        const page = main(app('?hotel=1&ab=off&pop=' + layout, new Map(), network), suffix);
+        let values = page.renderVals();
+        assert.equal(values.popularCollectionAria, 'true');
+        assert.equal(layout === '1' ? values.popTopOn : values.popInOn, true);
+        const originalItems = Array.from(values.items, item => item.id);
+        values.openDemoSettings();
+        page.renderVals().togglePopularCollection();
+        values = page.renderVals();
+        assert.equal(values.popularCollectionAria, 'false');
+        assert.equal(values.popTopOn, false);
+        assert.equal(values.popInOn, false);
+        assert.equal(values.mainOn, true);
+        assert.equal(values.roomServiceOn, true);
+        assert.equal(values.demoSettingsOpen, true);
+        assert.deepEqual(Array.from(values.items, item => item.id), originalItems);
+        values.togglePopularCollection();
+        values = page.renderVals();
+        assert.equal(values.popularCollectionAria, 'true');
+        assert.equal(layout === '1' ? values.popTopOn : values.popInOn, true);
+      }
+    }
+  }
+});
+
+test('home collection preference persists across reloads, hotels and responsive pages independently of layout', () => {
+  const storage = new Map();
+  const page = main(app('?hotel=1&ab=off&pop=1', storage), 'Desktop');
+  assert.equal(typeof page.renderVals().togglePopularCollection, 'function');
+  page.renderVals().togglePopularCollection();
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    for (const layout of ['1', '2', '3']) {
+      const restored = main(app('?hotel=2&ab=off&pop=' + layout, storage), suffix);
+      const values = restored.renderVals();
+      assert.equal(values.popularCollectionAria, 'false');
+      assert.equal(values.popTopOn, false);
+      assert.equal(values.popInOn, false);
+    }
+  }
+  const restored = main(app('?hotel=2&ab=off&pop=1', storage), '');
+  restored.renderVals().togglePopularCollection();
+  assert.equal(main(app('?hotel=1&ab=off&pop=1', storage), 'Tablet').renderVals().popTopOn, true);
+});
+
+test('disabled home collection does not affect chain collections or the full popular-services screen', () => {
+  const storage = new Map([['uslugi-chain-popular-collection', '0']]);
+  const landing = main(app('?ab=off', storage), 'Desktop').renderVals();
+  assert.equal(landing.networkCollectionsOn, true);
+  assert.equal(landing.networkCollections.length, 4);
+  const page = main(app('?hotel=1&ab=off&pop=1', storage), 'Tablet');
+  assert.equal(page.renderVals().popularCollectionAria, 'false');
+  page.setState({screen: 'popular'});
+  assert.equal(page.renderVals().popScreenOn, true);
+  page.setState({screen: 'main'});
+  assert.equal(page.renderVals().popTopOn, false);
+});
+
 test('prototype settings open in a modal and closing preserves applied settings', () => {
   for (const suffix of ['', 'Tablet', 'Desktop']) {
     const page = main(app('?hotel=1&ab=off'), suffix);
@@ -205,7 +505,7 @@ test('keyboard focus reveals a clipped restaurant without moving fully visible o
   const restaurant = page.renderVals().roomServiceRestaurants[1];
   let destination = null, keyboard = true, left = 420, right = 700;
   const row = {scrollLeft: 100, getBoundingClientRect() {return {left: 20, right: 500};}, scrollTo(options) {destination = options.left;}};
-  const card = {matches() {return keyboard;}, closest() {return row;}, getBoundingClientRect() {return {left, right};}};
+  const card = {matches() {return keyboard;}, closest(selector) {return selector === '.room-service-dish' ? null : row;}, getBoundingClientRect() {return {left, right};}};
   assert.equal(typeof restaurant.onFocus, 'function');
   restaurant.onFocus({currentTarget: card});
   assert.equal(destination, 500);
