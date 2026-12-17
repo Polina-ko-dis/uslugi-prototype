@@ -202,7 +202,7 @@
       var popularCollectionOn = page.state.popularCollectionOn !== undefined ? page.state.popularCollectionOn : P.lsGet(popularCollectionKey) !== '0';
       values.popularCollectionOn = popularCollectionOn;
       values.popularCollectionAria = popularCollectionOn ? 'true' : 'false';
-      values.popularCollectionTrack = 'position: relative; width: 34px; height: 18px; border-radius: 999px; transition: background .2s; background: ' + (popularCollectionOn ? page.acc() : '#C9C9CE');
+      values.popularCollectionTrack = 'position: relative; width: 34px; height: 18px; border-radius: 999px; transition: background .2s; background: ' + (popularCollectionOn ? (values.accent || (typeof page.acc === 'function' ? page.acc() : '#1B5EB2')) : '#C9C9CE');
       values.popularCollectionKnob = 'position: absolute; top: 2px; left: ' + (popularCollectionOn ? '18px' : '2px') + '; width: 14px; height: 14px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s';
       values.togglePopularCollection = function () {
         try { localStorage.setItem(popularCollectionKey, popularCollectionOn ? '0' : '1'); } catch (e) {}

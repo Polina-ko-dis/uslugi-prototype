@@ -35,6 +35,22 @@ function app(search = '?hotel=1', storage = new Map()) {
 
 const plain = value => JSON.parse(JSON.stringify(value));
 
+for (const name of ['Cart', 'CartTablet', 'CartDesktop', 'Success', 'SuccessTablet', 'SuccessDesktop']) {
+  test(`${name}: first visit renders with default prototype settings`, () => {
+    const state = app();
+    const html = fs.readFileSync(path.join(root, `${name}.html`), 'utf8');
+    const match = Array.from(html.matchAll(/<script type="text\/x-dc-logic" data-dc="([^"]+)" data-props='([^']+)'>([\s\S]*?)<\/script>/g))
+      .find(script => script[1] === name);
+    assert.ok(match, 'actual page component exists');
+    const props = Object.fromEntries(Object.entries(JSON.parse(match[2])).map(([key, value]) => [key, value.default]));
+    const Component = vm.runInContext(`(function(){${match[3]};return Component;})()`, state);
+    const page = new Component(props);
+    const values = page.renderVals();
+    assert.equal(values.popularCollectionOn, true);
+    assert.ok(values.popularCollectionTrack.includes(values.accent));
+  });
+}
+
 test('cart separates actual room-service dishes first and computes independent totals', () => {
   const state = app();
   state.CAT.cart.add('breakfast', '09:30', 2);
