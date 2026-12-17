@@ -165,10 +165,18 @@
     count: function () { return lines.reduce(function (a, l) { return a + l.count; }, 0); },
     total: function () { return lines.reduce(function (a, l) { return a + lineTotal(byId[l.id], l.qty) * l.count; }, 0); },
     hasQuote: function () { return lines.some(function (l) { return byId[l.id].price === null; }); },
-    placeOrder: function () {
-      var order = { no: String(482317105 + Math.floor(Math.random() * 900)) + '-1', lines: lines.slice(), total: Cart.total(), quote: Cart.hasQuote() };
+    placeOrder: function (group) {
+      if (group !== undefined && group !== 'room-service' && group !== 'services') return null;
+      var selected = lines.filter(function (l) {
+        return group === undefined || !!byId[l.id].roomService === (group === 'room-service');
+      });
+      if (!selected.length) return null;
+      var total = selected.reduce(function (a, l) { return a + lineTotal(byId[l.id], l.qty) * l.count; }, 0);
+      var quote = selected.some(function (l) { return byId[l.id].price === null; });
+      var order = { no: String(482317105 + Math.floor(Math.random() * 900)) + '-1', lines: selected, total: total, quote: quote };
+      if (group) order.group = group;
       save(OKEY, order);
-      lines = [];
+      lines = lines.filter(function (l) { return selected.indexOf(l) === -1; });
       emit();
       return order;
     },

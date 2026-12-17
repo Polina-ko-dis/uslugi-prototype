@@ -82,7 +82,7 @@ textarea::placeholder{color:#7A7C82}
 <p style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 400; color: #4A4C52">{{subtitle}}</p>
 </div>
 </div>
-<sc-if value="{{showBack}}" hint-placeholder-val="{{ true }}"><a href="{{chainHomeHref}}" style="flex: none; height: 44px; padding: 0 24px; border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px">Назад к услугам</a></sc-if>
+<sc-if value="{{showBack}}" hint-placeholder-val="{{ true }}"><a href="{{confirmationBackHref}}" style="flex: none; height: 44px; padding: 0 24px; border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px">{{confirmationBackLabel}}</a></sc-if>
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start">
 <div style="display: flex; flex-direction: column; gap: 16px">
@@ -235,8 +235,8 @@ return { ...this.hdr(), ...th, ...P.successVals(this, 'Tablet'), accent, pillTex
 }
 P.mix(Component);
 </script>
-<script src="catalog.js?v=room-service-cart1"></script>
-<script src="proto-logic.js?v=chain-network2"></script>
+<script src="catalog.js?v=cart-orders1"></script>
+<script src="proto-logic.js?v=cart-orders1"></script>
 <script src="chain-landing.js?v=36"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("SuccessTablet")</script>

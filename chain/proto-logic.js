@@ -336,19 +336,80 @@
     var lines = C.cart.lines();
     var items = lines.map(function (l) {
       var s = C.byId[l.id];
-      var meta = [C.DATE];
+      var meta = s.roomService ? [] : [C.DATE];
       if (l.time) meta.push(l.time);
       meta.push(C.qtyWord(s.q.unit, l.qty));
       var sum = s.price === null ? 'По запросу' : (s.price === 0 ? 'Бесплатно' : C.money(C.lineTotal(s, l.qty) * l.count));
       return {
+        id: l.id,
         name: s.name + (l.count > 1 ? ' × ' + l.count : ''), meta: meta.join(' · '), sum: sum,
         thumb: 'width: 64px; height: 64px; border-radius: 14px; background: #E4E2DC url(' + s.img + ') center / cover no-repeat',
         remove: function () { C.cart.setCount(l.key, 0); }
       };
     });
     var n = C.cart.count();
+    var groups = [
+      {id: 'room-service', title: 'Заказ в номер', subtitle: 'Лобби-бар · Доставка 20–30 мин', bookLabel: 'Заказать в номер'},
+      {id: 'services', title: 'Другие услуги', subtitle: '', bookLabel: 'Забронировать услуги'}
+    ].map(function (group) {
+      var food = group.id === 'room-service';
+      var selected = lines.filter(function (l) { return !!C.byId[l.id].roomService === food; });
+      var count = selected.reduce(function (a, l) { return a + l.count; }, 0);
+      var total = selected.reduce(function (a, l) { return a + C.lineTotal(C.byId[l.id], l.qty) * l.count; }, 0);
+      var quote = selected.some(function (l) { return C.byId[l.id].price === null; });
+      return Object.assign({}, group, {
+        tabId: 'cart-tab-' + group.id, panelId: 'cart-panel-' + group.id,
+        count: count, countLabel: count + ' ' + C.plural(count, 'позиция', 'позиции', 'позиций'),
+        hasSubtitle: !!group.subtitle,
+        total: C.money(total) + (quote ? ' + запрос' : ''),
+        items: items.filter(function (item) { return !!C.byId[item.id].roomService === food; }),
+        book: function () {
+          if (!C.cart.placeOrder(group.id)) return;
+          P.go('Success' + S + '.html');
+        }
+      });
+    }).filter(function (group) { return group.count > 0; });
+    var requestedGroup = comp.state && comp.state.cartGroup || P.qs.get('cartGroup');
+    var activeGroup = groups.find(function (group) { return group.id === requestedGroup; }) || groups[0];
+    function selectGroup(id) {
+      comp.__cartTabFocus = id;
+      comp.__cartScrollReset = true;
+      var url = new URL(location.href);
+      url.searchParams.set('cartGroup', id);
+      P.qs.set('cartGroup', id);
+      history.replaceState(null, '', url.href);
+      comp.setState({cartGroup: id});
+    }
+    var tabs = groups.map(function (group, index) {
+      var selected = group === activeGroup;
+      return {
+        id: group.tabId, panelId: group.panelId, title: group.title,
+        selected: selected ? 'true' : 'false', tabIndex: selected ? 0 : -1,
+        className: 'cart-tabs__tab' + (selected ? ' cart-tabs__tab--active' : ''),
+        pick: function () { selectGroup(group.id); },
+        setEl: function (el) {
+          if (el && comp.__cartTabFocus === group.id) { comp.__cartTabFocus = null; el.focus(); }
+        },
+        onKey: function (event) {
+          var next;
+          if (event.key === 'ArrowRight') next = (index + 1) % groups.length;
+          else if (event.key === 'ArrowLeft') next = (index + groups.length - 1) % groups.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = groups.length - 1;
+          else return;
+          event.preventDefault();
+          selectGroup(groups[next].id);
+        }
+      };
+    });
     return {
-      items: items, empty: items.length === 0, notEmpty: items.length > 0, count: n,
+      items: items, groups: groups, empty: items.length === 0, notEmpty: items.length > 0, count: n,
+      cartTabs: tabs, activeGroups: activeGroup ? [activeGroup] : [],
+      isRoomService: !!activeGroup && activeGroup.id === 'room-service',
+      showGuest: !activeGroup || activeGroup.id !== 'room-service',
+      setCartContent: function (el) {
+        if (el && comp.__cartScrollReset) { el.scrollTop = 0; comp.__cartScrollReset = false; }
+      },
       countLabel: n + ' ' + C.plural(n, 'услуга', 'услуги', 'услуг'),
       total: C.money(C.cart.total()) + (C.cart.hasQuote() ? ' + запрос' : ''),
       backHref: P.backHref(S, ctx),
@@ -365,11 +426,19 @@
       var sum = s.price === null ? 'По запросу' : (s.price === 0 ? 'Бесплатно' : C.money(C.lineTotal(s, l.qty) * l.count));
       return {
         img: s.img, name: s.name + (l.count > 1 ? ' × ' + l.count : ''),
-        properties: [C.DATE, l.time, C.qtyWord(s.q.unit, l.qty), duration].filter(Boolean),
+        properties: s.roomService ? ['Лобби-бар', C.qtyWord(s.q.unit, l.qty)] : [C.DATE, l.time, C.qtyWord(s.q.unit, l.qty), duration].filter(Boolean),
         price: sum.replace(/\s*₽$/, ''),
         currency: s.price > 0 ? '₽' : ''
       };
     });
-    return { orderNo: o.no, orderLines: lines, orderTotal: C.money(o.total || 0), hasLines: lines.length > 0 };
+    var cartHref = 'Cart' + (S || '') + '.html';
+    var remainingHref = P.chainHref ? P.chainHref(cartHref, P.chainHotel) : cartHref;
+    return {
+      orderNo: o.no, orderLines: lines, orderTotal: C.money(o.total || 0), hasLines: lines.length > 0,
+      hasRemainingCart: C.cart.count() > 0,
+      remainingCartHref: remainingHref,
+      confirmationBackHref: C.cart.count() > 0 ? remainingHref : P.home(S || ''),
+      confirmationBackLabel: C.cart.count() > 0 ? 'Вернуться в корзину' : 'Назад к услугам'
+    };
   };
 })();

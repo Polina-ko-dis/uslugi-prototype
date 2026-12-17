@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="chain-version.js?v=3"></script>
 <title>Корзина — планшет</title>
+<link rel="stylesheet" href="cart-groups.css?v=cart-delivery1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
 <style>
 .cart-mini-card + .cart-mini-card{border-top:1px solid #EEECE7}
@@ -1370,20 +1371,37 @@ P.mix(Component);
 </div>
 <a href="{{backHref}}" class="ov" aria-label="Закрыть корзину" style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); z-index: 1"></a>
 <section class="drw" role="dialog" aria-label="Корзина" style="position: absolute; z-index: 2; top: 16px; right: 0px; max-height: calc(100% - 32px); width: 440px; background: {{blockBg}}; border-radius: 28px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.25); left: 0px; margin-left: auto; margin-right: auto">
-<div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px 24px">
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px 24px">
 <div style="display: flex; align-items: center; gap: 10px">
 <h2 style="margin: 0; font-size: 28px; line-height: 32px; font-weight: 400">Корзина</h2>
-<span style="min-width: 28px; height: 28px; padding: 0 9px; box-sizing: border-box; border-radius: 999px; background: {{badgeBg}}; color: {{badgeText}}; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px">{{count}}</span>
 </div>
 <a href="{{backHref}}" aria-label="Закрыть корзину" style="width: 44px; height: 44px; border-radius: 999px; background: #F4F3EF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_delete_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></a>
 </div>
-<div class="hs" style="flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 4px">
-<div style="background: #F4F3EF; border-radius: 16px; padding: 6px 4px 6px 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 4px">
+<sc-if value="{{notEmpty}}">
+<div class="cart-tabs" role="tablist" aria-label="Разделы корзины" style="--cart-accent: {{accent}}">
+<sc-for list="{{cartTabs}}" as="tab">
+<button type="button" role="tab" id="{{tab.id}}" class="{{tab.className}}" aria-selected="{{tab.selected}}" aria-controls="{{tab.panelId}}" tabindex="{{tab.tabIndex}}" ref="{{tab.setEl}}" onClick="{{tab.pick}}" onKeyDown="{{tab.onKey}}">{{tab.title}}</button>
+</sc-for>
+</div>
+</sc-if>
+<div class="hs cart-content" ref="{{setCartContent}}" style="flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 16px 20px 16px; display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{isRoomService}}">
+<div class="cart-delivery" style="--cart-accent: {{accent}}">
+<span class="cart-delivery__title">В какой номер доставить заказ?</span>
+<button type="button" class="cart-delivery__fill">Заполнить данные</button>
+</div>
+</sc-if>
+<sc-if value="{{showGuest}}">
+<div class="cart-guest" style="background: #F4F3EF; border-radius: 16px; padding: 6px 4px 6px 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 4px">
 <span style="flex: none; width: 36px; height: 36px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_guest-avatar_24"><path d="M12 12C14.7625 12 17 9.7625 17 7C17 4.2375 14.7625 2 12 2C9.2375 2 7 4.2375 7 7C7 9.7625 9.2375 12 12 12ZM12 14.5C8.6625 14.5 2 16.175 2 19.5V22H22V19.5C22 16.175 15.3375 14.5 12 14.5Z"/></svg></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.5px">Иванов Иван</span><span style="font-size: 14px; line-height: 20px; font-weight: 400; color: #63656B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Подтверждение придёт на test@mail.ru</span></span>
 <button type="button" aria-label="Изменить данные заказчика" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--tx); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_edit_24"><path d="M21 22H3V20H21V22ZM20.71 5.85C20.8037 5.75704 20.8781 5.64644 20.9289 5.52458C20.9797 5.40272 21.0058 5.27201 21.0058 5.14C21.0058 5.00799 20.9797 4.87728 20.9289 4.75542C20.8781 4.63356 20.8037 4.52296 20.71 4.43L18.57 2.29C18.477 2.19627 18.3664 2.12188 18.2446 2.07111C18.1227 2.02034 17.992 1.9942 17.86 1.9942C17.728 1.9942 17.5973 2.02034 17.4754 2.07111C17.3536 2.12188 17.243 2.19627 17.15 2.29L16 3.45L19.55 7L20.71 5.85ZM4 19L5.78 13.67L15 4.43L18.57 8L9.33 17.22L4 19Z"/></svg></button>
 </div>
-<sc-for list="{{items}}" as="it" hint-placeholder-count="2">
+</sc-if>
+<sc-for list="{{activeGroups}}" as="group">
+<section class="cart-order" role="tabpanel" id="{{group.panelId}}" aria-labelledby="{{group.tabId}}" tabindex="0" data-cart-group="{{group.id}}">
+<sc-if value="{{group.hasSubtitle}}"><p class="cart-order__subtitle">{{group.subtitle}}</p></sc-if>
+<sc-for list="{{group.items}}" as="it" hint-placeholder-count="2">
 <div class="cart-mini-card" style="display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 14px 4px">
 <span style="{{it.thumb}}"></span>
 <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
@@ -1393,22 +1411,23 @@ P.mix(Component);
 </div>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <span style="font-size: 16px; line-height: 24px; font-weight: 600">{{it.sum}}</span>
-<button type="button" onClick="{{it.remove}}" aria-label="Удалить {{it.name}} из корзины" title="Удалить услугу" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: {{accent}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
+<button type="button" onClick="{{it.remove}}" aria-label="Удалить {{it.name}} из корзины" title="Удалить позицию" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: {{accent}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
 </div>
 </div>
 </div>
+</sc-for>
+</section>
 </sc-for>
 <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
 <div style="padding: 48px 20px; text-align: center; font-size: 16px; line-height: 24px; font-weight: 400; color: #63656B">Корзина пуста</div>
 </sc-if>
 </div>
-<footer style="flex: none; padding: 16px 20px 20px; border-top: 1px solid #EEECE7; background: {{blockBg}}; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px">
-<span style="font-size: 16px; line-height: 24px; font-weight: 400; color: #4A4C52">Итого · {{countLabel}}</span>
-<span style="font-size: 20px; line-height: 24px; font-weight: 600; letter-spacing: -0.5px">{{total}}</span>
-</div>
-<button type="button" onClick="{{book}}" style="border: 0; width: 100%; font: inherit; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.5px; cursor: pointer; height: 56px; border-radius: {{rBtnCta}}; background: {{accent}}; color: {{accentText}}; display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.5px">Забронировать</button>
+<sc-for list="{{activeGroups}}" as="group">
+<footer class="cart-order__footer" style="background: {{blockBg}}">
+<div class="cart-order__total"><span>Итого · {{group.countLabel}}</span><strong>{{group.total}}</strong></div>
+<button type="button" class="cart-order__submit" onClick="{{group.book}}" style="border-radius: {{rBtnCta}}; background: {{accent}}; color: {{accentText}}">{{group.bookLabel}}</button>
 </footer>
+</sc-for>
 </section>
 </div>
 </template>
@@ -1432,7 +1451,7 @@ const t = id === 'default' ? D : scope === 'all' ? { ...D, ...T } : { ...D, acce
 const tint = (p) => { const n = parseInt(t.accentBg.replace('#', ''), 16); return '#' + [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => Math.round(255 - (255 - v) * p).toString(16).padStart(2, '0')).join(''); };
 return {
 themeId: id, scope, accent: t.accentBg, accentText: t.accentText, fontFamily: t.font, textColor: t.text, pageBg: t.pageBg, blockBg: t.blockBg,
-badgeBg: tint(0.12), badgeText: t.text, rBtnCta: t.radiusBtn == null ? '999px' : t.radiusBtn + 'px'
+rOrder: t.radiusCard + 'px', badgeBg: tint(0.12), badgeText: t.text, rBtnCta: t.radiusBtn == null ? '999px' : t.radiusBtn + 'px'
 };
 }
 renderVals() {
@@ -1441,8 +1460,8 @@ return Object.assign({}, P.cartPageVals(this, 'Tablet'), this.cartTheme());
 }
 P.mix(Component);
 </script>
-<script src="catalog.js?v=room-service-cart1"></script>
-<script src="proto-logic.js?v=chain-network2"></script>
+<script src="catalog.js?v=cart-orders1"></script>
+<script src="proto-logic.js?v=cart-delivery1"></script>
 <script src="chain-landing.js?v=36"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("CartTablet")</script>

@@ -98,7 +98,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </div>
 
 <sc-if value="{{showBack}}" hint-placeholder-val="{{ true }}"><div style="padding: 20px 12px 24px">
-<a href="{{chainHomeHref}}" style="height: 44px; padding: 0 24px; border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px">Назад к услугам</a>
+<a href="{{confirmationBackHref}}" style="height: 44px; padding: 0 24px; border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px">{{confirmationBackLabel}}</a>
 </div></sc-if>
 
 
@@ -213,8 +213,8 @@ return { ...this.hdr(), ...th, ...P.successVals(this, ''), accent, pillText: s.t
 }
 P.mix(Component);
 </script>
-<script src="catalog.js?v=room-service-cart1"></script>
-<script src="proto-logic.js?v=chain-network2"></script>
+<script src="catalog.js?v=cart-orders1"></script>
+<script src="proto-logic.js?v=cart-orders1"></script>
 <script src="chain-landing.js?v=36"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("Success")</script>
