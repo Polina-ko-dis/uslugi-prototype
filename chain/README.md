@@ -9,6 +9,9 @@ Independent snapshot of the approved local hotel-chain storefront.
 
 ## ALMA typography
 
+- **Заказ еды в номер:** `RoomService.html` opens from **Смотреть все** in the hotel room-service block and retains the selected hotel, city and cart. It uses the hotel's compact header with a back button. The menu shows **Напитки**, **Салаты**, **Супы**, **Горячее**, **Десерты** together. Sticky category links scroll to section headings, and scrolling updates the active category. Category links support Left/Right, Home and End; reduced motion uses immediate scrolling. Section headings use ALMA Label Large (20/24, 400, -0.5 px letter spacing), with 12 px before dish cards and 20 px between sections. Added menu dishes are demo entries; the home collection retains its existing five dishes. Rebuild the responsive page after shared header/cart changes with `node scripts/build-room-service-page.cjs`.
+- The added mushroom soup photograph is [Polina Tankilevitch / Pexels](https://www.pexels.com/photo/a-bowl-of-mushroom-soup-beside-a-golden-spoon-5419043/). Dessert photographs use Unsplash, consistent with the prototype catalog.
+
 - Source: [ALMA Foundation / Typography](https://www.figma.com/design/AOIjZFCupnwK3Nqbiu3ovw/ALMA-Foundation?node-id=2977-1604).
 - Use the bound Figma text styles and variables for typography, including font family, size, line height, weight and letter spacing. When the printed size labels differ from their bound values, the bound values take precedence.
 - The verified reference is [alma-typography.reference.json](../docs/design/alma-typography.reference.json). For example, Headline Medium is **28/32**, and Body Large is **16/24**.

@@ -52,13 +52,14 @@
     if (!card.matches(':focus-visible')) return;
     card = card.closest('.room-service-dish') || card;
     var row = card.closest('.room-service__cards, .room-service__dishes');
+    if (!row) return;
     var bounds = row.getBoundingClientRect(), rect = card.getBoundingClientRect();
     if (rect.left < bounds.left || rect.right > bounds.right) {
       row.scrollTo({left: row.scrollLeft + rect.left - bounds.left, behavior: 'instant'});
     }
   }
 
-  function roomServiceValues(page, visible, mode) {
+  function roomServiceValues(page, visible, mode, fullMenu) {
     var single = visible && mode === '1';
     var lobby = restaurants[0];
     return {
@@ -68,7 +69,7 @@
       roomServiceHeadingClass: 'room-service__heading' + (single ? ' room-service__heading--single' : ''),
       roomServiceSubtitle: single ? lobby.name + ' · ' + lobby.hours + ' · Доставка 20–30 мин · Заказ от 300 ₽' : '',
       roomServiceAll: function () { page.setState({roomServiceStatus: lobby.name + ': меню скоро появится.'}); },
-      roomServiceDishes: single ? lobbyDishes.map(function (dish) {
+      roomServiceDishes: single ? lobbyDishes.filter(function (dish) { return fullMenu || !dish.menuOnly; }).map(function (dish) {
         var cart = window.CAT.cart;
         var quantity = cart.countOf(dish.id);
         function changeQuantity(delta, event) {
@@ -153,6 +154,7 @@
       }) : []
     };
   }
+  P.roomServiceValues = roomServiceValues;
   var cities = [
     {id: 'kazan', label: 'Казань'},
     {id: 'moscow', label: 'Москва'},

@@ -95,6 +95,16 @@
     {id: 'avocado-toast', name: 'Тост с авокадо и яйцом', price: 550, img: A('room-service/lobby-bar/eggs-toast.png'), photoAlt: 'Тост с авокадо и яйцами'},
     {id: 'lemon-tea', name: 'Чай с лимоном', price: 220, img: A('room-service/lobby-bar/tea-lemon.png'), photoAlt: 'Чёрный чай с долькой лимона в стеклянной чашке'}
   ];
+  var roomMenuSections = {cappuccino: 'drinks', 'iced-coffee': 'drinks', caprese: 'salads', 'avocado-toast': 'hot', 'lemon-tea': 'drinks'};
+  roomServiceDishes.forEach(function (dish) { dish.menuSection = roomMenuSections[dish.id]; });
+  [
+    {id: 'green-salad', name: 'Зелёный салат с яйцом', price: 490, menuSection: 'salads', img: A('room-service/green-garden/salad.png'), photoAlt: 'Зелёный салат с яйцом и томатами'},
+    {id: 'mushroom-soup', name: 'Крем-суп из шампиньонов', price: 420, menuSection: 'soups', img: 'https://images.pexels.com/photos/5419043/pexels-photo-5419043.jpeg?auto=compress&cs=tinysrgb&w=900', photoAlt: 'Крем-суп из шампиньонов'},
+    {id: 'pasta-cream', name: 'Паста в сливочном соусе', price: 690, menuSection: 'hot', img: A('room-service/evening-moscow/pasta.png'), photoAlt: 'Паста в сливочном соусе'},
+    {id: 'dumplings-cream', name: 'Вареники со сметаной', price: 580, menuSection: 'hot', img: A('room-service/evening-moscow/dumplings.png'), photoAlt: 'Вареники со сметаной'},
+    {id: 'cheesecake', name: 'Чизкейк', price: 390, menuSection: 'desserts', img: U('1533134242443-d4fd215305ad'), photoAlt: 'Чизкейк с ягодами'},
+    {id: 'chocolate-cake', name: 'Шоколадный торт', price: 420, menuSection: 'desserts', img: U('1578985545062-69928b1d9587'), photoAlt: 'Шоколадный торт'}
+  ].forEach(function (dish) { dish.menuOnly = true; roomServiceDishes.push(dish); });
   roomServiceDishes.forEach(function (dish) {
     dish.roomService = true;
     dish.q = pcs(1, 9);

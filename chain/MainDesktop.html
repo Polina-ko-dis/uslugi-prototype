@@ -200,7 +200,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <section class="room-service" aria-labelledby="room-service-title" style="--room-line: #EDEBE6; --room-background: {{blockBg}}; --room-card-background: {{cardBg}}; --room-block-radius: {{rBlock}}; --room-card-radius: {{rCard}}; --room-secondary: color-mix(in srgb, {{textColor}} 65%, {{cardBg}})">
 <div class="{{roomServiceHeadingClass}}">
 <h2 id="room-service-title" class="room-service__title">Закажите еду в номер</h2>
-<sc-if value="{{roomServiceSingleOn}}"><button type="button" class="room-service__all" onClick="{{roomServiceAll}}" aria-label="Смотреть всё меню Лобби-бара" style="border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}"><span>Смотреть все</span><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.25 12.25L9.25 19.25L7.75 17.75L13.25 12.25L7.75 6.75L9.25 5.25L16.25 12.25Z"/></svg></button></sc-if>
+<sc-if value="{{roomServiceSingleOn}}"><a href="{{roomServiceMenuHref}}" class="room-service__all" aria-label="Смотреть всё меню Лобби-бара" style="border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}"><span>Смотреть все</span><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.25 12.25L9.25 19.25L7.75 17.75L13.25 12.25L7.75 6.75L9.25 5.25L16.25 12.25Z"/></svg></a></sc-if>
 </div>
 <sc-if value="{{roomServiceSingleOn}}">
 <p class="room-service__subtitle">{{roomServiceSubtitle}}</p>
@@ -2295,10 +2295,11 @@ onKey: (e) => { if (e.key === 'Escape') { this.setState({ query: '' }); if (this
 P.mix(Component);
 P.chainMain(Component, "Desktop");
 </script>
-<script src="catalog.js?v=room-service-cart1"></script>
+<script src="catalog.js?v=room-service-menu1"></script>
 <script src="proto-logic.js?v=cart-tabs2"></script>
-<script src="chain-landing.js?v=45"></script>
+<script src="chain-landing.js?v=46"></script>
 <script src="cart-delivery.js?v=4"></script>
+<script src="room-service-menu.js?v=1"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("MainDesktop")</script>
 </body>

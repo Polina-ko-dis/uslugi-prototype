@@ -181,7 +181,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <section class="room-service" aria-labelledby="room-service-title" style="--room-line: #EDEBE6; --room-background: {{blockBg}}; --room-card-background: {{cardBg}}; --room-block-radius: {{rBlock}}; --room-card-radius: {{rCard}}; --room-secondary: color-mix(in srgb, {{textColor}} 65%, {{cardBg}})">
 <div class="{{roomServiceHeadingClass}}">
 <h2 id="room-service-title" class="room-service__title">Закажите еду в номер</h2>
-<sc-if value="{{roomServiceSingleOn}}"><button type="button" class="room-service__all" onClick="{{roomServiceAll}}" aria-label="Смотреть всё меню Лобби-бара" style="border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}"><span>Смотреть все</span><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.25 12.25L9.25 19.25L7.75 17.75L13.25 12.25L7.75 6.75L9.25 5.25L16.25 12.25Z"/></svg></button></sc-if>
+<sc-if value="{{roomServiceSingleOn}}"><a href="{{roomServiceMenuHref}}" class="room-service__all" aria-label="Смотреть всё меню Лобби-бара" style="border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}"><span>Смотреть все</span><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.25 12.25L9.25 19.25L7.75 17.75L13.25 12.25L7.75 6.75L9.25 5.25L16.25 12.25Z"/></svg></a></sc-if>
 </div>
 <sc-if value="{{roomServiceSingleOn}}">
 <p class="room-service__subtitle">{{roomServiceSubtitle}}</p>
@@ -1447,7 +1447,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 
 
 
-<sc-if value="{{hasCart}}"><a href="{{cartHref}}" data-cart-pill="1" class="{{pillClass}}" style="position: absolute; z-index: 30; left: 12px; right: 12px; bottom: 16px; height: 68px; padding: 0 10px 0 12px; border-radius: 24px; color: var(--tx); display: flex; align-items: center; gap: 12px; background-color: rgba(240,245,255,0.62); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); border-style: solid; border-width: 1px; border-color: rgba(255,255,255,0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 0 0 1px rgba(51,86,240,0.14), 0 10px 28px rgba(51,86,240,0.14)">
+<sc-if value="{{hasCart}}"><a href="{{cartHref}}" data-cart-pill="1" class="{{pillClass}}" style="position: absolute; z-index: 30; left: 0; right: 0; bottom: 16px; height: 68px; padding: 0 10px 0 12px; border-radius: 24px; color: var(--tx); display: flex; align-items: center; gap: 12px; background-color: rgba(240,245,255,0.62); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); border-style: solid; border-width: 1px; border-color: rgba(255,255,255,0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 0 0 1px rgba(51,86,240,0.14), 0 10px 28px rgba(51,86,240,0.14)">
 <span style="position: relative; width: 44px; height: 44px; border-radius: 16px; background: rgba(255,255,255,0.85); color: {{accent}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_shopping_24"><path d="M7 18C5.9 18 5.01 18.9 5.01 20C5.01 21.1 5.9 22 7 22C8.1 22 9 21.1 9 20C9 18.9 8.1 18 7 18ZM17 18C15.9 18 15.01 18.9 15.01 20C15.01 21.1 15.9 22 17 22C18.1 22 19 21.1 19 20C19 18.9 18.1 18 17 18ZM7.17 14.75L7.2 14.63L8.1 13H17.55C18.3 13 18.96 12.59 19.3 11.97L21.5 4H7L7.8475 5.75H18.945L17.55 11H8.53L8.4 10.73L6.16 6L5.21 4L4.27 2H1V4H3L6.6 11.59L5.25 14.04C5.09 14.32 5 14.65 5 15C5 16.1 5.9 17 7 17H19V15H7.42C7.29 15 7.17 14.89 7.17 14.75Z"/></svg><span style="position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border: 2px solid #FFFFFF; border-radius: 999px; background: {{accent}}; color: {{accentText}}; font-size: 12px; line-height: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{cartCount}}</span></span>
 <span style="display: flex; flex-direction: column; gap: 2px; flex: 1">
 <span style="font-size: 14px; line-height: 20px; font-weight: 400; color: #63656B">{{cartLabel}}</span>
@@ -2122,9 +2122,10 @@ onKey: (e) => { if (e.key === 'Escape') { this.setState({ query: '' }); if (this
 P.mix(Component);
 P.chainMain(Component, "");
 </script>
-<script src="catalog.js?v=room-service-cart1"></script>
+<script src="catalog.js?v=room-service-menu1"></script>
 <script src="proto-logic.js?v=restaurant-drag1"></script>
-<script src="chain-landing.js?v=45"></script>
+<script src="chain-landing.js?v=46"></script>
+<script src="room-service-menu.js?v=1"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("Main")</script>
 </body>

@@ -380,7 +380,7 @@ test('room-service additions show the existing cart notification with dish detai
     const page = main(state, suffix);
     let expire;
     state.setTimeout = (callback, delay) => {if (delay === 3000) expire = callback; return 1;};
-    for (const dish of state.CAT.roomServiceDishes) {
+    for (const dish of state.CAT.roomServiceDishes.filter(item => !item.menuOnly)) {
       page.renderVals().roomServiceDishes.find(item => item.id === dish.id).inc();
       let view = page.renderVals();
       assert.equal(view.toastOn, true, `${suffix}: ${dish.id} notification must appear`);
