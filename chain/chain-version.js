@@ -8,11 +8,11 @@
   var enabled = !isNext;
   var key = 'uslugi-chain-redesign';
   var networkKey = 'uslugi-chain-network';
-  var networkEnabled = true;
+  var networkEnabled = false;
   try {
     var saved = localStorage.getItem(key);
     if (saved === '0' || saved === '1') enabled = saved === '1';
-    networkEnabled = localStorage.getItem(networkKey) !== '0';
+    networkEnabled = localStorage.getItem(networkKey) === '1';
   } catch (e) {}
 
   function target(on) {

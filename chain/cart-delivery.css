@@ -1,0 +1,26 @@
+/* Only the interior changes; radius, shadow and width come from the cart. */
+.sheet.cart-dialog--delivery { top: auto !important; max-height: calc(100% - 32px); }
+.delivery-form { display: flex; flex-direction: column; min-height: 0; color: #2E3236; font-family: 'Noto Sans', Arial, sans-serif; }
+.delivery-form__header { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; }
+.cart-dialog__title { margin: 0; font-family: 'Noto Sans Display', 'Noto Sans', system-ui, sans-serif; font-size: 24px; line-height: 32px; font-weight: 400; letter-spacing: 0; }
+.delivery-form__body { display: flex; flex-direction: column; gap: 24px; min-height: 0; overflow-y: auto; padding: 0 16px; }
+.delivery-form__fields { display: flex; flex-direction: column; gap: 16px; }
+.delivery-form__field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.delivery-form__input-wrap { position: relative; }
+.delivery-form__input { display: block; box-sizing: border-box; width: 100%; min-width: 0; height: 48px; border: 1px solid #A7ACB5; border-radius: 4px; padding: 11px 12px; background: #EFF1F4; color: #2E3236; font: 400 16px/24px 'Noto Sans Display', 'Noto Sans', Arial, sans-serif; font-stretch: 90%; letter-spacing: -0.5px; }
+.delivery-form__input::placeholder { color: #737880; opacity: 1; }
+.delivery-form__input--phone { padding-left: 44px; }
+.delivery-form__phone-icon { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); pointer-events: none; }
+.delivery-form__helper { margin: 0; color: #737880; font-family: 'Noto Sans Display', 'Noto Sans', Arial, sans-serif; font-size: 10px; line-height: 12px; }
+.delivery-form__consent { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 20px; }
+.delivery-form__checkbox { appearance: none; position: relative; flex: none; box-sizing: border-box; width: 20px; height: 20px; margin: 0; border: 2px solid #374963; border-radius: 4px; background: #E8F2FF; cursor: pointer; }
+.delivery-form__checkbox:checked { border-color: var(--delivery-accent); background: var(--delivery-accent); }
+.delivery-form__checkbox:checked::after { content: ''; position: absolute; top: 1px; left: 5px; width: 4px; height: 9px; border: solid var(--delivery-accent-text); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.delivery-form__consent a { color: var(--delivery-accent); text-decoration: underline; }
+.delivery-form__footer { flex: none; padding: 20px 16px; }
+.delivery-form__error { margin: 0; color: #B3261E; font-size: 12px; line-height: 16px; }
+.delivery-form__input[aria-invalid="true"] { border-color: #B3261E; }
+.delivery-form__input:focus-visible { outline: 2px solid var(--delivery-accent); outline-offset: -2px; }
+.delivery-form button:focus-visible, .delivery-form a:focus-visible, .delivery-form__checkbox:focus-visible { outline: 2px solid var(--delivery-accent); outline-offset: 2px; }
+.delivery-form__label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.cart-delivery__contact { font-size: 14px; line-height: 20px; color: #63656B; overflow-wrap: anywhere; }

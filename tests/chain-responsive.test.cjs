@@ -91,6 +91,7 @@ test('the baseline remains responsive without page reloads and switching off kee
 });
 
 test('network mode is shared between redesign versions and resets hotel context when disabled', () => {
+  assert.equal(page('MainDesktop.html', 1440, '1', null).context.ChainVersion.networkEnabled, false);
   const redesign = page('MainDesktop.html?hotel=2&ab=off&pop=1', 1440);
   assert.equal(redesign.context.ChainVersion.networkEnabled, true);
   redesign.context.ChainVersion.toggleNetwork();

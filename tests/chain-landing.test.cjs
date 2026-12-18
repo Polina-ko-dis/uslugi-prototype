@@ -21,7 +21,7 @@ function app(search = '', storage = new Map(), network = true) {
   };
   context.window = context;
   vm.createContext(context);
-  for (const file of ['catalog.js', 'proto-logic.js', 'chain-landing.js']) {
+  for (const file of ['catalog.js', 'proto-logic.js', 'chain-landing.js', 'cart-delivery.js']) {
     const filename = path.join(root, 'chain', file);
     if (fs.existsSync(filename)) vm.runInContext(fs.readFileSync(filename, 'utf8'), context);
   }
@@ -36,6 +36,111 @@ function main(app, suffix) {
   const Class = vm.runInContext(`(function(){${match[2]};return Component;})()`, app);
   return new Class(props);
 }
+
+test('sidebar cart appears only after the first item on eligible hotel storefronts', () => {
+  for (const [suffix, search, network, expected] of [
+    ['Tablet', '?hotel=1', true, true], ['Desktop', '?hotel=2', true, true],
+    ['Desktop', '?ab=off', false, true], ['', '?hotel=1', true, false],
+    ['Desktop', '', true, false], ['Desktop', '?hotel=5', true, false],
+    ['Desktop', '?hotel=1&err=tech', true, false]
+  ]) {
+    const state = app(search, new Map(), network);
+    const page = main(state, suffix);
+    const view = page.renderVals();
+    assert.equal(view.sidebarCartOn, false, 'an empty cart has no column');
+    assert.equal(view.sidebarLayoutClass, '');
+    state.CAT.cart.add('caprese');
+    assert.equal(page.renderVals().sidebarCartOn, expected, `${suffix}: ${search}`);
+    if (expected) {
+      assert.equal(page.renderVals().sideCart.empty, false);
+      assert.equal(page.renderVals().sideCart.showCartTabs, false);
+    }
+  }
+});
+
+test('persistent cart reuses live cart groups, delivery details and independent checkout', () => {
+  for (const suffix of ['Tablet', 'Desktop']) {
+    const state = app('?hotel=1');
+    const page = main(state, suffix);
+    const cart = () => page.renderVals().sideCart;
+    assert.ok(cart(), 'sidebar uses the shared cart view');
+    state.CAT.cart.add('caprese');
+    state.CAT.cart.add('breakfast');
+    assert.equal(cart().cartTabs.length, 2);
+    assert.equal(cart().activeGroups[0].total, state.CAT.money(590));
+    cart().activeGroups[0].book();
+    assert.equal(cart().showCart, true);
+    assert.equal(cart().deliveryOpen, true);
+    assert.equal(state.CAT.cart.lastOrder(), null);
+    cart().closeDelivery();
+    for (const group of cart().groups) for (const item of group.items) item.remove();
+    assert.equal(cart().empty, true);
+    assert.equal(page.renderVals().sidebarCartOn, false);
+    state.CAT.cart.add('caprese');
+    state.CAT.cart.add('breakfast');
+    cart().activeGroups[0].book();
+    cart().onDeliveryRoom({target: {value: '305'}});
+    cart().onDeliveryName({target: {value: 'Гость Тестовый'}});
+    cart().onDeliveryPhone({target: {value: '+7 (999) 000-00-01'}});
+    cart().onDeliveryConsent({target: {checked: true}});
+    assert.equal(cart().saveDelivery({preventDefault() {}}), true);
+    assert.equal(state.CAT.cart.countOf('caprese'), 0);
+    assert.equal(state.CAT.cart.countOf('breakfast'), 1);
+    assert.match(state.location.href, new RegExp('Success' + suffix + '\\.html'));
+  }
+});
+
+test('room-service first-add animation lands on the visible sidebar instead of the hidden cart pill', () => {
+  for (const suffix of ['Tablet', 'Desktop']) {
+    const state = app('?hotel=1', new Map([['uslugi-chain-room-service-mode', '1']]));
+    const page = main(state, suffix);
+    const frames = [], ghosts = [];
+    const bounds = {left: 0, top: 0, width: 1440, height: 900};
+    state.performance = {now: () => 0};
+    state.requestAnimationFrame = callback => frames.push(callback);
+    state.document.createElement = () => ({style: {}, setAttribute() {}, remove() {}});
+    const sidebar = {getClientRects: () => [{}], hasAttribute: name => name === 'data-cart-sidebar-anchor',
+      getBoundingClientRect: () => ({left: 1100, top: 32, width: 100, height: 32})};
+    const pill = {hasAttribute: name => name === 'data-cart-pill',
+      getBoundingClientRect: () => ({left: 0, top: 0, width: 0, height: 0})};
+    page.rootEl = {offsetWidth: 1440, getBoundingClientRect: () => bounds, appendChild: ghost => ghosts.push(ghost),
+      querySelector: selector => selector === '[data-cart-sidebar-anchor]' ? sidebar : selector === '[data-cart-pill]' ? pill : null};
+    const picture = {getBoundingClientRect: () => ({left: 20, top: 100, width: 200, height: 140})};
+    page.renderVals().roomServiceDishes[0].inc({detail: 1, preventDefault() {}, stopPropagation() {},
+      currentTarget: {closest: () => ({querySelector: () => picture})}});
+    frames.shift()(720);
+    const position = ghosts[0].style.transform.match(/translate\(([-\d.]+)px,([-\d.]+)px\)/);
+    assert.ok(Math.abs(Number(position[1]) + 20 - 1150) < .001);
+    assert.ok(Math.abs(Number(position[2]) + 20 - 48) < .001);
+    assert.equal(state.CAT.cart.countOf('cappuccino'), 1);
+  }
+});
+
+test('a wide first service addition shows the sidebar before its image lands and never adds twice', () => {
+  for (const suffix of ['Tablet', 'Desktop']) for (const width of [1023, 1024]) for (const source of ['card', 'modal']) {
+    const state = app('?hotel=1');
+    state.innerWidth = width;
+    const page = main(state, suffix);
+    const frames = [];
+    state.performance = {now: () => 0};
+    state.requestAnimationFrame = callback => frames.push(callback);
+    state.document.createElement = () => ({style: {}, setAttribute() {}, remove() {}});
+    const picture = {getBoundingClientRect: () => ({left: 20, top: 100, width: 200, height: 140})};
+    page.rootEl = {offsetWidth: 1440, getBoundingClientRect: () => ({left: 0, top: 0, width: 1440, height: 900}),
+      appendChild() {}, querySelector: selector => selector === '[data-modal-img]' ? picture : null};
+    if (source === 'modal') {
+      page.openModal('breakfast');
+      page.renderVals().m.add();
+    } else page.renderVals().items.find(item => item.id === 'breakfast').add({currentTarget: {closest: () => ({querySelector: () => picture})}});
+    assert.equal(state.CAT.cart.count(), width >= 1024 ? 1 : 0, `${suffix}, ${width}, ${source}`);
+    if (width >= 1024) assert.equal(page.renderVals().sidebarCartOn, true);
+    assert.equal(frames.length, 1);
+    frames.shift()(720);
+    assert.equal(state.CAT.cart.countOf('breakfast'), 1);
+    assert.equal(page.renderVals().toast.price, '1\u00a0200\u00a0₽');
+    assert.ok(page.renderVals().toast.meta, 'the narrow notification still has service details');
+  }
+});
 
 test('room service belongs to hotel home pages, including single-hotel mode', () => {
   for (const suffix of ['', 'Tablet', 'Desktop']) {
@@ -115,6 +220,7 @@ test('three-plus mode shows five restaurants and survives responsive navigation'
 
 test('restaurant galleries retain their selected photos when changing restaurant count', () => {
   const page = main(app('?hotel=1&ab=off'), 'Desktop');
+  page.renderVals().onRoomServiceMode({target: {value: '2'}});
   page.renderVals().roomServiceRestaurants[1].indicators[2].pick({stopPropagation() {}});
   page.renderVals().onRoomServiceMode({target: {value: '3-plus'}});
   assert.equal(page.renderVals().roomServiceRestaurants.length, 5);
@@ -268,6 +374,34 @@ test('room-service first additions animate without delaying or duplicating cart 
   }
 });
 
+test('room-service additions show the existing cart notification with dish details and close without changing quantity', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    const state = app('?hotel=1&ab=off', new Map([['uslugi-chain-room-service-mode', '1']]));
+    const page = main(state, suffix);
+    let expire;
+    state.setTimeout = (callback, delay) => {if (delay === 3000) expire = callback; return 1;};
+    for (const dish of state.CAT.roomServiceDishes) {
+      page.renderVals().roomServiceDishes.find(item => item.id === dish.id).inc();
+      let view = page.renderVals();
+      assert.equal(view.toastOn, true, `${suffix}: ${dish.id} notification must appear`);
+      assert.equal(view.toast.name, dish.name);
+      assert.equal(view.toast.price, state.CAT.money(dish.price));
+      assert.match(view.toast.meta, /Лобби-бар/);
+      assert.ok(view.toast.thumb.includes(dish.img));
+      view.closeToast();
+      assert.equal(page.renderVals().toastOn, false);
+      assert.equal(state.CAT.cart.countOf(dish.id), 1);
+      page.renderVals().roomServiceDishes.find(item => item.id === dish.id).inc();
+      assert.equal(page.renderVals().toastOn, false, 'quantity changes do not reopen the notification');
+    }
+    page.renderVals().items.find(item => item.id === 'breakfast').add();
+    assert.equal(page.renderVals().toastOn, true, 'ordinary services still show their notification');
+    assert.equal(page.renderVals().toast.name, state.CAT.byId.breakfast.name);
+    expire();
+    assert.equal(page.renderVals().toastOn, false, 'the existing automatic dismissal remains active');
+  }
+});
+
 test('keyboard focus moves to minus when the room-service plus becomes disabled at the quantity limit', () => {
   const state = app('?hotel=1&ab=off', new Map([['uslugi-chain-room-service-mode', '1']]));
   const page = main(state, 'Desktop');
@@ -367,7 +501,7 @@ test('home collection switch hides popular services in every layout without hidi
   for (const suffix of ['', 'Tablet', 'Desktop']) {
     for (const network of [true, false]) {
       for (const layout of ['1', '2', '3']) {
-        const page = main(app('?hotel=1&ab=off&pop=' + layout, new Map(), network), suffix);
+        const page = main(app('?hotel=1&ab=off&pop=' + layout, new Map([['uslugi-chain-popular-collection', '1']]), network), suffix);
         let values = page.renderVals();
         assert.equal(values.popularCollectionAria, 'true');
         assert.equal(layout === '1' ? values.popTopOn : values.popInOn, true);
@@ -392,7 +526,7 @@ test('home collection switch hides popular services in every layout without hidi
 });
 
 test('home collection preference persists across reloads, hotels and responsive pages independently of layout', () => {
-  const storage = new Map();
+  const storage = new Map([['uslugi-chain-popular-collection', '1']]);
   const page = main(app('?hotel=1&ab=off&pop=1', storage), 'Desktop');
   assert.equal(typeof page.renderVals().togglePopularCollection, 'function');
   page.renderVals().togglePopularCollection();
@@ -459,6 +593,7 @@ test('prototype settings close on cancellation or backdrop, not on clicks inside
 
 test('restaurant galleries switch independently through photo indicators', () => {
   const page = main(app('?hotel=1&ab=off'), 'Desktop');
+  page.renderVals().onRoomServiceMode({target: {value: '2'}});
   let cards = page.renderVals().roomServiceRestaurants;
   assert.ok(cards, 'hotel home must offer restaurant galleries');
   const stop = {stopPropagation() {}};
@@ -494,6 +629,7 @@ test('restaurant cards support keyboard activation and gallery navigation in bot
 
 test('gallery controls do not activate restaurant cards', () => {
   const page = main(app('?hotel=1&ab=off'), 'Desktop');
+  page.renderVals().onRoomServiceMode({target: {value: '2'}});
   const card = page.renderVals().roomServiceRestaurants?.[0];
   assert.ok(card, 'restaurant card must exist');
   card.open({detail: 1, target: {closest() {return {};}}});
@@ -502,6 +638,7 @@ test('gallery controls do not activate restaurant cards', () => {
 
 test('keyboard focus reveals a clipped restaurant without moving fully visible or pointer-focused cards', () => {
   const page = main(app('?hotel=1&ab=off'), '');
+  page.renderVals().onRoomServiceMode({target: {value: '2'}});
   const restaurant = page.renderVals().roomServiceRestaurants[1];
   let destination = null, keyboard = true, left = 420, right = 700;
   const row = {scrollLeft: 100, getBoundingClientRect() {return {left: 20, right: 500};}, scrollTo(options) {destination = options.left;}};
@@ -745,12 +882,31 @@ test('bookings for one hotel do not appear in another hotel or the chain landing
   assert.equal(app('?hotel=1', storage).CAT.cart.count(), 1);
   assert.equal(app('?hotel=2', storage).CAT.cart.count(), 0);
   assert.equal(app('', storage).CAT.cart.count(), 0);
+  assert.equal(main(app('?hotel=2', storage), 'Desktop').renderVals().photoOn, true);
+  assert.equal(main(app('', storage), 'Desktop').renderVals().photoOn, true);
 });
 
-test('a saved hotel booking does not hide the hotel title and return link on initial page load', () => {
-  const state = app('?hotel=2');
-  state.CAT.cart.add('breakfast', '07:30', 1);
-  assert.equal(main(state, 'Desktop').renderVals().photoOn, true);
+test('a saved cart keeps the photo collapsed on reload and across layouts for both hotel modes', () => {
+  for (const network of [true, false]) {
+    for (const id of ['breakfast', 'cappuccino']) {
+      const storage = new Map();
+      const search = network ? '?hotel=2&ab=off' : '?ab=off';
+      app(search, storage, network).CAT.cart.add(id);
+      for (const suffix of ['', 'Tablet', 'Desktop']) {
+        const state = app(search, storage, network);
+        const page = main(state, suffix);
+        const view = page.renderVals();
+        assert.equal(state.CAT.cart.count(), 1);
+        assert.equal(view.hasPhoto, false, `${network}: ${id}: ${suffix}`);
+        assert.equal(view.photoOn, false);
+        assert.equal(view.compactTitleOn, true);
+        assert.equal(view.compactHeaderClass, 'chain-header--compact');
+        assert.equal(view.hotelTitle, network ? 'Услуги отеля 2' : 'Услуги и сервисы');
+        assert.equal(view.photoAria, 'true', 'the saved photo setting is preserved');
+        if (network) assert.equal(new URL(view.networkHref, state.location.href).searchParams.has('hotel'), false);
+      }
+    }
+  }
 });
 
 test('adding a hotel service collapses the photo hero into the compact title while the photo switch stays on', () => {
@@ -780,20 +936,62 @@ test('adding a hotel service collapses the photo hero into the compact title whi
       compact.togglePhoto();
       assert.equal(page.renderVals().photoAria, 'false');
       page.renderVals().togglePhoto();
-      assert.equal(page.renderVals().photoOn, true, 'explicitly turning photos back on expands the hero');
+      assert.equal(page.renderVals().photoOn, false, 'a nonempty cart keeps the photo collapsed even when the photo setting is enabled');
     }
   }
 });
 
-test('adding a service in single-hotel mode does not activate the chain compact header', () => {
-  const state = app('?ab=off&pop=1', new Map(), false);
-  state.setTimeout = () => 0;
-  state.clearTimeout = () => {};
-  const page = main(state, 'Tablet');
-  page.renderVals().popItems[0].add();
-  assert.equal(page.renderVals().photoOn, true);
-  assert.equal(page.renderVals().compactTitleOn, false);
-});
+for (const suffix of ['', 'Tablet', 'Desktop']) {
+  test(`${suffix || 'Phone'}: adding a room-service portion collapses the photo, including dishes already in the cart`, () => {
+    for (const existing of [false, true]) {
+      const state = app('?hotel=2&ab=off', new Map([['uslugi-chain-room-service-mode', '1']]));
+      if (existing) state.CAT.cart.add('cappuccino');
+      const page = main(state, suffix);
+      assert.equal(page.renderVals().photoOn, !existing, 'a saved cart collapses the initial hero');
+      const add = () => page.renderVals().roomServiceDishes.find(dish => dish.id === 'cappuccino').inc();
+      const expectCompact = () => {
+        page.setState({flying: 0, scrolled: false});
+        const view = page.renderVals();
+        assert.equal(view.hasPhoto, false, `existing dish: ${existing}`);
+        assert.equal(view.compactHeaderClass, 'chain-header--compact');
+        assert.equal(view.compactTitleOn, true);
+        assert.equal(view.photoAria, 'true', 'adding a portion does not turn off the photo setting');
+      };
+      add();
+      assert.equal(state.CAT.cart.countOf('cappuccino'), existing ? 2 : 1);
+      expectCompact();
+      page.renderVals().togglePhoto();
+      page.renderVals().togglePhoto();
+      assert.equal(page.renderVals().photoOn, false, 'the cart keeps the hero collapsed');
+      add();
+      expectCompact();
+    }
+  });
+}
+
+for (const suffix of ['', 'Tablet', 'Desktop']) {
+  test(`${suffix || 'Phone'}: single-hotel additions keep the photo collapsed after the animation and scrolling end`, () => {
+    for (const source of ['card', 'modal', 'dish', 'quantity']) {
+      const state = app('?ab=off', new Map([['uslugi-chain-room-service-mode', '1']]), false);
+      if (source === 'quantity') state.CAT.cart.add('cappuccino');
+      const page = main(state, suffix);
+      assert.equal(page.renderVals().photoOn, source !== 'quantity');
+      if (source === 'card') page.renderVals().items.find(card => card.id === 'breakfast').add();
+      else if (source === 'modal') {
+        page.openModal('breakfast');
+        page.renderVals().m.add();
+      } else page.renderVals().roomServiceDishes.find(dish => dish.id === 'cappuccino').inc();
+      assert.equal(state.CAT.cart.count(), source === 'quantity' ? 2 : 1);
+      page.setState({flying: 0, scrolled: false});
+      const view = page.renderVals();
+      assert.equal(view.hasPhoto, false, source);
+      assert.equal(view.photoOn, false, source);
+      assert.equal(view.compactTitleOn, true, source);
+      assert.equal(view.photoAria, 'true', 'the photo setting stays enabled');
+      assert.equal(view.hotelPage, false, 'no chain hotel navigation is introduced');
+    }
+  });
+}
 
 test('the photo demo setting survives switching between mobile, tablet and desktop', () => {
   for (const suffix of ['', 'Tablet', 'Desktop']) {

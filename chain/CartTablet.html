@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="chain-version.js?v=3"></script>
+<script src="chain-version.js?v=4"></script>
+<script src="cart-sidebar-route.js?v=2"></script>
+<link rel="stylesheet" href="dialog-controls.css?v=1">
 <title>Корзина — планшет</title>
 <link rel="stylesheet" href="cart-groups.css?v=cart-delivery1">
+<link rel="stylesheet" href="cart-delivery.css?v=7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:wdth,wght@90..100,400&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
 <style>
 .cart-mini-card + .cart-mini-card{border-top:1px solid #EEECE7}
@@ -83,7 +87,7 @@ textarea::placeholder{color:#7A7C82}
 <span aria-hidden="true" style="position: absolute; top: -7px; right: 58px; width: 14px; height: 14px; background: #FFFFFF; transform: rotate(45deg); border-radius: 3px 0 0 0; box-shadow: -1px -1px 0 rgba(21,22,26,0.05)"></span>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <span style="display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 24px; font-weight: 600"><span style="width: 26px; height: 26px; border-radius: 999px; background: #E3F4EA; color: #1F7A55; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_check_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 18L4 13L5.5 11.5L9 15L18.5 5.5L20 7L9 18Z"/></svg></span>Добавлено в корзину</span>
-<button type="button" onClick="{{closeToast}}" aria-label="Закрыть" style="flex: none; width: 36px; height: 36px; border: 0; border-radius: 999px; background: #F4F3EF; color: #3F4147; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_delete_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button>
+<button class="dialog-close" type="button" onClick="{{closeToast}}" aria-label="Закрыть уведомление"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_delete_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button>
 </div>
 <div style="display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center">
 <span style="{{toast.thumb}}"></span>
@@ -1369,15 +1373,16 @@ P.mix(Component);
 <div aria-hidden="true" inert="" style="position: absolute; inset: 0; pointer-events: none; z-index: 0; isolation: isolate">
 <dc-import name="MainTablet" theme="{{themeId}}" style-scope="{{scope}}" hint-size="834px,1194px"></dc-import>
 </div>
-<a href="{{backHref}}" class="ov" aria-label="Закрыть корзину" style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); z-index: 1"></a>
-<section class="drw" role="dialog" aria-label="Корзина" style="position: absolute; z-index: 2; top: 16px; right: 0px; max-height: calc(100% - 32px); width: 440px; background: {{blockBg}}; border-radius: 28px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.25); left: 0px; margin-left: auto; margin-right: auto">
+<a href="{{backHref}}" class="ov" onClick="{{onCartBackdrop}}" aria-label="{{cartBackdropLabel}}" style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); z-index: 1"></a>
+<section class="{{cartDialogClass}}" role="dialog" aria-modal="true" aria-label="{{cartDialogTitle}}" ref="{{setCartDialog}}" onKeyDown="{{onCartDialogKey}}" style="position: absolute; z-index: 2; top: 16px; right: 0px; max-height: calc(100% - 32px); width: 440px; background: {{blockBg}}; border-radius: 28px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.25); left: 0px; margin-left: auto; margin-right: auto">
+<sc-if value="{{showCart}}">
 <div style="flex: none; display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px 24px">
 <div style="display: flex; align-items: center; gap: 10px">
-<h2 style="margin: 0; font-size: 28px; line-height: 32px; font-weight: 400">Корзина</h2>
+<h2 class="cart-dialog__title">Корзина</h2>
 </div>
-<a href="{{backHref}}" aria-label="Закрыть корзину" style="width: 44px; height: 44px; border-radius: 999px; background: #F4F3EF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_delete_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></a>
+<a class="dialog-close" href="{{backHref}}" aria-label="Закрыть корзину"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_delete_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></a>
 </div>
-<sc-if value="{{notEmpty}}">
+<sc-if value="{{showCartTabs}}">
 <div class="cart-tabs" role="tablist" aria-label="Разделы корзины" style="--cart-accent: {{accent}}">
 <sc-for list="{{cartTabs}}" as="tab">
 <button type="button" role="tab" id="{{tab.id}}" class="{{tab.className}}" aria-selected="{{tab.selected}}" aria-controls="{{tab.panelId}}" tabindex="{{tab.tabIndex}}" ref="{{tab.setEl}}" onClick="{{tab.pick}}" onKeyDown="{{tab.onKey}}">{{tab.title}}</button>
@@ -1387,8 +1392,9 @@ P.mix(Component);
 <div class="hs cart-content" ref="{{setCartContent}}" style="flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 16px 20px 16px; display: flex; flex-direction: column; gap: 4px">
 <sc-if value="{{isRoomService}}">
 <div class="cart-delivery" style="--cart-accent: {{accent}}">
-<span class="cart-delivery__title">В какой номер доставить заказ?</span>
-<button type="button" class="cart-delivery__fill">Заполнить данные</button>
+<span class="cart-delivery__title">{{deliveryRoomLabel}}</span>
+<sc-if value="{{hasDeliveryDetails}}"><span class="cart-delivery__contact">{{deliveryContactLabel}}</span></sc-if>
+<button type="button" class="cart-delivery__fill" onClick="{{openDelivery}}" ref="{{setDeliveryTrigger}}">{{deliveryActionLabel}}</button>
 </div>
 </sc-if>
 <sc-if value="{{showGuest}}">
@@ -1399,7 +1405,7 @@ P.mix(Component);
 </div>
 </sc-if>
 <sc-for list="{{activeGroups}}" as="group">
-<section class="cart-order" role="tabpanel" id="{{group.panelId}}" aria-labelledby="{{group.tabId}}" tabindex="0" data-cart-group="{{group.id}}">
+<section class="cart-order" role="{{cartPanelRole}}" id="{{group.panelId}}" aria-labelledby="{{cartPanelLabelledBy}}" aria-label="{{cartPanelLabel}}" tabindex="0" data-cart-group="{{group.id}}">
 <sc-if value="{{group.hasSubtitle}}"><p class="cart-order__subtitle">{{group.subtitle}}</p></sc-if>
 <sc-for list="{{group.items}}" as="it" hint-placeholder-count="2">
 <div class="cart-mini-card" style="display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 14px 4px">
@@ -1428,6 +1434,47 @@ P.mix(Component);
 <button type="button" class="cart-order__submit" onClick="{{group.book}}" style="border-radius: {{rBtnCta}}; background: {{accent}}; color: {{accentText}}">{{group.bookLabel}}</button>
 </footer>
 </sc-for>
+</sc-if>
+<sc-if value="{{deliveryOpen}}">
+<form class="delivery-form" onSubmit="{{saveDelivery}}" novalidate="" style="--delivery-accent: {{accent}}; --delivery-accent-text: {{accentText}}">
+<header class="delivery-form__header">
+<h2 class="delivery-form__title cart-dialog__title" style="color: {{textColor}}">Данные заказчика</h2>
+<button type="button" class="delivery-form__close dialog-close" aria-label="Вернуться в корзину" onClick="{{closeDelivery}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_delete_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button>
+</header>
+<div class="delivery-form__body">
+<div class="delivery-form__fields">
+<div class="delivery-form__field">
+<label class="delivery-form__label" for="delivery-room">Номер комнаты</label>
+<input class="delivery-form__input" id="delivery-room" name="room" type="text" placeholder="Номер комнаты" autocomplete="off" required="" value="{{deliveryDraft.room}}" aria-invalid="{{roomInvalid}}" aria-describedby="{{roomDescription}}" onInput="{{onDeliveryRoom}}" ref="{{setDeliveryRoomEl}}">
+<sc-if value="{{deliveryErrors.room}}"><p class="delivery-form__error" id="delivery-room-error">{{deliveryErrors.room}}</p></sc-if>
+</div>
+<div class="delivery-form__field">
+<label class="delivery-form__label" for="delivery-name">ФИО заказчика</label>
+<input class="delivery-form__input" id="delivery-name" name="fullName" type="text" placeholder="ФИО заказчика" autocomplete="name" required="" value="{{deliveryDraft.fullName}}" aria-invalid="{{nameInvalid}}" aria-describedby="{{nameDescription}}" onInput="{{onDeliveryName}}" ref="{{setDeliveryNameEl}}">
+<p class="delivery-form__helper" id="delivery-name-help">Укажите ФИО одного из гостей, зарегистрированных в этом номере</p>
+<sc-if value="{{deliveryErrors.fullName}}"><p class="delivery-form__error" id="delivery-name-error">{{deliveryErrors.fullName}}</p></sc-if>
+</div>
+<div class="delivery-form__field">
+<label class="delivery-form__label" for="delivery-phone">Номер телефона</label>
+<div class="delivery-form__input-wrap">
+<img class="delivery-form__phone-icon" src="assets/cart-delivery/phone-alma.svg" alt="">
+<input class="delivery-form__input delivery-form__input--phone" id="delivery-phone" name="phone" type="tel" placeholder="Номер телефона" autocomplete="tel" required="" value="{{deliveryDraft.phone}}" aria-invalid="{{phoneInvalid}}" aria-describedby="{{phoneDescription}}" onInput="{{onDeliveryPhone}}" ref="{{setDeliveryPhoneEl}}">
+</div>
+<sc-if value="{{deliveryErrors.phone}}"><p class="delivery-form__error" id="delivery-phone-error">{{deliveryErrors.phone}}</p></sc-if>
+</div>
+</div>
+<div class="delivery-form__field">
+<div class="delivery-form__consent">
+<input class="delivery-form__checkbox" id="delivery-consent" name="consent" type="checkbox" required="" checked="{{deliveryDraft.consent}}" aria-invalid="{{consentInvalid}}" aria-describedby="{{consentDescription}}" onInput="{{onDeliveryConsent}}" ref="{{setDeliveryConsentEl}}">
+<label for="delivery-consent">Я даю <a href="https://nemchinovka-park.services-catalog.travelline.ru/#consent" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a> и подтверждаю ознакомление с <a href="https://nemchinovka-park.services-catalog.travelline.ru/#terms" target="_blank" rel="noopener noreferrer">пользовательским соглашением</a> и <a href="https://nemchinovka-park.services-catalog.travelline.ru/#privacy" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a></label>
+</div>
+<sc-if value="{{deliveryErrors.consent}}"><p class="delivery-form__error" id="delivery-consent-error">{{deliveryErrors.consent}}</p></sc-if>
+</div>
+<sc-if value="{{deliverySaveError}}"><p class="delivery-form__error" role="alert">{{deliverySaveError}}</p></sc-if>
+</div>
+<footer class="delivery-form__footer"><button class="delivery-form__save cart-order__submit" type="submit" style="border-radius: {{rBtnCta}}; background: {{accent}}; color: {{accentText}}">Сохранить</button></footer>
+</form>
+</sc-if>
 </section>
 </div>
 </template>
@@ -1461,8 +1508,9 @@ return Object.assign({}, P.cartPageVals(this, 'Tablet'), this.cartTheme());
 P.mix(Component);
 </script>
 <script src="catalog.js?v=cart-orders1"></script>
-<script src="proto-logic.js?v=cart-delivery1"></script>
-<script src="chain-landing.js?v=37"></script>
+<script src="proto-logic.js?v=cart-tabs2"></script>
+<script src="chain-landing.js?v=45"></script>
+<script src="cart-delivery.js?v=3"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("CartTablet")</script>
 </body>

@@ -380,6 +380,7 @@
       history.replaceState(null, '', url.href);
       comp.setState({cartGroup: id});
     }
+    var hasTabs = groups.length > 1;
     var tabs = groups.map(function (group, index) {
       var selected = group === activeGroup;
       return {
@@ -404,7 +405,10 @@
     });
     return {
       items: items, groups: groups, empty: items.length === 0, notEmpty: items.length > 0, count: n,
-      cartTabs: tabs, activeGroups: activeGroup ? [activeGroup] : [],
+      showCartTabs: hasTabs, cartTabs: hasTabs ? tabs : [], activeGroups: activeGroup ? [activeGroup] : [],
+      cartPanelRole: hasTabs ? 'tabpanel' : 'region',
+      cartPanelLabelledBy: hasTabs && activeGroup ? activeGroup.tabId : null,
+      cartPanelLabel: !hasTabs && activeGroup ? activeGroup.title : null,
       isRoomService: !!activeGroup && activeGroup.id === 'room-service',
       showGuest: !activeGroup || activeGroup.id !== 'room-service',
       setCartContent: function (el) {

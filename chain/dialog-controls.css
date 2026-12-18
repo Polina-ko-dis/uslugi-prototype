@@ -1,0 +1,45 @@
+/* Shared close control for the cart, delivery editor and cart notification. */
+.dialog-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #F4F3EF;
+  color: #3F4147;
+  text-decoration: none;
+  cursor: pointer;
+}
+.dialog-close:hover { background: #E8E7E2; color: #3F4147; }
+.dialog-close:focus-visible { outline: 2px solid #1B5EB2; outline-offset: 2px; }
+.cart-toast--mobile {
+  position: absolute;
+  z-index: 40;
+  left: 16px;
+  right: 16px;
+  bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  max-height: calc(100% - 144px);
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 24px;
+  background: #FFFFFF;
+  color: var(--tx);
+  text-align: left;
+  box-shadow: 0 18px 48px rgba(21,22,26,.18), 0 0 0 1px rgba(21,22,26,.05);
+}
+.cart-toast__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cart-toast__heading { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.cart-toast__check { display: flex; flex: none; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background: #E3F4EA; color: #1F7A55; }
+.cart-toast__item { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 14px; }
+.cart-toast__details { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; font-size: 16px; line-height: 24px; }
+.cart-toast__meta { color: #63656B; font-size: 14px; line-height: 20px; }
+.cart-toast__link { display: flex; flex: none; align-items: center; justify-content: center; min-height: 44px; font-size: 14px; line-height: 16px; font-weight: 600; }

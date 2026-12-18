@@ -43,6 +43,10 @@
 
   var lobbyDishes = window.CAT.roomServiceDishes;
 
+  function collapseHotelPhoto(page) {
+    if ((!network || hotel) && page.photoOn() && !page.state.chainHeaderCollapsed) page.setState({chainHeaderCollapsed: true});
+  }
+
   function revealRoomServiceCard(event) {
     var card = event.currentTarget;
     if (!card.matches(':focus-visible')) return;
@@ -75,6 +79,7 @@
             page.__roomServiceFocus = {id: dish.id, action: delta < 0 ? 'add' : current === 8 ? 'dec' : 'inc'};
           }
           if (delta > 0) {
+            collapseHotelPhoto(page);
             var first = current === 0;
             var cartWasEmpty = cart.count() === 0;
             var card = first && event && event.currentTarget && event.currentTarget.closest ? event.currentTarget.closest('article') : null;
@@ -199,7 +204,7 @@
       });
       values.chainHomeHref = P.home(suffix);
       var page = this;
-      var popularCollectionOn = page.state.popularCollectionOn !== undefined ? page.state.popularCollectionOn : P.lsGet(popularCollectionKey) !== '0';
+      var popularCollectionOn = page.state.popularCollectionOn !== undefined ? page.state.popularCollectionOn : P.lsGet(popularCollectionKey) === '1';
       values.popularCollectionOn = popularCollectionOn;
       values.popularCollectionAria = popularCollectionOn ? 'true' : 'false';
       values.popularCollectionTrack = 'position: relative; width: 34px; height: 18px; border-radius: 999px; transition: background .2s; background: ' + (popularCollectionOn ? (values.accent || (typeof page.acc === 'function' ? page.acc() : '#1B5EB2')) : '#C9C9CE');
@@ -209,7 +214,7 @@
         page.setState({popularCollectionOn: !popularCollectionOn});
       };
       var savedRoomServiceMode = page.state.roomServiceMode !== undefined ? page.state.roomServiceMode : P.lsGet(roomServiceModeKey);
-      values.roomServiceMode = ['none', '1', '2', '3-plus'].indexOf(savedRoomServiceMode) !== -1 ? savedRoomServiceMode : '2';
+      values.roomServiceMode = ['none', '1', '2', '3-plus'].indexOf(savedRoomServiceMode) !== -1 ? savedRoomServiceMode : '1';
       values.onRoomServiceMode = function (event) {
         var next = event.target.value;
         if (['none', '1', '2', '3-plus'].indexOf(next) === -1) return;
@@ -256,10 +261,20 @@
   };
 
   P.chainMain = function (Cls, S) {
+    Cls.prototype.hotelPhotoCollapsed = function () {
+      return !!this.state.chainHeaderCollapsed || ((!network || !!hotel) && window.CAT.cart.count() > 0);
+    };
     var flyToCart = Cls.prototype.flyToCart;
     Cls.prototype.flyToCart = function () {
-      if (hotel && this.photoOn()) this.setState({chainHeaderCollapsed: true});
-      return flyToCart.apply(this, arguments);
+      collapseHotelPhoto(this);
+      var args = Array.prototype.slice.call(arguments);
+      var extra = args[3];
+      if (S && window.innerWidth >= 1024 && (!network || hotel) && !this.errPage() && !(extra && extra.cartAdded)) {
+        var wasEmpty = window.CAT.cart.count() === 0;
+        window.CAT.cart.add(args[1], extra ? extra.slot : undefined, extra ? extra.qty : undefined);
+        args[3] = Object.assign({}, extra, {cartAdded: true, cartWasEmpty: wasEmpty});
+      }
+      return flyToCart.apply(this, args);
     };
     var mount = Cls.prototype.componentDidMount;
     var update = Cls.prototype.componentDidUpdate;
@@ -332,6 +347,11 @@
     var render = Cls.prototype.renderVals;
     Cls.prototype.renderVals = function () {
       var values = render.call(this);
+      var sidebarEligible = S !== '' && (!network || !!hotel) && !this.errPage();
+      values.sidebarCartOn = sidebarEligible && window.CAT.cart.count() > 0;
+      values.sidebarLayoutClass = values.sidebarCartOn ? 'storefront-sidebar-layout' : '';
+      if (sidebarEligible) values.sideCart = P.cartPageVals(this, S, {checkout: true});
+      values.sidebarCheckoutOn = sidebarEligible && values.sideCart.deliveryOpen;
       values.compactHeaderClass = !values.hasPhoto && !this.errPage() ? "chain-header--compact" : "";
       var count = window.CAT.cart.count();
       values.hasCart = count > 0 && !this.errPage();
@@ -339,6 +359,14 @@
       values.cartLabel = count + ' ' + window.CAT.plural(count, 'услуга', 'услуги', 'услуг');
       values.cartTotal = window.CAT.money(window.CAT.cart.total());
       values.cartAria = 'Корзина: ' + values.cartLabel + ' на ' + values.cartTotal;
+      var toastDish = window.CAT.byId[this.state.toast];
+      if (toastDish && toastDish.roomService) {
+        values.toastOn = true;
+        values.toast = {
+          name: toastDish.name, meta: 'Лобби-бар · 1 шт.', price: window.CAT.money(toastDish.price),
+          thumb: 'width: 72px; height: 72px; border-radius: 16px; background: #E4E2DC url(' + toastDish.img + ') center / cover no-repeat'
+        };
+      }
       ['items', 'popItems'].forEach(function (key) {
         values[key] = values[key].filter(function (card) { return roomServiceMealIds.indexOf(card.id) === -1; });
       });

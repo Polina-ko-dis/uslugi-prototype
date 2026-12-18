@@ -30,10 +30,234 @@ function app(search = '?hotel=1', storage = new Map()) {
   for (const file of ['catalog.js', 'proto-logic.js', 'chain-landing.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context);
   }
+  const deliveryModule = path.join(root, 'cart-delivery.js');
+  if (fs.existsSync(deliveryModule)) vm.runInContext(fs.readFileSync(deliveryModule, 'utf8'), context);
   return context;
 }
 
 const plain = value => JSON.parse(JSON.stringify(value));
+
+function deliveryEditor(state, suffix = 'Tablet', options) {
+  const comp = {state: {}, setState(patch) {this.state = {...this.state, ...patch};}};
+  return {comp, view: () => state.P.cartPageVals(comp, suffix, options)};
+}
+
+function fillDelivery(editor, overrides = {}) {
+  const values = {room: '305А', fullName: 'Гость Тестовый Тестович', phone: '+7 (999) 000-00-01', consent: true, ...overrides};
+  editor.view().onDeliveryRoom({target: {value: values.room}});
+  editor.view().onDeliveryName({target: {value: values.fullName}});
+  editor.view().onDeliveryPhone({target: {value: values.phone}});
+  editor.view().onDeliveryConsent({target: {checked: values.consent}});
+}
+
+for (const suffix of ['', 'Tablet', 'Desktop']) {
+  test(`${suffix || 'Phone'}: delivery popup replaces cart and closing discards only its draft`, () => {
+    const state = app();
+    state.CAT.cart.add('caprese');
+    state.CAT.cart.add('breakfast');
+    const editor = deliveryEditor(state, suffix);
+    assert.equal(typeof editor.view().openDelivery, 'function');
+    const href = state.location.href;
+    editor.view().openDelivery();
+    assert.equal(editor.view().deliveryOpen, true);
+    assert.equal(editor.view().showCart, false);
+    assert.equal(editor.view().cartDialogTitle, 'Данные заказчика');
+    fillDelivery(editor);
+    editor.view().closeDelivery();
+    assert.equal(editor.view().deliveryOpen, false);
+    assert.equal(editor.view().showCart, true);
+    assert.equal(editor.view().hasDeliveryDetails, false);
+    editor.view().openDelivery();
+    assert.equal(editor.view().deliveryDraft.room, '');
+    assert.equal(state.location.href, href);
+    assert.equal(state.CAT.cart.count(), 2);
+    assert.equal(state.CAT.cart.lastOrder(), null);
+  });
+}
+
+test('delivery validation keeps invalid drafts open with field and consent errors', () => {
+  const editor = deliveryEditor(app());
+  assert.equal(typeof editor.view().openDelivery, 'function');
+  editor.view().openDelivery();
+  assert.equal(editor.view().saveDelivery({preventDefault() {}}), false);
+  assert.deepEqual(Object.keys(editor.view().deliveryErrors).sort(), ['consent', 'fullName', 'phone', 'room']);
+  fillDelivery(editor, {phone: '123', consent: false});
+  assert.equal(editor.view().saveDelivery({preventDefault() {}}), false);
+  assert.equal(editor.view().deliveryOpen, true);
+  assert.equal(editor.view().deliveryDraft.room, '305А');
+  assert.ok(editor.view().deliveryErrors.phone);
+  assert.ok(editor.view().deliveryErrors.consent);
+  assert.equal(editor.view().hasDeliveryDetails, false);
+});
+
+test('delivery save returns to cart, supports editing and persists separately for each hotel', () => {
+  const storage = new Map();
+  const state = app('?hotel=1', storage);
+  const editor = deliveryEditor(state);
+  assert.equal(typeof editor.view().openDelivery, 'function');
+  editor.view().openDelivery();
+  fillDelivery(editor, {room: ' 305А ', fullName: ' Гость  Тестовый Тестович '});
+  assert.equal(editor.view().saveDelivery({preventDefault() {}}), true);
+  assert.equal(editor.view().showCart, true);
+  assert.equal(editor.view().hasDeliveryDetails, true);
+  assert.equal(editor.view().deliveryRoomLabel, 'Доставка в номер 305А');
+  assert.match(editor.view().deliveryContactLabel, /Гость Тестовый Тестович/);
+  editor.view().openDelivery();
+  assert.equal(editor.view().deliveryDraft.fullName, 'Гость Тестовый Тестович');
+  editor.view().onDeliveryRoom({target: {value: '999'}});
+  editor.view().closeDelivery();
+  editor.view().openDelivery();
+  assert.equal(editor.view().deliveryDraft.room, '305А');
+  assert.equal(deliveryEditor(app('?hotel=1', storage), '').view().deliveryRoomLabel, 'Доставка в номер 305А');
+  assert.equal(deliveryEditor(app('?hotel=2', storage)).view().hasDeliveryDetails, false);
+});
+
+test('failed delivery storage keeps the draft open and does not report saved details', () => {
+  const state = app();
+  const editor = deliveryEditor(state);
+  assert.equal(typeof editor.view().openDelivery, 'function');
+  editor.view().openDelivery();
+  fillDelivery(editor);
+  state.localStorage.setItem = () => {throw new Error('Storage unavailable');};
+  assert.equal(editor.view().saveDelivery({preventDefault() {}}), false);
+  assert.equal(editor.view().deliveryOpen, true);
+  assert.equal(editor.view().hasDeliveryDetails, false);
+  assert.equal(editor.view().deliveryDraft.room, '305А');
+  assert.ok(editor.view().deliverySaveError);
+});
+
+test('delivery keyboard behavior focuses the room, contains Tab and returns focus on Escape', () => {
+  const state = app();
+  const editor = deliveryEditor(state);
+  assert.equal(typeof editor.view().openDelivery, 'function');
+  let roomFocus = 0, triggerFocus = 0, firstFocus = 0, lastFocus = 0;
+  const first = {focus() {firstFocus++;}}, last = {focus() {lastFocus++;}};
+  editor.view().openDelivery();
+  editor.view().setDeliveryRoomEl({focus() {roomFocus++;}});
+  assert.equal(roomFocus, 1);
+  editor.view().setCartDialog({querySelectorAll() {return [first, last];}});
+  state.document.activeElement = last;
+  editor.view().onCartDialogKey({key: 'Tab', shiftKey: false, preventDefault() {}});
+  assert.equal(firstFocus, 1);
+  state.document.activeElement = first;
+  editor.view().onCartDialogKey({key: 'Tab', shiftKey: true, preventDefault() {}});
+  assert.equal(lastFocus, 1);
+  editor.view().onCartDialogKey({key: 'Escape', preventDefault() {}, stopPropagation() {}});
+  assert.equal(editor.view().showCart, true);
+  editor.view().setDeliveryTrigger({focus() {triggerFocus++;}});
+  assert.equal(triggerFocus, 1);
+});
+
+test('inline delivery editor leaves Tab navigation to the page and still closes with Escape', () => {
+  const state = app();
+  const editor = deliveryEditor(state);
+  const view = () => state.P.cartPageVals(editor.comp, 'Desktop', {inline: true});
+  view().openDelivery();
+  const first = {focus() {}}, last = {focus() {}};
+  view().setCartDialog({querySelectorAll() {return [first, last];}});
+  state.document.activeElement = last;
+  let prevented = false;
+  view().onCartDialogKey({key: 'Tab', preventDefault() {prevented = true;}});
+  assert.equal(prevented, false);
+  view().onCartDialogKey({key: 'Escape', preventDefault() {}, stopPropagation() {}});
+  assert.equal(view().showCart, true);
+});
+
+for (const suffix of ['Tablet', 'Desktop']) {
+  for (const kind of ['room-service', 'services']) {
+    test(`${suffix}: sidebar ${kind} checkout waits for valid guest data and preserves the other group`, () => {
+      const state = app('?hotel=1&cartGroup=' + kind);
+      state.CAT.cart.add('caprese');
+      state.CAT.cart.add('breakfast');
+      const editor = deliveryEditor(state, suffix, {checkout: true});
+      editor.view().activeGroups[0].book();
+      assert.equal(editor.view().deliveryOpen, true);
+      assert.equal(editor.view().showCart, true);
+      assert.equal(editor.view().cartDialogTitle, 'Корзина');
+      assert.equal(state.CAT.cart.lastOrder(), null);
+      assert.equal(state.CAT.cart.count(), 2);
+      assert.equal(editor.view().saveDelivery({preventDefault() {}}), false);
+      assert.equal(editor.view().deliveryOpen, true);
+      assert.equal(state.CAT.cart.lastOrder(), null);
+      fillDelivery(editor);
+      assert.equal(editor.view().saveDelivery({preventDefault() {}}), true);
+      assert.equal(state.CAT.cart.lastOrder().group, kind);
+      assert.equal(state.CAT.cart.countOf(kind === 'services' ? 'caprese' : 'breakfast'), 1);
+      assert.equal(state.CAT.cart.count(), 1);
+      assert.match(state.location.href, new RegExp('Success' + suffix + '\\.html'));
+    });
+  }
+}
+
+test('cancelled sidebar checkout preserves the order and saved details; retry still opens the form', () => {
+  const state = app();
+  state.CAT.cart.add('caprese');
+  const savedEditor = deliveryEditor(state);
+  savedEditor.view().openDelivery();
+  fillDelivery(savedEditor);
+  savedEditor.view().saveDelivery();
+  const editor = deliveryEditor(state, 'Desktop', {checkout: true});
+  editor.view().activeGroups[0].book();
+  assert.equal(editor.view().deliveryOpen, true, 'saved details never skip the checkout modal');
+  assert.equal(editor.view().deliveryDraft.room, '305А');
+  editor.view().onDeliveryRoom({target: {value: '999'}});
+  editor.view().closeDelivery();
+  assert.equal(editor.view().deliveryOpen, false);
+  assert.equal(state.CAT.cart.lastOrder(), null);
+  assert.equal(state.CAT.cart.count(), 1);
+  editor.view().activeGroups[0].book();
+  assert.equal(editor.view().deliveryDraft.room, '305А');
+});
+
+test('sidebar checkout cannot place an order when details fail to save', () => {
+  const state = app();
+  state.CAT.cart.add('caprese');
+  const editor = deliveryEditor(state, 'Desktop', {checkout: true});
+  editor.view().activeGroups[0].book();
+  fillDelivery(editor);
+  state.localStorage.setItem = () => {throw new Error('Storage unavailable');};
+  assert.equal(editor.view().saveDelivery(), false);
+  assert.equal(editor.view().deliveryOpen, true);
+  assert.equal(editor.view().deliveryDraft.room, '305А');
+  assert.ok(editor.view().deliverySaveError);
+  assert.equal(state.CAT.cart.lastOrder(), null);
+  assert.equal(state.CAT.cart.count(), 1);
+});
+
+test('sidebar checkout rechecks the captured group if its items disappear while editing', () => {
+  const state = app();
+  state.CAT.cart.add('caprese');
+  state.CAT.cart.add('breakfast');
+  const editor = deliveryEditor(state, 'Desktop', {checkout: true});
+  editor.view().activeGroups[0].book();
+  fillDelivery(editor);
+  editor.view().groups[0].items[0].remove();
+  assert.equal(editor.view().saveDelivery(), false);
+  assert.ok(editor.view().deliverySaveError);
+  assert.equal(editor.view().deliveryOpen, true);
+  assert.equal(state.CAT.cart.lastOrder(), null);
+  assert.equal(state.CAT.cart.countOf('breakfast'), 1);
+});
+
+test('sidebar checkout opens a native modal and contains keyboard focus until cancelled', () => {
+  const state = app();
+  state.CAT.cart.add('caprese');
+  const editor = deliveryEditor(state, 'Desktop', {checkout: true});
+  editor.view().activeGroups[0].book();
+  let shown = 0, closed = 0, firstFocused = 0;
+  const first = {focus() {firstFocused++;}}, last = {focus() {}};
+  const dialog = {open: false, showModal() {shown++; this.open = true;}, close() {closed++; this.open = false;},
+    querySelectorAll() {return [first, last];}};
+  editor.view().setCartDialog(dialog);
+  assert.equal(shown, 1);
+  state.document.activeElement = last;
+  editor.view().onCartDialogKey({key: 'Tab', preventDefault() {}});
+  assert.equal(firstFocused, 1);
+  editor.view().onCartDialogKey({key: 'Escape', preventDefault() {}, stopPropagation() {}});
+  assert.equal(closed, 1);
+  assert.equal(editor.view().deliveryOpen, false);
+  assert.equal(state.CAT.cart.lastOrder(), null);
+});
 
 for (const name of ['Cart', 'CartTablet', 'CartDesktop', 'Success', 'SuccessTablet', 'SuccessDesktop']) {
   test(`${name}: first visit renders with default prototype settings`, () => {
@@ -46,8 +270,9 @@ for (const name of ['Cart', 'CartTablet', 'CartDesktop', 'Success', 'SuccessTabl
     const Component = vm.runInContext(`(function(){${match[3]};return Component;})()`, state);
     const page = new Component(props);
     const values = page.renderVals();
-    assert.equal(values.popularCollectionOn, true);
-    assert.ok(values.popularCollectionTrack.includes(values.accent));
+    assert.equal(values.popularCollectionOn, false);
+    assert.equal(values.roomServiceMode, '1');
+    assert.ok(values.popularCollectionTrack.includes('#C9C9CE'));
   });
 }
 
@@ -153,6 +378,30 @@ test('an unknown checkout group cannot submit or erase the basket', () => {
 });
 
 for (const suffix of ['', 'Tablet', 'Desktop']) {
+  test(`${suffix || 'Phone'}: cart shows tabs only when both order types are present`, () => {
+    for (const [id, groupId, title] of [
+      ['caprese', 'room-service', 'Заказ в номер'], ['breakfast', 'services', 'Другие услуги']
+    ]) {
+      const state = app('?hotel=1&cartGroup=services');
+      const editor = deliveryEditor(state, suffix);
+      assert.equal(editor.view().showCartTabs, false, 'empty cart has no tabs');
+      state.CAT.cart.add(id);
+      state.CAT.cart.add(id);
+      const single = editor.view();
+      assert.equal(single.showCartTabs, false, 'multiple items of one type still have no tabs');
+      assert.equal(single.cartTabs.length, 0);
+      assert.equal(single.activeGroups[0].id, groupId);
+      assert.equal(single.cartPanelRole, 'region');
+      assert.equal(single.cartPanelLabel, title);
+      assert.equal(single.cartPanelLabelledBy, null, 'no reference to a hidden tab');
+      state.CAT.cart.add(id === 'caprese' ? 'breakfast' : 'caprese');
+      const mixed = editor.view();
+      assert.equal(mixed.showCartTabs, true);
+      assert.equal(mixed.cartTabs.length, 2);
+      assert.equal(mixed.cartPanelRole, 'tabpanel');
+      assert.equal(mixed.cartPanelLabelledBy, mixed.activeGroups[0].tabId);
+    }
+  });
   test(`${suffix || 'Phone'}: tabs show one order at a time and preserve selection on reload`, () => {
     const storage = new Map();
     const state = app('?hotel=1&city=moscow', storage);
@@ -207,9 +456,11 @@ test('removing the selected tab switches to the remaining order and the empty ba
   assert.equal(view.activeGroups?.[0]?.id, 'services');
   view.activeGroups[0].items[0].remove();
   view = state.P.cartPageVals(page, '');
-  assert.equal(view.cartTabs.length, 1);
+  assert.equal(view.showCartTabs, false);
+  assert.equal(view.cartTabs.length, 0);
   assert.equal(view.activeGroups[0].id, 'room-service');
-  assert.equal(view.cartTabs[0].selected, 'true');
+  assert.equal(view.cartPanelRole, 'region');
+  assert.equal(view.cartPanelLabelledBy, null);
   view.activeGroups[0].items[0].remove();
   view = state.P.cartPageVals(page, '');
   assert.equal(view.empty, true);

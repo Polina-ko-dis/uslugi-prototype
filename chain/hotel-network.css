@@ -151,14 +151,10 @@
     width: 100% !important;
     margin-inline: 0 !important;
   }
-  .chain-compact-title { margin-inline: 0; }
   [data-main-scroll] > .chain-city-tabs {
     margin-inline: 0;
     padding-inline: 20px;
   }
-}
-@media (min-width: 1024px) and (max-width: 1179px) {
-  .chain-compact-title { margin-inline: 0; }
 }
 @media (max-width: 699px) {
   [data-main-scroll] > .chain-city-tabs { padding-inline: 12px; }
