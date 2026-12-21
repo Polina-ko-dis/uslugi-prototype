@@ -69,6 +69,7 @@
       var dishes = P.roomServiceValues(page, true, '1', true).roomServiceDishes;
       values.roomServiceMenuOn = true;
       values.hotelPage = true;
+      values.compactTitleOn = true;
       values.hotelTitle = 'Заказ еды в номер';
       values.hotelBackLabel = 'Назад к услугам отеля';
       values.networkHref = P.home(suffix) + '#room-service-title';

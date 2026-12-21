@@ -384,7 +384,7 @@
         values.networkCollectionsOn = false;
         values.networkCityHeroOn = values.networkCityBelowOn = false;
         values.chainPageClass = 'chain-single-hotel';
-        values.compactTitleOn = !values.hasPhoto && !this.errPage();
+        values.compactTitleOn = false;
         values.titleStyle += '; white-space: normal; right: 24px; visibility: ' + (values.photoOn ? 'visible' : 'hidden');
         document.title = values.hotelTitle;
         return values;
@@ -393,7 +393,7 @@
       values.networkHref = P.chainHref('Main' + S + '.html', null);
       values.hotelTitle = hotel ? 'Услуги отеля ' + hotel : 'Услуги сети отелей';
       values.chainPageClass = hotel ? 'chain-hotel-page' : 'chain-landing-page';
-      values.compactTitleOn = !values.hasPhoto && !this.errPage();
+      values.compactTitleOn = !!hotel && !values.hasPhoto && !this.errPage();
       values.titleStyle += '; white-space: normal; right: 24px; visibility: ' + (values.photoOn ? 'visible' : 'hidden');
       values.networkCollectionsOn = !hotel && !this.errPage();
       if (values.networkCollectionsOn) {

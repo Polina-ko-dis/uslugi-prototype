@@ -899,7 +899,7 @@ test('a saved cart keeps the photo collapsed on reload and across layouts for bo
         assert.equal(state.CAT.cart.count(), 1);
         assert.equal(view.hasPhoto, false, `${network}: ${id}: ${suffix}`);
         assert.equal(view.photoOn, false);
-        assert.equal(view.compactTitleOn, true);
+        assert.equal(view.compactTitleOn, network, 'only a chain hotel retains its title and back link');
         assert.equal(view.compactHeaderClass, 'chain-header--compact');
         assert.equal(view.hotelTitle, network ? 'Услуги отеля 2' : 'Услуги и сервисы');
         assert.equal(view.photoAria, 'true', 'the saved photo setting is preserved');
@@ -986,7 +986,7 @@ for (const suffix of ['', 'Tablet', 'Desktop']) {
       const view = page.renderVals();
       assert.equal(view.hasPhoto, false, source);
       assert.equal(view.photoOn, false, source);
-      assert.equal(view.compactTitleOn, true, source);
+      assert.equal(view.compactTitleOn, false, source);
       assert.equal(view.photoAria, 'true', 'the photo setting stays enabled');
       assert.equal(view.hotelPage, false, 'no chain hotel navigation is introduced');
     }
@@ -995,8 +995,16 @@ for (const suffix of ['', 'Tablet', 'Desktop']) {
 
 test('the photo demo setting survives switching between mobile, tablet and desktop', () => {
   for (const suffix of ['', 'Tablet', 'Desktop']) {
-    const state = app('?ab=off', new Map([['uslugi-chain-photo', '0']]));
-    assert.equal(main(state, suffix).renderVals().hasPhoto, false);
+    for (const [search, network, compactTitle] of [
+      ['?hotel=2&ab=off', true, true],
+      ['?ab=off', true, false],
+      ['?ab=off', false, false]
+    ]) {
+      const state = app(search, new Map([['uslugi-chain-photo', '0']]), network);
+      const view = main(state, suffix).renderVals();
+      assert.equal(view.hasPhoto, false);
+      assert.equal(view.compactTitleOn, compactTitle, 'only a chain hotel retains its title and back link');
+    }
   }
 });
 

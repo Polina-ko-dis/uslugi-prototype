@@ -45,6 +45,16 @@
   .chain-city-tabs { margin: 16px 8px -24px; }
   .chain-city-empty { margin: 16px 8px 0; }
 }
+.chain-city-tabs--panel {
+  box-sizing: border-box;
+  min-height: 80px;
+  margin-bottom: 0;
+  padding: 16px 24px;
+  background: var(--chain-city-background, #fff);
+  border: 1px solid #EDEBE6;
+  border-radius: var(--chain-city-radius, 24px);
+  box-shadow: 0 6px 20px rgba(21, 22, 26, 0.06);
+}
 .chain-hero-title { --chain-hero-left-inset: 40px; display: flex; flex-direction: column; gap: 8px; }
 .chain-hero-title > .chain-city-tabs {
   /* Let tabs scroll to both photo edges, with the initial and final insets inside the scrollport. */
@@ -136,6 +146,11 @@
   border: 1px solid #EDEBE6;
   border-radius: inherit !important;
   box-shadow: 0 6px 20px rgba(21, 22, 26, 0.06) !important;
+}
+/* Let scrolling content continue behind the header's rounded lower corners. */
+.storefront-header + [data-main-scroll] {
+  margin-top: calc(0px - var(--main-header-overlap, 0px));
+  padding-top: var(--main-header-overlap, 0px);
 }
 @media (max-width: 699px) {
   .chain-hero-title { --chain-hero-left-inset: 24px; left: 24px !important; right: 24px !important; }

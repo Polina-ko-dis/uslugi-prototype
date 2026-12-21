@@ -6,7 +6,7 @@
 <script src="chain-version.js?v=4"></script>
 <link rel="stylesheet" href="dialog-controls.css?v=1">
 <title>Услуги — главная</title>
-<link rel="stylesheet" href="hotel-network.css?v=chain-layout4">
+<link rel="stylesheet" href="hotel-network.css?v=chain-layout6">
 <link rel="stylesheet" href="room-service.css?v=24">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
 <style>
@@ -142,7 +142,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </header>
 <sc-if value="{{networkCollectionsOn}}">
 <sc-if value="{{networkCityBelowOn}}">
-<nav class="hs chain-city-tabs" aria-label="Города отелей">
+<nav class="hs chain-city-tabs chain-city-tabs--panel" aria-label="Города отелей" style="--chain-city-background: {{blockBg}}; --chain-city-radius: {{rBlock}}">
 <sc-for list="{{networkCityTabs}}" as="cityTab"><button type="button" class="chip" onClick="{{cityTab.pick}}" aria-pressed="{{cityTab.pressed}}" style="{{cityTab.style}}">{{cityTab.label}}</button></sc-for>
 </nav>
 </sc-if>
@@ -2124,7 +2124,7 @@ P.chainMain(Component, "");
 </script>
 <script src="catalog.js?v=room-service-menu1"></script>
 <script src="proto-logic.js?v=restaurant-drag1"></script>
-<script src="chain-landing.js?v=46"></script>
+<script src="chain-landing.js?v=48"></script>
 <script src="room-service-menu.js?v=1"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("Main")</script>
