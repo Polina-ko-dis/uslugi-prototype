@@ -61,7 +61,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </style>
 <style>html,body{height:100%;margin:0}#app{height:100vh;height:100dvh;overflow:hidden}dc-host{display:contents}section[aria-label="Состав заказа"]>div:last-child{border-bottom:0!important}</style>
 <link rel="stylesheet" href="prototype-settings.css?v=1">
-<link rel="stylesheet" href="room-service-menu.css?v=9">
+<link rel="stylesheet" href="room-service-menu.css?v=11">
 </head>
 <body data-collection-drag="mouse">
 <div id="app"></div>
@@ -159,7 +159,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <sc-if value="{{compactTitleOn}}"><div class="chain-compact-title"><sc-if value="{{hotelPage}}"><a class="chain-back-link chain-back-link--compact" aria-label="{{hotelBackLabel}}" title="{{hotelBackLabel}}" href="{{networkHref}}"><svg style="transform: rotate(180deg)" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_arrow-rigth_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.25 12.25L9.25 19.25L7.75 17.75L13.25 12.25L7.75 6.75L9.25 5.25L16.25 12.25Z"/></svg></a></sc-if><h1 style="margin:0;font:inherit">{{hotelTitle}}</h1></div></sc-if>
 </header>
 <div class="hs" data-main-scroll="1" onScroll="{{onScroll}}" onWheel="{{cancelMenuScroll}}" onTouchStart="{{cancelMenuScroll}}" onPointerDown="{{cancelMenuScroll}}" onKeyDown="{{cancelMenuScroll}}" style="--menu-background: {{blockBg}}; --menu-radius: {{rBlock}}; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 48px; box-sizing: border-box; background: {{pageBg}}; transition: background-color .3s ease">
-<section class="room-service-menu" data-menu-body="1" aria-label="Меню заказа еды в номер" style="--room-background: {{blockBg}}; --room-card-background: {{cardBg}}; --room-block-radius: {{rBlock}}; --room-card-radius: {{rCard}}; --menu-button-radius: {{rBtnRound}}; --menu-accent: {{accent}}; --menu-accent-text: {{accentText}}; --menu-secondary-bg: {{secBg}}; --menu-secondary-text: {{secText}}">
+<section class="room-service-menu" data-menu-body="1" aria-label="Меню заказа еды в номер" style="--room-background: {{blockBg}}; --room-card-background: {{cardBg}}; --room-block-radius: {{rBlock}}; --room-card-radius: {{rCard}}; --menu-button-radius: {{rBtnRound}}; --menu-accent: {{accent}}; --menu-accent-text: {{accentText}}; --menu-secondary-bg: {{menuChipBg}}; --menu-secondary-text: {{textColor}}; --menu-chip-line: {{secLine}}">
 <sc-if value="{{menuRestaurantOn}}"><p class="room-service-menu__restaurant" style="color: color-mix(in srgb, {{textColor}} 65%, {{cardBg}})">{{menuRestaurantInfo}}</p></sc-if>
 <nav class="room-service-menu__tabs" data-menu-nav="1" aria-label="Разделы меню" onKeyDown="{{onMenuKey}}">
 <sc-for list="{{menuTabs}}" as="menuTab"><a class="room-service-menu__tab" data-menu-link="{{menuTab.id}}" href="{{menuTab.href}}" onClick="{{menuTab.pick}}">{{menuTab.label}}</a></sc-for>
@@ -1032,7 +1032,7 @@ P.chainMain(Component, "Desktop");
 <script src="proto-logic.js?v=restaurant-cart1"></script>
 <script src="chain-landing.js?v=50"></script>
 <script src="cart-delivery.js?v=4"></script>
-<script src="room-service-menu.js?v=6"></script>
+<script src="room-service-menu.js?v=7"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("RoomService")</script>
 </body>

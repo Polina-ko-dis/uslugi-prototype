@@ -14,6 +14,7 @@
   isolation: isolate;
   width: min(1200px, 100%);
   margin: 16px auto;
+  padding-top: 0 !important;
   padding-bottom: 0 !important;
   border: 1px solid #EDEBE6;
   border-radius: var(--menu-radius);
@@ -59,20 +60,25 @@
   align-items: center;
   flex: none;
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 21px;
   box-sizing: border-box;
-  border-radius: var(--menu-button-radius);
+  border: 1px solid var(--menu-chip-line);
+  border-radius: 999px;
   background: var(--menu-secondary-bg);
   color: var(--menu-secondary-text);
-  font-size: 14px;
-  line-height: 16px;
+  font-size: 16px;
+  line-height: 20px;
   font-weight: 600;
   letter-spacing: -.5px;
   white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s, box-shadow .2s ease;
 }
-.room-service-menu__tab[aria-current="location"] { background: var(--menu-accent); color: var(--menu-accent-text); }
-.room-service-menu__tab:hover { filter: brightness(.96); }
-.room-service-menu__tab:focus-visible { outline: 2px solid var(--menu-accent); outline-offset: 3px; }
+.room-service-menu__tab[aria-current="location"] { padding-inline: 22px; border: 0; background: var(--menu-accent); color: var(--menu-accent-text); }
+@media (hover: hover) {
+  .room-service-menu__tab:hover { box-shadow: 0 8px 20px rgba(21,22,26,.08); }
+}
+.room-service-menu__tab:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .room-service-menu__section { box-sizing: border-box; padding: 0 var(--menu-content-padding) 20px; scroll-margin-top: 100px; }
 .room-service-menu__section:first-of-type { padding-top: 8px; }
 .room-service-menu__section:last-child { min-height: calc(var(--menu-viewport) - var(--menu-nav-height) - 24px); }
@@ -115,7 +121,6 @@
   .room-service-menu-page { --menu-content-padding: 10px; }
   .room-service-menu { width: 100%; }
   .room-service-menu__tabs { padding-inline: 16px; scroll-padding-inline: 16px; }
-  .room-service-menu__tab { padding-inline: 16px; }
   .room-service-menu__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .room-service-menu__grid .room-service-dish__media { height: 140px; }
   .room-service-menu__grid .room-service-dish__added { flex-wrap: wrap; }

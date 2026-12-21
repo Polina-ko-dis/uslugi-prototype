@@ -66,6 +66,7 @@
       values.hotelBackLabel = 'К услугам сети';
       if (!isMenu) return values;
       var page = this;
+      values.menuChipBg = page.chipBg();
       var restaurant = P.roomServiceRestaurants.find(function (item) { return item.id === P.qs.get('restaurant'); });
       var dishes = P.roomServiceValues(page, true, '1', true, restaurant && restaurant.id).roomServiceDishes;
       if (restaurant) {

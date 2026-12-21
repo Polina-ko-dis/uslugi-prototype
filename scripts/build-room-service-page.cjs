@@ -7,7 +7,7 @@ const main = fs.readFileSync(path.join(root, 'MainDesktop.html'), 'utf8');
 const dish = main.slice(main.indexOf('<article class="room-service-dish card"'), main.indexOf('</article>', main.indexOf('<article class="room-service-dish card"')) + '</article>'.length)
   .replace(/<a class="room-service-dish__link"[^>]+>/, '<div class="room-service-dish__link">').replace('</a>', '</div>');
 const menu = `
-<section class="room-service-menu" data-menu-body="1" aria-label="Меню заказа еды в номер" style="--room-background: {{blockBg}}; --room-card-background: {{cardBg}}; --room-block-radius: {{rBlock}}; --room-card-radius: {{rCard}}; --menu-button-radius: {{rBtnRound}}; --menu-accent: {{accent}}; --menu-accent-text: {{accentText}}; --menu-secondary-bg: {{secBg}}; --menu-secondary-text: {{secText}}">
+<section class="room-service-menu" data-menu-body="1" aria-label="Меню заказа еды в номер" style="--room-background: {{blockBg}}; --room-card-background: {{cardBg}}; --room-block-radius: {{rBlock}}; --room-card-radius: {{rCard}}; --menu-button-radius: {{rBtnRound}}; --menu-accent: {{accent}}; --menu-accent-text: {{accentText}}; --menu-secondary-bg: {{menuChipBg}}; --menu-secondary-text: {{textColor}}; --menu-chip-line: {{secLine}}">
 <sc-if value="{{menuRestaurantOn}}"><p class="room-service-menu__restaurant" style="color: color-mix(in srgb, {{textColor}} 65%, {{cardBg}})">{{menuRestaurantInfo}}</p></sc-if>
 <nav class="room-service-menu__tabs" data-menu-nav="1" aria-label="Разделы меню" onKeyDown="{{onMenuKey}}">
 <sc-for list="{{menuTabs}}" as="menuTab"><a class="room-service-menu__tab" data-menu-link="{{menuTab.id}}" href="{{menuTab.href}}" onClick="{{menuTab.pick}}">{{menuTab.label}}</a></sc-for>
@@ -28,7 +28,8 @@ const cartPill = mobileHome.match(/<a href="\{\{cartHref\}\}" data-cart-pill="1"
 html = html.replace("root.querySelector('[data-cart-pill]') || root.querySelector('[data-fly-anchor]')", "Array.from(root.querySelectorAll('[data-cart-pill]')).find(el => el.getClientRects().length) || root.querySelector('[data-fly-anchor]')");
 html = html.replace('<sc-if value="{{sidebarCartOn}}">', '<sc-if value="{{hasCart}}">' + cartPill + '</sc-if>\n<sc-if value="{{sidebarCartOn}}">');
 html = html.replace('<title>Услуги — главная, десктоп</title>', '<title>Заказ еды в номер</title>');
-html = html.replace('</head>', '<link rel="stylesheet" href="room-service-menu.css?v=9">\n</head>');
+html = html.replace('</head>', '<link rel="stylesheet" href="room-service-menu.css?v=11">\n</head>');
+html = html.replace(/room-service-menu\.js\?v=\d+/, 'room-service-menu.js?v=7');
 html = html.replaceAll('aria-label="К услугам сети"', 'aria-label="{{hotelBackLabel}}"').replaceAll('title="К услугам сети"', 'title="{{hotelBackLabel}}"');
 html = html.replace('К услугам сети</a>', 'Назад к услугам отеля</a>');
 // Replace the catalog inside the scrolling region; retain the shared dialogs,
