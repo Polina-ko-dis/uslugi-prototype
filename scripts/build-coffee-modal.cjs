@@ -11,7 +11,7 @@ for (const name of ['Main.html', 'MainTablet.html', 'MainDesktop.html']) {
   html = html.replace(/<!-- room-dish-modal:start -->[\s\S]*?<!-- room-dish-modal:end -->\s*/, '');
   html = html.replace('<sc-if value="{{modalOn}}"', template + '\n' + dishTemplate + '\n<sc-if value="{{modalOn}}"');
   html = html.replace(/<link rel="stylesheet" href="room-service-coffee\.css[^\"]*">\s*/, '');
-  html = html.replace('</head>', '<link rel="stylesheet" href="room-service-coffee.css?v=nutrition-surface1">\n</head>');
+  html = html.replace('</head>', '<link rel="stylesheet" href="room-service-coffee.css?v=mobile-fit1">\n</head>');
   html = html.replace('value="{{dish.notInCart}}"', 'value="{{dish.showAdd}}"');
   html = html.replace(/(<article class="room-service-dish card" data-room-dish="\{\{dish.id\}\}")[^>]*>/, '$1 data-configurable="{{dish.configurable}}" onClick="{{dish.openCard}}">');
   html = html.replace(/(<button[^>]+data-dish-action="add"[^>]+onClick=")\{\{dish\.inc\}\}/, '$1{{dish.add}}');
