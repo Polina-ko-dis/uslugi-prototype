@@ -23,6 +23,21 @@ function storefront(width = 390, options = {}) {
   return { app: context, view: () => new context.LegacyComponent().renderVals(), flush() { for (const [id,fn] of [...pending]) { pending.delete(id); fn(); } } };
 }
 
+test('analytics notice opens on every baseline page and both choices dismiss only the current view', () => {
+  for (const page of ['main', 'service', 'cart', 'success']) {
+    for (const action of ['acceptAnalytics', 'declineAnalytics']) {
+      const {app, view} = storefront(390, {page, network: false});
+      assert.equal(view().analyticsOpen, true, page + ' initially shows the notice');
+      view()[action]();
+      assert.equal(view().analyticsOpen, false);
+      assert.equal(app.Legacy.state.analyticsConsent, action === 'acceptAnalytics');
+      app.Legacy.set({live: 'Обновление корзины'});
+      assert.equal(view().analyticsOpen, false, 'ordinary updates do not reopen the notice');
+      assert.equal(storefront(390, {page, network: false}).view().analyticsOpen, true, 'a new page shows it again');
+    }
+  }
+});
+
 test('main starts with the hotel picker over the loaded catalog, including for a remembered hotel', () => {
   const { app, view } = storefront(390,{ initial: true, hotelId: '3' });
   assert.equal(app.Legacy.state.localeOpen,'hotel');

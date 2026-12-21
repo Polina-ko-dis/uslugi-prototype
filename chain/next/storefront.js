@@ -43,6 +43,7 @@
     zoldol: { name: 'Золотая Долина', accent: '255,200,0', radius: '30px', font: 'Arial,sans-serif', logo: '../assets/c631464bff161dbfed48c1e6d5d1c142.png' }
   };
   const state = {
+    analyticsOpen: true, analyticsConsent: null,
     dialog: '', guestOpen: false, galleryOpen: false, localeOpen: initialHotelPicker ? 'hotel' : '', catalogLoading: false, serviceId: C.services[0].id,
     initialHotelPickerOpen: initialHotelPicker,
     date: today, slot: '', qty: 1, adults: 0, children: 0, offset: 0, calendarOpen: false, imageIndex: 0,
@@ -240,6 +241,9 @@
     };
     return {
       themeStyle: themeStyle(), backgroundInert: !noModal, close: () => L.close(), overlayClick: event => { if (event.target === event.currentTarget) L.close(); },
+      analyticsOpen: state.analyticsOpen,
+      acceptAnalytics: () => L.set({analyticsOpen: false, analyticsConsent: true}),
+      declineAnalytics: () => L.set({analyticsOpen: false, analyticsConsent: false}),
       serviceOpen: state.dialog === 'service', cartOpen: state.dialog === 'cart', guestOpen: state.guestOpen, galleryOpen: state.galleryOpen,
       localeOpen: !!state.localeOpen, success: state.success, catalogVisible: !state.success && !state.catalogLoading, live: state.live,
       skeletonVisible: state.catalogLoading, skeletonCards, storefrontReady: !state.catalogLoading, storefrontBusy: String(state.catalogLoading),
@@ -343,6 +347,12 @@
     row.classList.toggle('legacy-header__row--hide-logo', required > available + .5);
   }
 
+  function syncAnalyticsLayout() {
+    const shell = document.querySelector('.legacy-shell');
+    const banner = document.querySelector('.legacy-analytics');
+    if (shell) shell.style.setProperty('--legacy-analytics-height', (banner ? Math.ceil(banner.getBoundingClientRect().height) : 0) + 'px');
+  }
+
   window.LegacyComponent = class extends window.DC.DCLogic {
     componentDidMount() { this.unsubscribe = L.subscribe(() => this.setState({ tick: (this.state.tick || 0) + 1 })); }
     componentWillUnmount() { if (this.unsubscribe) this.unsubscribe(); }
@@ -366,14 +376,36 @@
       };
       document.addEventListener('keydown',this.onKey);
       window.addEventListener('resize',syncHeaderLogo);
-      if (document.fonts) document.fonts.ready.then(syncHeaderLogo);
+      window.addEventListener('resize',syncAnalyticsLayout);
+      this.onPageShow = event => { if (event.persisted) L.set({analyticsOpen: true, analyticsConsent: null}); };
+      window.addEventListener('pageshow',this.onPageShow);
+      if (window.ResizeObserver) {
+        this.analyticsObserver = new ResizeObserver(syncAnalyticsLayout);
+        const banner = document.querySelector('.legacy-analytics');
+        if (banner) this.analyticsObserver.observe(banner);
+      }
+      if (document.fonts) document.fonts.ready.then(() => { syncHeaderLogo(); syncAnalyticsLayout(); });
       const page = document.body.dataset.page;
       if (page === 'service') L.openService(new URLSearchParams(location.search).get('s') || C.services[0].id);
       else if (page === 'cart') L.openCart();
       L.syncFocus();
       syncHeaderLogo();
+      syncAnalyticsLayout();
     }
-    componentDidUpdate() { L.syncFocus(); syncHeaderLogo(); }
-    componentWillUnmount() { super.componentWillUnmount(); document.removeEventListener('keydown',this.onKey); window.removeEventListener('resize',syncHeaderLogo); document.body.style.overflow = ''; }
+    componentDidUpdate() {
+      L.syncFocus(); syncHeaderLogo(); syncAnalyticsLayout();
+      if (this.analyticsObserver) {
+        this.analyticsObserver.disconnect();
+        const banner = document.querySelector('.legacy-analytics');
+        if (banner) this.analyticsObserver.observe(banner);
+      }
+    }
+    componentWillUnmount() {
+      super.componentWillUnmount(); document.removeEventListener('keydown',this.onKey);
+      window.removeEventListener('resize',syncHeaderLogo); window.removeEventListener('resize',syncAnalyticsLayout);
+      window.removeEventListener('pageshow',this.onPageShow);
+      if (this.analyticsObserver) this.analyticsObserver.disconnect();
+      document.body.style.overflow = '';
+    }
   };
 })();
