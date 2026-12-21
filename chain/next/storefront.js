@@ -350,6 +350,12 @@
   function syncAnalyticsLayout() {
     const shell = document.querySelector('.legacy-shell');
     const banner = document.querySelector('.legacy-analytics');
+    const actions = banner && banner.querySelector('.legacy-analytics__actions');
+    if (actions) {
+      const buttons = actions.querySelectorAll('button');
+      actions.classList.toggle('legacy-analytics__actions--stacked', buttons.length === 2 &&
+        Math.abs(buttons[0].getBoundingClientRect().top - buttons[1].getBoundingClientRect().top) > 1);
+    }
     if (shell) shell.style.setProperty('--legacy-analytics-height', (banner ? Math.ceil(banner.getBoundingClientRect().height) : 0) + 'px');
   }
 

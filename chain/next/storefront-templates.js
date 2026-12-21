@@ -44,8 +44,8 @@
       <section class="legacy-analytics" aria-label="Сбор аналитических данных">
         <p class="legacy-analytics__text">Мы собираем данные о ваших действиях в сервисе, чтобы улучшать его работу и удобства использования. Подробнее — в <span class="legacy-analytics__terms">условиях обработки аналитических данных</span>.</p>
         <div class="legacy-analytics__actions">
-          <button type="button" class="legacy-button legacy-button--primary" onClick="{{acceptAnalytics}}">Согласен</button>
           <button type="button" class="legacy-button legacy-button--secondary" onClick="{{declineAnalytics}}">Не собирать данные</button>
+          <button type="button" class="legacy-button legacy-button--primary" onClick="{{acceptAnalytics}}">Согласен</button>
         </div>
       </section>`,
     LegacyHeader: `

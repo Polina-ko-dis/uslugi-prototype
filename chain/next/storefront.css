@@ -309,17 +309,18 @@ dc-host { display: contents; }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   .legacy-analytics { background: rgba(var(--sys-color-surface-bright),.8); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); }
 }
-.legacy-analytics__text { flex: 1; min-width: 0; margin: 0; overflow-wrap: break-word; }
+.legacy-analytics__text { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 20px; overflow-wrap: break-word; }
 .legacy-analytics__terms { text-decoration: underline; text-underline-offset: 3px; }
 .legacy-analytics__actions { display: flex; flex: 0 0 auto; align-items: center; flex-wrap: wrap; gap: 12px; }
 .legacy-analytics__actions .legacy-button { min-height: 44px; white-space: nowrap; }
+.legacy-analytics__actions--stacked .legacy-button--primary { order: -1; }
 .legacy-shell:has(.legacy-analytics) .legacy-demo { bottom: calc(var(--legacy-analytics-height,0px) + 16px); }
 @media (max-width:1199px) {
   .legacy-analytics { padding-inline: max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px)); gap: 16px; }
 }
 @media (max-width:767px) {
   .legacy-analytics { flex-direction: column; align-items: stretch; gap: 16px; padding-top: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom,0px)); }
-  .legacy-analytics__actions { align-self: flex-start; }
+  .legacy-analytics__actions { align-self: flex-end; }
 }
 @media (max-width:637px) {
   .legacy-shell:has(.legacy-analytics) .legacy-floating-cart { bottom: calc(var(--legacy-analytics-height,0px) + 2rem + env(safe-area-inset-bottom,0px)); }
