@@ -5,9 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '../chain');
 
-function app(menu = true, hotel = 2, network = true) {
-  const search = (hotel ? '?hotel=' + hotel + '&' : '?') + 'ab=off&city=moscow';
-  const storage = new Map();
+function app(menu = true, hotel = 2, network = true, restaurant = null, storage = new Map()) {
+  const search = (hotel ? '?hotel=' + hotel + '&' : '?') + 'ab=off&city=moscow' + (restaurant ? '&restaurant=' + encodeURIComponent(restaurant) : '');
   const context = {
     URL, URLSearchParams, innerWidth: 1440,
     location: {search, href: 'https://example.test/chain/' + (menu ? 'RoomService' : 'MainDesktop') + '.html' + search},
@@ -15,6 +14,7 @@ function app(menu = true, hotel = 2, network = true) {
     document: {body: {getAttribute() {return null;}}, documentElement: {classList: {add() {}}}},
     localStorage: {getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v), removeItem: k => storage.delete(k)},
     addEventListener() {}, setTimeout() {}, clearTimeout() {},
+    history: {replaceState(_state, _title, href) {context.location.href = new URL(href, context.location.href).href;}},
     DCLogic: class {constructor(props) {this.props = props; this.state = {};} setState(patch) {Object.assign(this.state, patch);}}
   };
   context.window = context;
@@ -47,6 +47,122 @@ test('menu keeps all five sections and replaces the hotel catalog', () => {
   assert.deepEqual(Array.from(view.menuSections, s => s.label), ['Напитки', 'Салаты', 'Супы', 'Горячее', 'Десерты']);
   assert.ok(view.menuSections.every(s => s.dishes.length > 0));
   assert.equal(new URL(view.networkHref, 'https://example.test').searchParams.get('hotel'), '2');
+});
+
+test('restaurant menu identifies the selected restaurant and its order conditions', () => {
+  const restaurants = [
+    ['lobby-bar', 'Заказ из Лобби-бара', 'Лобби-бар · 08:00–22:00'],
+    ['evening-moscow', 'Заказ из «Вечерней Москвы»', 'Ресторан «Вечерняя Москва» · 14:00–02:00'],
+    ['tokyo', 'Заказ из «Токио»', 'Суши-бар «Токио» · 12:00–23:00'],
+    ['tbilisi', 'Заказ из «Тбилиси»', 'Ресторан «Тбилиси» · 11:00–23:00'],
+    ['green-garden', 'Заказ из «Зелёного сада»', 'Кафе «Зелёный сад» · 09:00–21:00']
+  ];
+  for (const network of [true, false]) {
+    for (const [id, title, info] of restaurants) {
+      const {page, context} = app(true, network ? 2 : null, network, id);
+      const view = page.renderVals();
+      assert.equal(view.hotelTitle, title);
+      assert.equal(context.document.title, title);
+      assert.equal(view.menuRestaurantOn, true);
+      assert.equal(view.menuRestaurantInfo, info + ' · Доставка 20–30 мин · Заказ от 300 ₽');
+      assert.equal(view.compactTitleOn, true);
+      const back = new URL(view.networkHref, 'https://example.test/chain/');
+      assert.equal(back.searchParams.get('hotel'), network ? '2' : null);
+      assert.equal(back.searchParams.get('city'), 'moscow');
+      assert.equal(back.searchParams.has('restaurant'), false);
+      assert.equal(back.hash, '#room-service-title');
+      assert.ok(view.menuSections.every(section => section.dishes.length > 0));
+    }
+  }
+});
+
+test('an absent or unknown restaurant retains the existing general menu', () => {
+  for (const id of [null, 'missing-restaurant', '<script>alert(1)</script>']) {
+    const {page} = app(true, 2, true, id);
+    const view = page.renderVals();
+    assert.equal(view.hotelTitle, 'Заказ еды в номер');
+    assert.equal(view.menuRestaurantOn, false);
+    assert.equal(view.menuRestaurantInfo, '');
+    assert.equal(view.hotelBackLabel, 'Назад к услугам отеля');
+  }
+});
+
+test('the same dish from different restaurant pages has independent cart quantities across reloads', () => {
+  const storage = new Map();
+  function restaurantPage(id) {
+    const state = app(true, 2, true, id, storage);
+    state.page.flyToCart = function () {};
+    return state;
+  }
+  const firstDrink = state => state.page.renderVals().menuSections.find(section => section.id === 'drinks').dishes[0];
+  let lobby = restaurantPage('lobby-bar');
+  firstDrink(lobby).inc();
+  let evening = restaurantPage('evening-moscow');
+  assert.equal(firstDrink(evening).quantity, 0, 'another restaurant must start with an independent counter');
+  firstDrink(evening).inc();
+  firstDrink(evening).inc();
+  assert.equal(firstDrink(evening).quantity, 2);
+  assert.equal(evening.context.CAT.cart.total(), 750);
+  lobby = restaurantPage('lobby-bar');
+  assert.equal(firstDrink(lobby).quantity, 1);
+  assert.equal(firstDrink(lobby).id, 'cappuccino');
+  assert.equal(firstDrink(evening).id, 'evening-moscow:cappuccino');
+  evening = restaurantPage('evening-moscow');
+  firstDrink(evening).dec();
+  firstDrink(evening).dec();
+  assert.equal(firstDrink(evening).notInCart, true);
+  assert.equal(restaurantPage('lobby-bar').context.CAT.cart.countOf('cappuccino'), 1);
+});
+
+test('all five restaurant menus register persistent dish identities and keep carts isolated by hotel', () => {
+  const storage = new Map();
+  for (const id of ['lobby-bar', 'evening-moscow', 'tokyo', 'tbilisi', 'green-garden']) {
+    const {page} = app(true, 2, true, id, storage);
+    page.flyToCart = function () {};
+    page.renderVals().menuSections[0].dishes[0].inc();
+  }
+  const restored = app(true, 2, true, 'tokyo', storage);
+  const cart = restored.context.CAT.cart;
+  assert.deepEqual(Array.from(cart.lines(), line => line.id), ['cappuccino', 'evening-moscow:cappuccino', 'tokyo:cappuccino', 'tbilisi:cappuccino', 'green-garden:cappuccino']);
+  assert.equal(cart.total(), 1250);
+  assert.equal(restored.page.renderVals().menuSections[0].dishes[0].quantity, 1);
+  assert.equal(app(true, 3, true, 'tokyo', storage).context.CAT.cart.count(), 0);
+  assert.equal(app(true, null, false, 'tokyo', storage).context.CAT.cart.count(), 0);
+});
+
+test('restaurant menu cart link selects the current restaurant order', () => {
+  const {page} = app(true, 2, true, 'tokyo');
+  const url = new URL(page.renderVals().cartHref, 'https://example.test/chain/');
+  assert.equal(url.searchParams.get('cartGroup'), 'room-service-tokyo');
+  assert.equal(url.searchParams.get('hotel'), '2');
+});
+
+test('added-dish notification identifies the dish restaurant', () => {
+  for (const [restaurant, dish, name] of [
+    ['lobby-bar', 'cappuccino', 'Лобби-бар'],
+    ['evening-moscow', 'evening-moscow:cappuccino', 'Ресторан «Вечерняя Москва»'],
+    ['tokyo', 'tokyo:cappuccino', 'Суши-бар «Токио»']
+  ]) {
+    const {page} = app(true, 2, true, restaurant);
+    page.state.toast = dish;
+    const view = page.renderVals();
+    assert.equal(view.toastOn, true);
+    assert.equal(view.toast.meta, name + ' · 1 шт.');
+  }
+});
+
+test('adding from a restaurant persists its active cart tab after another tab was selected', () => {
+  const {context, page} = app(true, 2, true, 'tokyo');
+  page.flyToCart = function () {};
+  context.CAT.cart.add('cappuccino');
+  const drink = () => page.renderVals().menuSections[0].dishes[0];
+  drink().inc();
+  context.P.cartPageVals(page, 'Desktop').cartTabs[0].pick();
+  assert.equal(new URL(context.location.href).searchParams.get('cartGroup'), 'room-service');
+  drink().inc();
+  assert.equal(page.state.cartGroup, 'room-service-tokyo');
+  assert.equal(new URL(context.location.href).searchParams.get('cartGroup'), 'room-service-tokyo');
+  assert.equal(context.P.qs.get('cartGroup'), 'room-service-tokyo');
 });
 
 test('menu keeps its title and back navigation without a chain hotel, with photos on or off', () => {

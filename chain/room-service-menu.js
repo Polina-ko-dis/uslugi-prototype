@@ -66,11 +66,19 @@
       values.hotelBackLabel = 'К услугам сети';
       if (!isMenu) return values;
       var page = this;
-      var dishes = P.roomServiceValues(page, true, '1', true).roomServiceDishes;
+      var restaurant = P.roomServiceRestaurants.find(function (item) { return item.id === P.qs.get('restaurant'); });
+      var dishes = P.roomServiceValues(page, true, '1', true, restaurant && restaurant.id).roomServiceDishes;
+      if (restaurant) {
+        var cartHref = new URL(values.cartHref, location.href);
+        cartHref.searchParams.set('cartGroup', restaurant.cartGroupId);
+        values.cartHref = cartHref.pathname.slice(cartHref.pathname.lastIndexOf('/') + 1) + cartHref.search + cartHref.hash;
+      }
       values.roomServiceMenuOn = true;
       values.hotelPage = true;
       values.compactTitleOn = true;
-      values.hotelTitle = 'Заказ еды в номер';
+      values.hotelTitle = restaurant ? restaurant.orderTitle : 'Заказ еды в номер';
+      values.menuRestaurantOn = !!restaurant;
+      values.menuRestaurantInfo = restaurant ? P.roomServiceRestaurantInfo(restaurant) : '';
       values.hotelBackLabel = 'Назад к услугам отеля';
       values.networkHref = P.home(suffix) + '#room-service-title';
       values.mainOn = values.roomServiceOn = values.popTopOn = values.popInOn = values.popScreenOn = false;

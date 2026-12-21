@@ -1,12 +1,16 @@
 .cart-tabs {
   display: flex;
   flex: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-padding-inline: 20px;
   padding: 0 20px;
   border-bottom: 1px solid #EEECE7;
 }
 .cart-tabs__tab {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  min-width: max-content;
   min-height: 48px;
   margin-bottom: -1px;
   padding: 12px 8px;

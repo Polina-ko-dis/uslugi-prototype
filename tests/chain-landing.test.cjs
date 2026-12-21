@@ -615,7 +615,8 @@ test('restaurant galleries switch independently through photo indicators', () =>
 
 test('restaurant cards support keyboard activation and gallery navigation in both modes', () => {
   for (const mode of ['2', '3-plus']) {
-    const page = main(app('?hotel=1&ab=off'), 'Desktop');
+    const state = app('?hotel=1&ab=off');
+    const page = main(state, 'Desktop');
     page.renderVals().onRoomServiceMode({target: {value: mode}});
     const card = page.renderVals().roomServiceRestaurants[0];
     const target = {closest() {return null;}};
@@ -623,16 +624,44 @@ test('restaurant cards support keyboard activation and gallery navigation in bot
     assert.equal(page.renderVals().roomServiceRestaurants[0].photoNumber, 2);
     assert.equal(page.renderVals().roomServiceStatus, '');
     card.onKey({key: 'Enter', target, currentTarget: target, preventDefault() {}});
-    assert.ok(page.renderVals().roomServiceStatus.includes('Лобби-бар'));
+    const destination = new URL(state.location.href, 'https://example.test/chain/');
+    assert.equal(destination.pathname, '/chain/RoomService.html');
+    assert.equal(destination.searchParams.get('restaurant'), 'lobby-bar');
+  }
+});
+
+test('every restaurant opens its menu and preserves hotel, city and display context', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    for (const network of [true, false]) {
+      for (const mode of ['2', '3-plus']) {
+        const ids = ['lobby-bar', 'evening-moscow', 'tokyo', 'tbilisi', 'green-garden'].slice(0, mode === '2' ? 2 : 5);
+        ids.forEach((id, index) => {
+          const state = app('?hotel=2&city=moscow&ab=off&pop=1', new Map(), network);
+          const page = main(state, suffix);
+          page.renderVals().onRoomServiceMode({target: {value: mode}});
+          const card = page.renderVals().roomServiceRestaurants[index];
+          card.open({target: {closest() {return null;}}});
+          const destination = new URL(state.location.href, 'https://example.test/chain/');
+          assert.equal(destination.pathname, '/chain/RoomService.html');
+          assert.equal(destination.searchParams.get('restaurant'), id);
+          assert.equal(destination.searchParams.get('hotel'), network ? '2' : null);
+          assert.equal(destination.searchParams.get('city'), 'moscow');
+          assert.equal(destination.searchParams.get('ab'), 'off');
+          assert.equal(destination.searchParams.get('pop'), '1');
+        });
+      }
+    }
   }
 });
 
 test('gallery controls do not activate restaurant cards', () => {
-  const page = main(app('?hotel=1&ab=off'), 'Desktop');
+  const state = app('?hotel=1&ab=off');
+  const page = main(state, 'Desktop');
   page.renderVals().onRoomServiceMode({target: {value: '2'}});
   const card = page.renderVals().roomServiceRestaurants?.[0];
   assert.ok(card, 'restaurant card must exist');
   card.open({detail: 1, target: {closest() {return {};}}});
+  assert.equal(state.location.href, 'https://example.test/chain/MainDesktop.html?hotel=1&ab=off');
   assert.equal(page.renderVals().roomServiceStatus, '');
 });
 

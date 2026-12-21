@@ -331,6 +331,14 @@
     };
   };
 
+  P.setCartGroup = function (comp, id) {
+    var url = new URL(location.href);
+    url.searchParams.set('cartGroup', id);
+    P.qs.set('cartGroup', id);
+    history.replaceState(null, '', url.href);
+    comp.setState({cartGroup: id});
+  };
+
   P.cartPageVals = function (comp, S) {
     var ctx = P.ctx();
     var lines = C.cart.lines();
@@ -348,12 +356,17 @@
       };
     });
     var n = C.cart.count();
-    var groups = [
-      {id: 'room-service', title: 'Заказ в номер', subtitle: 'Лобби-бар · Доставка 20–30 мин', bookLabel: 'Заказать в номер'},
+    var foodRestaurants = C.restaurants.filter(function (restaurant) {
+      return lines.some(function (line) { return C.byId[line.id].restaurantId === restaurant.id; });
+    });
+    var groups = foodRestaurants.map(function (restaurant) {
+      return {id: restaurant.cartGroupId, restaurantId: restaurant.id, roomService: true,
+        title: foodRestaurants.length > 1 ? restaurant.name : 'Заказ в номер',
+        subtitle: restaurant.name + ' · Доставка 20–30 мин', bookLabel: 'Заказать в номер'};
+    }).concat([
       {id: 'services', title: 'Другие услуги', subtitle: '', bookLabel: 'Забронировать услуги'}
-    ].map(function (group) {
-      var food = group.id === 'room-service';
-      var selected = lines.filter(function (l) { return !!C.byId[l.id].roomService === food; });
+    ]).map(function (group) {
+      var selected = lines.filter(function (l) { return C.orderGroupOf(l.id) === group.id; });
       var count = selected.reduce(function (a, l) { return a + l.count; }, 0);
       var total = selected.reduce(function (a, l) { return a + C.lineTotal(C.byId[l.id], l.qty) * l.count; }, 0);
       var quote = selected.some(function (l) { return C.byId[l.id].price === null; });
@@ -362,23 +375,20 @@
         count: count, countLabel: count + ' ' + C.plural(count, 'позиция', 'позиции', 'позиций'),
         hasSubtitle: !!group.subtitle,
         total: C.money(total) + (quote ? ' + запрос' : ''),
-        items: items.filter(function (item) { return !!C.byId[item.id].roomService === food; }),
+        items: items.filter(function (item) { return C.orderGroupOf(item.id) === group.id; }),
         book: function () {
           if (!C.cart.placeOrder(group.id)) return;
           P.go('Success' + S + '.html');
         }
       });
     }).filter(function (group) { return group.count > 0; });
-    var requestedGroup = comp.state && comp.state.cartGroup || P.qs.get('cartGroup');
+    var currentRestaurant = C.restaurantById[P.qs.get('restaurant')];
+    var requestedGroup = comp.state && comp.state.cartGroup || P.qs.get('cartGroup') || currentRestaurant && currentRestaurant.cartGroupId;
     var activeGroup = groups.find(function (group) { return group.id === requestedGroup; }) || groups[0];
     function selectGroup(id) {
       comp.__cartTabFocus = id;
       comp.__cartScrollReset = true;
-      var url = new URL(location.href);
-      url.searchParams.set('cartGroup', id);
-      P.qs.set('cartGroup', id);
-      history.replaceState(null, '', url.href);
-      comp.setState({cartGroup: id});
+      P.setCartGroup(comp, id);
     }
     var hasTabs = groups.length > 1;
     var tabs = groups.map(function (group, index) {
@@ -390,6 +400,10 @@
         pick: function () { selectGroup(group.id); },
         setEl: function (el) {
           if (el && comp.__cartTabFocus === group.id) { comp.__cartTabFocus = null; el.focus(); }
+          if (el && selected && el.parentElement) {
+            var row = el.parentElement, rect = el.getBoundingClientRect(), bounds = row.getBoundingClientRect();
+            if (rect.left < bounds.left || rect.right > bounds.right) row.scrollLeft += rect.left - bounds.left - 16;
+          }
         },
         onKey: function (event) {
           var next;
@@ -409,8 +423,8 @@
       cartPanelRole: hasTabs ? 'tabpanel' : 'region',
       cartPanelLabelledBy: hasTabs && activeGroup ? activeGroup.tabId : null,
       cartPanelLabel: !hasTabs && activeGroup ? activeGroup.title : null,
-      isRoomService: !!activeGroup && activeGroup.id === 'room-service',
-      showGuest: !activeGroup || activeGroup.id !== 'room-service',
+      isRoomService: !!activeGroup && !!activeGroup.roomService,
+      showGuest: !activeGroup || !activeGroup.roomService,
       setCartContent: function (el) {
         if (el && comp.__cartScrollReset) { el.scrollTop = 0; comp.__cartScrollReset = false; }
       },
@@ -430,7 +444,7 @@
       var sum = s.price === null ? 'По запросу' : (s.price === 0 ? 'Бесплатно' : C.money(C.lineTotal(s, l.qty) * l.count));
       return {
         img: s.img, name: s.name + (l.count > 1 ? ' × ' + l.count : ''),
-        properties: s.roomService ? ['Лобби-бар', C.qtyWord(s.q.unit, l.qty)] : [C.DATE, l.time, C.qtyWord(s.q.unit, l.qty), duration].filter(Boolean),
+        properties: s.roomService ? [C.restaurantById[s.restaurantId].name, C.qtyWord(s.q.unit, l.qty)] : [C.DATE, l.time, C.qtyWord(s.q.unit, l.qty), duration].filter(Boolean),
         price: sum.replace(/\s*₽$/, ''),
         currency: s.price > 0 ? '₽' : ''
       };

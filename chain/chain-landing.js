@@ -8,40 +8,12 @@
   var roomServiceModeKey = 'uslugi-chain-room-service-mode';
   var popularCollectionKey = 'uslugi-chain-popular-collection';
   var roomServiceMealIds = ['room-breakfast', 'kids-menu'];
-  var restaurants = [
-    {
-      id: 'lobby-bar', name: 'Лобби-бар', hours: '08:00–22:00', description: 'Кофе, чай, выпечка',
-      photos: [
-        {file: 'coffee.png', alt: 'Кофе с молочной пеной'},
-        {file: 'iced-drink.png', alt: 'Холодный напиток со льдом'},
-        {file: 'caprese.png', alt: 'Капрезе с томатами и моцареллой'},
-        {file: 'eggs-toast.png', alt: 'Тост с авокадо и яйцами'}
-      ]
-    },
-    {
-      id: 'evening-moscow', name: 'Ресторан «Вечерняя Москва»', hours: '14:00–02:00', description: 'Русская и европейская кухня',
-      photos: [
-        {file: 'pasta.png', alt: 'Паста в сливочном соусе'},
-        {file: 'dumplings.png', alt: 'Вареники со сметаной'},
-        {file: 'salad.png', alt: 'Салат с зеленью, грибами и томатами'},
-        {file: 'cheese.png', alt: 'Сырная тарелка с виноградом'}
-      ]
-    },
-    {
-      id: 'tokyo', name: 'Суши-бар «Токио»', hours: '12:00–23:00', description: 'Суши, роллы, японская кухня',
-      photos: [{file: 'sushi.png', alt: 'Ассорти суши с рыбой и икрой'}]
-    },
-    {
-      id: 'tbilisi', name: 'Ресторан «Тбилиси»', hours: '11:00–23:00', description: 'Грузинская кухня',
-      photos: [{file: 'khachapuri.png', alt: 'Хачапури по-аджарски с яйцом'}]
-    },
-    {
-      id: 'green-garden', name: 'Кафе «Зелёный сад»', hours: '09:00–21:00', description: 'Свежие салаты и лёгкие блюда',
-      photos: [{file: 'salad.png', alt: 'Зелёный салат с яйцом и томатами'}]
-    }
-  ];
+  var restaurants = window.CAT.restaurants;
 
-  var lobbyDishes = window.CAT.roomServiceDishes;
+  P.roomServiceRestaurants = restaurants;
+  P.roomServiceRestaurantInfo = function (restaurant) {
+    return restaurant.name + ' · ' + restaurant.hours + ' · Доставка 20–30 мин · Заказ от 300 ₽';
+  };
 
   function collapseHotelPhoto(page) {
     if ((!network || hotel) && page.photoOn() && !page.state.chainHeaderCollapsed) page.setState({chainHeaderCollapsed: true});
@@ -59,17 +31,18 @@
     }
   }
 
-  function roomServiceValues(page, visible, mode, fullMenu) {
+  function roomServiceValues(page, visible, mode, fullMenu, restaurantId) {
     var single = visible && mode === '1';
     var lobby = restaurants[0];
+    var dishes = window.CAT.restaurantMenus[restaurantId || lobby.id] || window.CAT.roomServiceDishes;
     return {
       roomServiceOn: visible,
       roomServiceSingleOn: single,
       roomServiceRestaurantsOn: visible && !single,
       roomServiceHeadingClass: 'room-service__heading' + (single ? ' room-service__heading--single' : ''),
-      roomServiceSubtitle: single ? lobby.name + ' · ' + lobby.hours + ' · Доставка 20–30 мин · Заказ от 300 ₽' : '',
+      roomServiceSubtitle: single ? P.roomServiceRestaurantInfo(lobby) : '',
       roomServiceAll: function () { page.setState({roomServiceStatus: lobby.name + ': меню скоро появится.'}); },
-      roomServiceDishes: single ? lobbyDishes.filter(function (dish) { return fullMenu || !dish.menuOnly; }).map(function (dish) {
+      roomServiceDishes: single ? dishes.filter(function (dish) { return fullMenu || !dish.menuOnly; }).map(function (dish) {
         var cart = window.CAT.cart;
         var quantity = cart.countOf(dish.id);
         function changeQuantity(delta, event) {
@@ -86,6 +59,7 @@
             var card = first && event && event.currentTarget && event.currentTarget.closest ? event.currentTarget.closest('article') : null;
             var picture = card ? card.querySelector('img') : null;
             cart.add(dish.id, '', 1);
+            P.setCartGroup(page, window.CAT.orderGroupOf(dish.id));
             if (first) page.flyToCart(picture, dish.id, dish.img, {cartAdded: true, cartWasEmpty: cartWasEmpty});
           }
           else {
@@ -124,7 +98,7 @@
         }
         function open(event) {
           if (event && event.target && event.target.closest('button')) return;
-          page.setState({roomServiceStatus: restaurant.name + ': меню скоро появится.'});
+          P.go('RoomService.html?restaurant=' + restaurant.id);
         }
         return {
           id: restaurant.id, name: restaurant.name, hours: restaurant.hours, description: restaurant.description,
@@ -365,7 +339,7 @@
       if (toastDish && toastDish.roomService) {
         values.toastOn = true;
         values.toast = {
-          name: toastDish.name, meta: 'Лобби-бар · 1 шт.', price: window.CAT.money(toastDish.price),
+          name: toastDish.name, meta: window.CAT.restaurantById[toastDish.restaurantId].name + ' · 1 шт.', price: window.CAT.money(toastDish.price),
           thumb: 'width: 72px; height: 72px; border-radius: 16px; background: #E4E2DC url(' + toastDish.img + ') center / cover no-repeat'
         };
       }

@@ -86,6 +86,34 @@
     { id: 'certificate', cat: 'gifts', name: 'Подарочный сертификат в СПА', price: 5000, img: U('1549465220-1a8b9238cd48'), guests: '', duration: 'Действует 6 месяцев', slots: null, q: pcs(1, 5), desc: 'Электронный сертификат с вашим поздравлением.' }
   ];
 
+  var restaurants = [
+    {
+      id: 'lobby-bar', name: 'Лобби-бар', hours: '08:00–22:00', description: 'Кофе, чай, выпечка', orderTitle: 'Заказ из Лобби-бара',
+      photos: [{file: 'coffee.png', alt: 'Кофе с молочной пеной'}, {file: 'iced-drink.png', alt: 'Холодный напиток со льдом'}, {file: 'caprese.png', alt: 'Капрезе с томатами и моцареллой'}, {file: 'eggs-toast.png', alt: 'Тост с авокадо и яйцами'}]
+    },
+    {
+      id: 'evening-moscow', name: 'Ресторан «Вечерняя Москва»', hours: '14:00–02:00', description: 'Русская и европейская кухня', orderTitle: 'Заказ из «Вечерней Москвы»',
+      photos: [{file: 'pasta.png', alt: 'Паста в сливочном соусе'}, {file: 'dumplings.png', alt: 'Вареники со сметаной'}, {file: 'salad.png', alt: 'Салат с зеленью, грибами и томатами'}, {file: 'cheese.png', alt: 'Сырная тарелка с виноградом'}]
+    },
+    {
+      id: 'tokyo', name: 'Суши-бар «Токио»', hours: '12:00–23:00', description: 'Суши, роллы, японская кухня', orderTitle: 'Заказ из «Токио»',
+      photos: [{file: 'sushi.png', alt: 'Ассорти суши с рыбой и икрой'}]
+    },
+    {
+      id: 'tbilisi', name: 'Ресторан «Тбилиси»', hours: '11:00–23:00', description: 'Грузинская кухня', orderTitle: 'Заказ из «Тбилиси»',
+      photos: [{file: 'khachapuri.png', alt: 'Хачапури по-аджарски с яйцом'}]
+    },
+    {
+      id: 'green-garden', name: 'Кафе «Зелёный сад»', hours: '09:00–21:00', description: 'Свежие салаты и лёгкие блюда', orderTitle: 'Заказ из «Зелёного сада»',
+      photos: [{file: 'salad.png', alt: 'Зелёный салат с яйцом и томатами'}]
+    }
+  ];
+  var restaurantById = {};
+  restaurants.forEach(function (restaurant, index) {
+    restaurant.cartGroupId = index === 0 ? 'room-service' : 'room-service-' + restaurant.id;
+    restaurantById[restaurant.id] = restaurant;
+  });
+
   var byId = {};
   S.forEach(function (s) { byId[s.id] = s; });
   var roomServiceDishes = [
@@ -112,6 +140,21 @@
     dish.guests = dish.duration = '';
     byId[dish.id] = dish;
   });
+  // Keep the original Lobby Bar IDs so saved baskets remain valid.
+  // Register every restaurant on every page, including cart and confirmation.
+  var restaurantMenus = {};
+  restaurants.forEach(function (restaurant) {
+    restaurantMenus[restaurant.id] = roomServiceDishes.map(function (dish) {
+      var item = restaurant.id === 'lobby-bar' ? dish : Object.assign({}, dish, {id: restaurant.id + ':' + dish.id});
+      item.restaurantId = restaurant.id;
+      byId[item.id] = item;
+      return item;
+    });
+  });
+  function orderGroupOf(id) {
+    var item = byId[id];
+    return !item ? null : item.roomService ? restaurantById[item.restaurantId].cartGroupId : 'services';
+  }
   var catById = {};
   CATS.forEach(function (c) { catById[c.id] = c; c.items = S.filter(function (s) { return s.cat === c.id; }); });
 
@@ -176,15 +219,17 @@
     total: function () { return lines.reduce(function (a, l) { return a + lineTotal(byId[l.id], l.qty) * l.count; }, 0); },
     hasQuote: function () { return lines.some(function (l) { return byId[l.id].price === null; }); },
     placeOrder: function (group) {
-      if (group !== undefined && group !== 'room-service' && group !== 'services') return null;
+      var restaurant = restaurants.find(function (item) { return item.cartGroupId === group; });
+      if (group !== undefined && group !== 'services' && !restaurant) return null;
       var selected = lines.filter(function (l) {
-        return group === undefined || !!byId[l.id].roomService === (group === 'room-service');
+        return group === undefined || orderGroupOf(l.id) === group;
       });
       if (!selected.length) return null;
       var total = selected.reduce(function (a, l) { return a + lineTotal(byId[l.id], l.qty) * l.count; }, 0);
       var quote = selected.some(function (l) { return byId[l.id].price === null; });
       var order = { no: String(482317105 + Math.floor(Math.random() * 900)) + '-1', lines: selected, total: total, quote: quote };
       if (group) order.group = group;
+      if (restaurant) order.restaurantId = restaurant.id;
       save(OKEY, order);
       lines = lines.filter(function (l) { return selected.indexOf(l) === -1; });
       emit();
@@ -201,6 +246,7 @@
 
   window.CAT = {
     cats: CATS, services: S, byId: byId, catById: catById, roomServiceDishes: roomServiceDishes,
+    restaurants: restaurants, restaurantById: restaurantById, restaurantMenus: restaurantMenus, orderGroupOf: orderGroupOf,
     money: money, plural: plural, priceLabel: priceLabel, qtyWord: qtyWord, lineTotal: lineTotal,
     DATE: 'Пн, 14 декабря',
     cart: Cart

@@ -294,6 +294,83 @@ test('cart separates actual room-service dishes first and computes independent t
   assert.equal(view.count, 6);
 });
 
+test('restaurant cart tabs keep duplicate dishes in separate orders and use delivery details for each', () => {
+  const state = app('?hotel=1&restaurant=evening-moscow');
+  state.CAT.cart.add('cappuccino');
+  state.CAT.cart.add('evening-moscow:cappuccino');
+  state.CAT.cart.add('evening-moscow:cappuccino');
+  state.CAT.cart.add('tokyo:cappuccino');
+  state.CAT.cart.add('bike');
+  const editor = deliveryEditor(state);
+  let view = editor.view();
+  assert.deepEqual(Array.from(view.groups, group => group.id), ['room-service', 'room-service-evening-moscow', 'room-service-tokyo', 'services']);
+  assert.deepEqual(Array.from(view.cartTabs, tab => tab.title), ['Лобби-бар', 'Ресторан «Вечерняя Москва»', 'Суши-бар «Токио»', 'Другие услуги']);
+  assert.deepEqual(Array.from(view.groups, group => group.total), ['250 ₽', '500 ₽', '250 ₽', '500 ₽']);
+  assert.equal(view.activeGroups[0].id, 'room-service-evening-moscow');
+  assert.equal(view.isRoomService, true);
+  assert.equal(view.showGuest, false);
+  assert.match(view.activeGroups[0].subtitle, /Вечерняя Москва/);
+  view.cartTabs[2].pick();
+  view = editor.view();
+  assert.equal(view.activeGroups[0].id, 'room-service-tokyo');
+  assert.equal(view.isRoomService, true);
+  view.cartTabs[3].pick();
+  assert.equal(editor.view().isRoomService, false);
+  assert.equal(editor.view().showGuest, true);
+});
+
+test('restaurant checkout submits only its own dishes and confirmation identifies their restaurant', () => {
+  const storage = new Map();
+  const state = app('?hotel=1&city=moscow', storage);
+  state.CAT.cart.add('cappuccino');
+  state.CAT.cart.add('evening-moscow:cappuccino');
+  state.CAT.cart.add('evening-moscow:cappuccino');
+  state.CAT.cart.add('bike');
+  const group = state.P.cartPageVals({}, 'Desktop').groups.find(group => group.id === 'room-service-evening-moscow');
+  assert.ok(group, 'restaurant order must be available');
+  group.book();
+  const order = state.CAT.cart.lastOrder();
+  assert.equal(order.group, 'room-service-evening-moscow');
+  assert.equal(order.restaurantId, 'evening-moscow');
+  assert.equal(order.total, 500);
+  assert.deepEqual(Array.from(order.lines, line => line.id), ['evening-moscow:cappuccino']);
+  assert.deepEqual(Array.from(state.CAT.cart.lines(), line => line.id), ['cappuccino', 'bike']);
+  const restored = app('?hotel=1', storage);
+  assert.equal(restored.CAT.cart.count(), 2);
+  assert.deepEqual(Array.from(restored.P.successVals({}, 'Desktop').orderLines[0].properties), ['Ресторан «Вечерняя Москва»', '1 шт.']);
+  assert.equal(restored.P.successVals({}, 'Desktop').hasRemainingCart, true);
+  assert.equal(state.CAT.cart.placeOrder('room-service-missing'), null);
+});
+
+test('legacy saved dishes remain Lobby Bar items and a single restaurant retains the existing cart label', () => {
+  const storage = new Map([['uslugi-chain-proto-cart-v1-hotel-1', JSON.stringify([{key:'cappuccino||1', id:'cappuccino', time:'', qty:1, count:2}])]]);
+  const state = app('?hotel=1', storage);
+  const view = state.P.cartPageVals({}, 'Tablet');
+  assert.equal(view.activeGroups[0].id, 'room-service');
+  assert.equal(view.activeGroups[0].title, 'Заказ в номер');
+  assert.equal(view.activeGroups[0].total, '500 ₽');
+  assert.match(view.activeGroups[0].subtitle, /Лобби-бар/);
+  assert.equal(state.CAT.byId.cappuccino.restaurantId, 'lobby-bar');
+});
+
+for (const suffix of ['Tablet', 'Desktop']) {
+  test(`${suffix}: restaurant checkout validates delivery details without submitting other restaurants`, () => {
+    const state = app('?hotel=1&restaurant=tokyo');
+    state.CAT.cart.add('cappuccino');
+    state.CAT.cart.add('tokyo:cappuccino');
+    const editor = deliveryEditor(state, suffix, {checkout: true});
+    editor.view().activeGroups[0].book();
+    assert.equal(editor.comp.state.deliveryCheckoutGroup, 'room-service-tokyo');
+    assert.equal(editor.view().saveDelivery({preventDefault() {}}), false);
+    assert.equal(state.CAT.cart.count(), 2);
+    fillDelivery(editor);
+    assert.equal(editor.view().saveDelivery({preventDefault() {}}), true);
+    assert.equal(state.CAT.cart.lastOrder().restaurantId, 'tokyo');
+    assert.equal(state.CAT.cart.countOf('cappuccino'), 1);
+    assert.equal(state.CAT.cart.countOf('tokyo:cappuccino'), 0);
+  });
+}
+
 for (const suffix of ['', 'Tablet', 'Desktop']) {
   for (const kind of ['room-service', 'services']) {
     test(`${suffix || 'Phone'}: ${kind} checkout preserves the other group and hotel context`, () => {

@@ -11,6 +11,7 @@
 .room-service-menu-page .chain-header__row { padding-inline: var(--menu-content-padding) !important; }
 /* Keep the border, rounded corners and header gap outside the scrolling list. */
 .room-service-menu-page > [data-main-scroll] {
+  isolation: isolate;
   width: min(1200px, 100%);
   margin: 16px auto;
   padding-bottom: 0 !important;
@@ -28,6 +29,13 @@
   box-sizing: border-box;
   border: 0;
   background: var(--room-background);
+}
+.room-service-menu__restaurant {
+  margin: 0;
+  padding: 20px var(--menu-content-padding) 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
 }
 .room-service-menu__tabs {
   position: sticky;
