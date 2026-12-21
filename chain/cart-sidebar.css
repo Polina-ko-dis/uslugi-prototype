@@ -67,14 +67,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 20px 12px 24px;
+    padding: 20px 12px 12px;
   }
   .cart-sidebar:not(:has(.cart-tabs)) .cart-sidebar__header { padding-bottom: 0; }
   .cart-sidebar:not(:has(.cart-tabs)) .cart-order__subtitle { margin-top: 0; }
   .cart-sidebar:not(:has(.cart-tabs)) .cart-order > .cart-mini-card:first-child { padding-top: 0 !important; }
-  .cart-sidebar .cart-tabs { padding-inline: 16px; }
-  .cart-sidebar .cart-tabs__tab { padding-inline: 4px; }
-  .cart-sidebar .cart-order__footer { padding: 16px; }
+  .cart-sidebar .cart-tabs { padding-inline: 12px; scroll-padding-inline: 12px; }
+  .cart-sidebar .cart-order__footer { padding: 16px 12px; }
 }
 @container storefront-catalog (max-width: 1100px) {
   .storefront-service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }

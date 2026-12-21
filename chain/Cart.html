@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="chain-version.js?v=4"></script>
+<script src="chain-version.js?v=5"></script>
 <link rel="stylesheet" href="dialog-controls.css?v=1">
 <title>Корзина</title>
-<link rel="stylesheet" href="cart-groups.css?v=restaurant-cart1">
+<link rel="stylesheet" href="cart-groups.css?v=cart-prompt1">
 <link rel="stylesheet" href="cart-delivery.css?v=7">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:wdth,wght@90..100,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:wdth,wght@90..100,400..600&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
 <style>
 .cart-mini-card + .cart-mini-card{border-top:1px solid #EEECE7}
@@ -1374,7 +1374,7 @@ P.mix(Component);
 </div>
 
 <sc-if value="{{showCartTabs}}">
-<div class="cart-tabs" role="tablist" aria-label="Разделы корзины" style="--cart-accent: {{accent}}">
+<div class="cart-tabs" ref="{{setCartTabs}}" onScrollEnd="{{onCartTabsScrollEnd}}" role="tablist" aria-label="Разделы корзины" style="--cart-accent: {{accent}}; --cart-accent-text: {{accentText}}">
 <sc-for list="{{cartTabs}}" as="tab">
 <button type="button" role="tab" id="{{tab.id}}" class="{{tab.className}}" aria-selected="{{tab.selected}}" aria-controls="{{tab.panelId}}" tabindex="{{tab.tabIndex}}" ref="{{tab.setEl}}" onClick="{{tab.pick}}" onKeyDown="{{tab.onKey}}">{{tab.title}}</button>
 </sc-for>
@@ -1382,18 +1382,32 @@ P.mix(Component);
 </sc-if>
 <div class="hs cart-content" ref="{{setCartContent}}" style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 16px; display: flex; flex-direction: column; gap: 4px">
 <sc-if value="{{isRoomService}}">
-<div class="cart-delivery" style="--cart-accent: {{accent}}">
-<span class="cart-delivery__title">{{deliveryRoomLabel}}</span>
-<sc-if value="{{hasDeliveryDetails}}"><span class="cart-delivery__contact">{{deliveryContactLabel}}</span></sc-if>
-<button type="button" class="cart-delivery__fill" onClick="{{openDelivery}}" ref="{{setDeliveryTrigger}}">{{deliveryActionLabel}}</button>
+<sc-if value="{{hasDeliveryDetails}}">
+<div class="cart-guest" style="background: #F4F3EF; border-radius: 16px; padding: 6px 4px 6px 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 4px">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.5px">{{deliveryRoomLabel}}</span><span style="font-size: 14px; line-height: 20px; font-weight: 400; color: #63656B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap" title="{{deliveryContactLabel}}">{{deliveryContactLabel}}</span></span>
+<button type="button" aria-label="Изменить данные доставки" onClick="{{openDelivery}}" ref="{{setDeliveryTrigger}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--tx); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_edit_24"><path d="M21 22H3V20H21V22ZM20.71 5.85C20.8037 5.75704 20.8781 5.64644 20.9289 5.52458C20.9797 5.40272 21.0058 5.27201 21.0058 5.14C21.0058 5.00799 20.9797 4.87728 20.9289 4.75542C20.8781 4.63356 20.8037 4.52296 20.71 4.43L18.57 2.29C18.477 2.19627 18.3664 2.12188 18.2446 2.07111C18.1227 2.02034 17.992 1.9942 17.86 1.9942C17.728 1.9942 17.5973 2.02034 17.4754 2.07111C17.3536 2.12188 17.243 2.19627 17.15 2.29L16 3.45L19.55 7L20.71 5.85ZM4 19L5.78 13.67L15 4.43L18.57 8L9.33 17.22L4 19Z"/></svg></button>
 </div>
 </sc-if>
-<sc-if value="{{showGuest}}">
-<div class="cart-guest" style="background: #F4F3EF; border-radius: 16px; padding: 6px 4px 6px 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 4px">
-<span style="flex: none; width: 36px; height: 36px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_guest-avatar_24"><path d="M12 12C14.7625 12 17 9.7625 17 7C17 4.2375 14.7625 2 12 2C9.2375 2 7 4.2375 7 7C7 9.7625 9.2375 12 12 12ZM12 14.5C8.6625 14.5 2 16.175 2 19.5V22H22V19.5C22 16.175 15.3375 14.5 12 14.5Z"/></svg></span>
-<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.5px">Иванов Иван</span><span style="font-size: 14px; line-height: 20px; font-weight: 400; color: #63656B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Подтверждение придёт на test@mail.ru</span></span>
-<button type="button" aria-label="Изменить данные заказчика" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--tx); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_edit_24"><path d="M21 22H3V20H21V22ZM20.71 5.85C20.8037 5.75704 20.8781 5.64644 20.9289 5.52458C20.9797 5.40272 21.0058 5.27201 21.0058 5.14C21.0058 5.00799 20.9797 4.87728 20.9289 4.75542C20.8781 4.63356 20.8037 4.52296 20.71 4.43L18.57 2.29C18.477 2.19627 18.3664 2.12188 18.2446 2.07111C18.1227 2.02034 17.992 1.9942 17.86 1.9942C17.728 1.9942 17.5973 2.02034 17.4754 2.07111C17.3536 2.12188 17.243 2.19627 17.15 2.29L16 3.45L19.55 7L20.71 5.85ZM4 19L5.78 13.67L15 4.43L18.57 8L9.33 17.22L4 19Z"/></svg></button>
+<sc-if value="{{needsDeliveryDetails}}">
+<div class="cart-delivery" style="--cart-accent: {{accent}}; --cart-accent-text: {{accentText}}; --cart-button-radius: {{rBtnCta}}">
+<span class="cart-delivery__copy"><span class="cart-delivery__title">На кого оформить заказ?</span><span class="cart-delivery__helper">Укажите имя и контакты для связи</span></span>
+<button type="button" class="cart-delivery__fill" onClick="{{openDelivery}}" ref="{{setDeliveryTrigger}}">Заполнить</button>
 </div>
+</sc-if>
+</sc-if>
+<sc-if value="{{showGuest}}">
+<sc-if value="{{hasGuestDetails}}">
+<div class="cart-guest" style="background: #F4F3EF; border-radius: 16px; padding: 6px 4px 6px 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 4px">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.5px">{{guestName}}</span><span style="font-size: 14px; line-height: 20px; font-weight: 400; color: #63656B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{guestConfirmationLabel}}</span></span>
+<button type="button" aria-label="Изменить данные заказчика" onClick="{{openDelivery}}" ref="{{setDeliveryTrigger}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--tx); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_edit_24"><path d="M21 22H3V20H21V22ZM20.71 5.85C20.8037 5.75704 20.8781 5.64644 20.9289 5.52458C20.9797 5.40272 21.0058 5.27201 21.0058 5.14C21.0058 5.00799 20.9797 4.87728 20.9289 4.75542C20.8781 4.63356 20.8037 4.52296 20.71 4.43L18.57 2.29C18.477 2.19627 18.3664 2.12188 18.2446 2.07111C18.1227 2.02034 17.992 1.9942 17.86 1.9942C17.728 1.9942 17.5973 2.02034 17.4754 2.07111C17.3536 2.12188 17.243 2.19627 17.15 2.29L16 3.45L19.55 7L20.71 5.85ZM4 19L5.78 13.67L15 4.43L18.57 8L9.33 17.22L4 19Z"/></svg></button>
+</div>
+</sc-if>
+<sc-if value="{{needsGuestDetails}}">
+<div class="cart-delivery" style="--cart-accent: {{accent}}; --cart-accent-text: {{accentText}}; --cart-button-radius: {{rBtnCta}}">
+<span class="cart-delivery__copy"><span class="cart-delivery__title">На кого оформить заказ?</span><span class="cart-delivery__helper">Укажите имя и контакты для связи</span></span>
+<button type="button" class="cart-delivery__fill" onClick="{{openDelivery}}" ref="{{setDeliveryTrigger}}">Заполнить</button>
+</div>
+</sc-if>
 </sc-if>
 <sc-for list="{{activeGroups}}" as="group">
 <section class="cart-order" role="{{cartPanelRole}}" id="{{group.panelId}}" aria-labelledby="{{cartPanelLabelledBy}}" aria-label="{{cartPanelLabel}}" tabindex="0" data-cart-group="{{group.id}}">
@@ -1435,15 +1449,17 @@ P.mix(Component);
 </header>
 <div class="delivery-form__body">
 <div class="delivery-form__fields">
+<sc-if value="{{deliveryRoomOn}}">
 <div class="delivery-form__field">
 <label class="delivery-form__label" for="delivery-room">Номер комнаты</label>
 <input class="delivery-form__input" id="delivery-room" name="room" type="text" placeholder="Номер комнаты" autocomplete="off" required="" value="{{deliveryDraft.room}}" aria-invalid="{{roomInvalid}}" aria-describedby="{{roomDescription}}" onInput="{{onDeliveryRoom}}" ref="{{setDeliveryRoomEl}}">
 <sc-if value="{{deliveryErrors.room}}"><p class="delivery-form__error" id="delivery-room-error">{{deliveryErrors.room}}</p></sc-if>
 </div>
+</sc-if>
 <div class="delivery-form__field">
 <label class="delivery-form__label" for="delivery-name">ФИО заказчика</label>
 <input class="delivery-form__input" id="delivery-name" name="fullName" type="text" placeholder="ФИО заказчика" autocomplete="name" required="" value="{{deliveryDraft.fullName}}" aria-invalid="{{nameInvalid}}" aria-describedby="{{nameDescription}}" onInput="{{onDeliveryName}}" ref="{{setDeliveryNameEl}}">
-<p class="delivery-form__helper" id="delivery-name-help">Укажите ФИО одного из гостей, зарегистрированных в этом номере</p>
+<sc-if value="{{deliveryNameHelpOn}}"><p class="delivery-form__helper" id="delivery-name-help">Укажите ФИО одного из гостей, зарегистрированных в этом номере</p></sc-if>
 <sc-if value="{{deliveryErrors.fullName}}"><p class="delivery-form__error" id="delivery-name-error">{{deliveryErrors.fullName}}</p></sc-if>
 </div>
 <div class="delivery-form__field">
@@ -1454,6 +1470,13 @@ P.mix(Component);
 </div>
 <sc-if value="{{deliveryErrors.phone}}"><p class="delivery-form__error" id="delivery-phone-error">{{deliveryErrors.phone}}</p></sc-if>
 </div>
+<sc-if value="{{deliveryEmailOn}}">
+<div class="delivery-form__field">
+<label class="delivery-form__label" for="delivery-email">Email</label>
+<input class="delivery-form__input" id="delivery-email" name="email" type="email" placeholder="Email" autocomplete="email" required="" value="{{deliveryDraft.email}}" aria-invalid="{{emailInvalid}}" aria-describedby="{{emailDescription}}" onInput="{{onDeliveryEmail}}" ref="{{setDeliveryEmailEl}}">
+<sc-if value="{{deliveryErrors.email}}"><p class="delivery-form__error" id="delivery-email-error">{{deliveryErrors.email}}</p></sc-if>
+</div>
+</sc-if>
 </div>
 <div class="delivery-form__field">
 <div class="delivery-form__consent">
@@ -1464,7 +1487,7 @@ P.mix(Component);
 </div>
 <sc-if value="{{deliverySaveError}}"><p class="delivery-form__error" role="alert">{{deliverySaveError}}</p></sc-if>
 </div>
-<footer class="delivery-form__footer"><button class="delivery-form__save cart-order__submit" type="submit" style="border-radius: {{rBtnCta}}; background: {{accent}}; color: {{accentText}}">Сохранить</button></footer>
+<footer class="delivery-form__footer"><button class="delivery-form__save cart-order__submit" type="submit" style="border-radius: {{rBtnCta}}; background: {{accent}}; color: {{accentText}}">{{deliverySubmitLabel}}</button></footer>
 </form>
 </sc-if>
 </section>
@@ -1501,9 +1524,9 @@ return Object.assign({}, P.cartPageVals(this, ''), this.cartTheme());
 P.mix(Component);
 </script>
 <script src="catalog.js?v=restaurant-cart1"></script>
-<script src="proto-logic.js?v=restaurant-cart1"></script>
-<script src="chain-landing.js?v=50"></script>
-<script src="cart-delivery.js?v=3"></script>
+<script src="proto-logic.js?v=cart-peek1"></script>
+<script src="chain-landing.js?v=cart-summary1"></script>
+<script src="cart-delivery.js?v=sidebar-payment1"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("Cart")</script>
 </body>

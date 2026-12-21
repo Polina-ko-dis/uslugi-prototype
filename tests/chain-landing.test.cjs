@@ -37,6 +37,30 @@ function main(app, suffix) {
   return new Class(props);
 }
 
+test('collapsed cart shows a total only for one checkout group and restores it after removal', () => {
+  for (const suffix of ['', 'Tablet', 'Desktop']) {
+    for (const [ids, showTotal] of [
+      [['cappuccino', 'iced-coffee'], true],
+      [['breakfast', 'bike'], true],
+      [['cappuccino', 'breakfast'], false],
+      [['cappuccino', 'evening-moscow:cappuccino'], false]
+    ]) {
+      const state = app('?hotel=1&ab=off');
+      const page = main(state, suffix);
+      for (const id of ids) state.CAT.cart.add(id);
+      const view = page.renderVals();
+      assert.equal(view.cartShowTotal, showTotal, `${suffix}: ${ids}`);
+      assert.equal(view.cartCount, 2);
+      assert.equal(view.cartLabel, '2 услуги');
+      assert.equal(view.cartAria, 'Корзина: 2 услуги' + (showTotal ? ' на ' + state.CAT.money(state.CAT.cart.total()) : ''));
+      assert.ok(state.CAT.cart.total() > 0, 'hiding the summary never changes checkout amounts');
+      state.CAT.cart.setCount(state.CAT.cart.lines().find(line => line.id === ids[1]).key, 0);
+      assert.equal(page.renderVals().cartShowTotal, true);
+      assert.equal(page.renderVals().cartAria, 'Корзина: 1 услуга на ' + state.CAT.money(state.CAT.cart.total()));
+    }
+  }
+});
+
 test('sidebar cart appears only after the first item on eligible hotel storefronts', () => {
   for (const [suffix, search, network, expected] of [
     ['Tablet', '?hotel=1', true, true], ['Desktop', '?hotel=2', true, true],
@@ -84,6 +108,11 @@ test('persistent cart reuses live cart groups, delivery details and independent 
     cart().onDeliveryPhone({target: {value: '+7 (999) 000-00-01'}});
     cart().onDeliveryConsent({target: {checked: true}});
     assert.equal(cart().saveDelivery({preventDefault() {}}), true);
+    assert.equal(state.CAT.cart.lastOrder(), null);
+    assert.equal(state.CAT.cart.countOf('caprese'), 1);
+    assert.equal(cart().hasDeliveryDetails, true);
+    assert.equal(cart().activeGroups[0].bookLabel, 'Перейти к оплате');
+    cart().activeGroups[0].book();
     assert.equal(state.CAT.cart.countOf('caprese'), 0);
     assert.equal(state.CAT.cart.countOf('breakfast'), 1);
     assert.match(state.location.href, new RegExp('Success' + suffix + '\\.html'));

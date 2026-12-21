@@ -29,6 +29,17 @@ function app(menu = true, hotel = 2, network = true, restaurant = null, storage 
   return {context, page: new Cls(props)};
 }
 
+test('restaurant menu collapsed cart hides a mixed total and restores a single-restaurant total', () => {
+  const {page, context} = app(true, 2, true, 'evening-moscow');
+  context.CAT.cart.add('cappuccino');
+  context.CAT.cart.add('evening-moscow:cappuccino');
+  assert.equal(page.renderVals().cartShowTotal, false);
+  assert.equal(page.renderVals().cartAria, 'Корзина: 2 услуги');
+  context.CAT.cart.setCount(context.CAT.cart.lines().find(line => line.id === 'cappuccino').key, 0);
+  assert.equal(page.renderVals().cartShowTotal, true);
+  assert.equal(page.renderVals().cartAria, 'Корзина: 1 услуга на 250 ₽');
+});
+
 test('menu opens from the room-service action and preserves hotel and city', () => {
   const {page} = app(false);
   const url = new URL(page.renderVals().roomServiceMenuHref, 'https://example.test/chain/');

@@ -175,6 +175,7 @@
     var render = Cls.prototype.renderVals;
     Cls.prototype.renderVals = function () {
       var values = render.call(this);
+      Object.assign(values, P.cartSummaryVals());
       ['cartHref', 'backHref', 'homeHref', 'paySrc'].forEach(function (key) {
         if (values[key]) values[key] = P.chainHref(values[key], hotel);
       });
@@ -331,10 +332,6 @@
       values.compactHeaderClass = !values.hasPhoto && !this.errPage() ? "chain-header--compact" : "";
       var count = window.CAT.cart.count();
       values.hasCart = count > 0 && !this.errPage();
-      values.cartCount = count;
-      values.cartLabel = count + ' ' + window.CAT.plural(count, 'услуга', 'услуги', 'услуг');
-      values.cartTotal = window.CAT.money(window.CAT.cart.total());
-      values.cartAria = 'Корзина: ' + values.cartLabel + ' на ' + values.cartTotal;
       var toastDish = window.CAT.byId[this.state.toast];
       if (toastDish && toastDish.roomService) {
         values.toastOn = true;

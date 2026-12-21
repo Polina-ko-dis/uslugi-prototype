@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="chain-version.js?v=4"></script>
+<script src="chain-version.js?v=5"></script>
 <link rel="stylesheet" href="dialog-controls.css?v=1">
 <title>Услуги — главная, планшет</title>
 <link rel="stylesheet" href="hotel-network.css?v=chain-layout6">
 <link rel="stylesheet" href="room-service.css?v=24">
-<link rel="stylesheet" href="cart-groups.css?v=restaurant-cart1">
+<link rel="stylesheet" href="cart-groups.css?v=cart-prompt1">
 <link rel="stylesheet" href="cart-delivery.css?v=7">
-<link rel="stylesheet" href="cart-sidebar.css?v=6">
+<link rel="stylesheet" href="cart-sidebar.css?v=8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:wdth,wght@90..100,400&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
 <style>
@@ -101,7 +101,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </div>
 </sc-if>
 </div>
-<sc-if value="{{hasCart}}"><span class="cart-header-entry" style="position: relative; display: flex"><a href="{{cartHref}}" data-cart-pill="1" class="{{pillClass}}" aria-label="{{cartAria}}" style="height: 44px; padding: 0 16px 0 6px; border-radius: {{rBtnRound}}; background: {{accent}}; color: {{accentText}}; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; box-shadow: 0 4px 12px color-mix(in srgb, {{accent}} 25%, transparent)"><span style="height: 32px; padding: 0 10px 0 8px; border-radius: 999px; background: rgba(255,255,255,0.18); display: flex; align-items: center; gap: 5px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_shopping_24"><path d="M7 18C5.9 18 5.01 18.9 5.01 20C5.01 21.1 5.9 22 7 22C8.1 22 9 21.1 9 20C9 18.9 8.1 18 7 18ZM17 18C15.9 18 15.01 18.9 15.01 20C15.01 21.1 15.9 22 17 22C18.1 22 19 21.1 19 20C19 18.9 18.1 18 17 18ZM7.17 14.75L7.2 14.63L8.1 13H17.55C18.3 13 18.96 12.59 19.3 11.97L21.5 4H7L7.8475 5.75H18.945L17.55 11H8.53L8.4 10.73L6.16 6L5.21 4L4.27 2H1V4H3L6.6 11.59L5.25 14.04C5.09 14.32 5 14.65 5 15C5 16.1 5.9 17 7 17H19V15H7.42C7.29 15 7.17 14.89 7.17 14.75Z"/></svg>{{cartCount}}</span>{{cartTotal}}</a>
+<sc-if value="{{hasCart}}"><span class="cart-header-entry" style="position: relative; display: flex"><a href="{{cartHref}}" data-cart-pill="1" class="{{pillClass}}" aria-label="{{cartAria}}" style="height: 44px; padding: {{cartBadgePadding}}; border-radius: {{rBtnRound}}; background: {{accent}}; color: {{accentText}}; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px; box-shadow: 0 4px 12px color-mix(in srgb, {{accent}} 25%, transparent)"><span style="height: 32px; padding: 0 10px 0 8px; border-radius: 999px; background: rgba(255,255,255,0.18); display: flex; align-items: center; gap: 5px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_shopping_24"><path d="M7 18C5.9 18 5.01 18.9 5.01 20C5.01 21.1 5.9 22 7 22C8.1 22 9 21.1 9 20C9 18.9 8.1 18 7 18ZM17 18C15.9 18 15.01 18.9 15.01 20C15.01 21.1 15.9 22 17 22C18.1 22 19 21.1 19 20C19 18.9 18.1 18 17 18ZM7.17 14.75L7.2 14.63L8.1 13H17.55C18.3 13 18.96 12.59 19.3 11.97L21.5 4H7L7.8475 5.75H18.945L17.55 11H8.53L8.4 10.73L6.16 6L5.21 4L4.27 2H1V4H3L6.6 11.59L5.25 14.04C5.09 14.32 5 14.65 5 15C5 16.1 5.9 17 7 17H19V15H7.42C7.29 15 7.17 14.89 7.17 14.75Z"/></svg>{{cartCount}}</span><sc-if value="{{cartShowTotal}}">{{cartTotal}}</sc-if></a>
 <sc-if value="{{toastOn}}" hint-placeholder-val="{{ false }}">
 <div class="toast" role="status" aria-live="polite" style="position: absolute; z-index: 40; top: calc(100% + 14px); right: 0; width: 440px; box-sizing: border-box; padding: 18px 18px 20px 20px; background: #FFFFFF; border-radius: 24px; box-shadow: 0 18px 48px rgba(21,22,26,0.18), 0 0 0 1px rgba(21,22,26,0.05); display: flex; flex-direction: column; gap: 16px; color: var(--tx); text-align: left">
 <span aria-hidden="true" style="position: absolute; top: -7px; right: 58px; width: 14px; height: 14px; background: #FFFFFF; transform: rotate(45deg); border-radius: 3px 0 0 0; box-shadow: -1px -1px 0 rgba(21,22,26,0.05)"></span>
@@ -1772,13 +1772,29 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 
 </div>
 <sc-if value="{{sideCart.showCartTabs}}">
-<div class="cart-tabs" role="tablist" aria-label="Разделы корзины" style="--cart-accent: {{accent}}">
+<div class="cart-tabs" ref="{{sideCart.setCartTabs}}" onScrollEnd="{{sideCart.onCartTabsScrollEnd}}" role="tablist" aria-label="Разделы корзины" style="--cart-accent: {{accent}}; --cart-accent-text: {{accentText}}">
 <sc-for list="{{sideCart.cartTabs}}" as="tab">
 <button type="button" role="tab" id="{{tab.id}}" class="{{tab.className}}" aria-selected="{{tab.selected}}" aria-controls="{{tab.panelId}}" tabindex="{{tab.tabIndex}}" ref="{{tab.setEl}}" onClick="{{tab.pick}}" onKeyDown="{{tab.onKey}}">{{tab.title}}</button>
 </sc-for>
 </div>
 </sc-if>
-<div class="hs cart-content" ref="{{sideCart.setCartContent}}" style="flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 16px 20px 16px; display: flex; flex-direction: column; gap: 4px">
+<div class="hs cart-content" ref="{{sideCart.setCartContent}}" style="flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{sideCart.isRoomService}}">
+<sc-if value="{{sideCart.hasDeliveryDetails}}">
+<div class="cart-guest" style="background: #F4F3EF; border-radius: 16px; padding: 6px 4px 6px 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 4px">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.5px">{{sideCart.deliveryRoomLabel}}</span><span style="font-size: 14px; line-height: 20px; font-weight: 400; color: #63656B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap" title="{{sideCart.deliveryContactLabel}}">{{sideCart.deliveryContactLabel}}</span></span>
+<button type="button" aria-label="Изменить данные доставки" onClick="{{sideCart.openDelivery}}" ref="{{sideCart.setDeliveryEditTrigger}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--tx); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_edit_24"><path d="M21 22H3V20H21V22ZM20.71 5.85C20.8037 5.75704 20.8781 5.64644 20.9289 5.52458C20.9797 5.40272 21.0058 5.27201 21.0058 5.14C21.0058 5.00799 20.9797 4.87728 20.9289 4.75542C20.8781 4.63356 20.8037 4.52296 20.71 4.43L18.57 2.29C18.477 2.19627 18.3664 2.12188 18.2446 2.07111C18.1227 2.02034 17.992 1.9942 17.86 1.9942C17.728 1.9942 17.5973 2.02034 17.4754 2.07111C17.3536 2.12188 17.243 2.19627 17.15 2.29L16 3.45L19.55 7L20.71 5.85ZM4 19L5.78 13.67L15 4.43L18.57 8L9.33 17.22L4 19Z"/></svg></button>
+</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{sideCart.showGuest}}">
+<sc-if value="{{sideCart.hasGuestDetails}}">
+<div class="cart-guest" style="background: #F4F3EF; border-radius: 16px; padding: 6px 4px 6px 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 4px">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.5px">{{sideCart.guestName}}</span><span style="font-size: 14px; line-height: 20px; font-weight: 400; color: #63656B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{sideCart.guestConfirmationLabel}}</span></span>
+<button type="button" aria-label="Изменить данные заказчика" onClick="{{sideCart.openDelivery}}" ref="{{sideCart.setDeliveryEditTrigger}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--tx); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_edit_24"><path d="M21 22H3V20H21V22ZM20.71 5.85C20.8037 5.75704 20.8781 5.64644 20.9289 5.52458C20.9797 5.40272 21.0058 5.27201 21.0058 5.14C21.0058 5.00799 20.9797 4.87728 20.9289 4.75542C20.8781 4.63356 20.8037 4.52296 20.71 4.43L18.57 2.29C18.477 2.19627 18.3664 2.12188 18.2446 2.07111C18.1227 2.02034 17.992 1.9942 17.86 1.9942C17.728 1.9942 17.5973 2.02034 17.4754 2.07111C17.3536 2.12188 17.243 2.19627 17.15 2.29L16 3.45L19.55 7L20.71 5.85ZM4 19L5.78 13.67L15 4.43L18.57 8L9.33 17.22L4 19Z"/></svg></button>
+</div>
+</sc-if>
+</sc-if>
 <sc-for list="{{sideCart.activeGroups}}" as="group">
 <section class="cart-order" role="{{sideCart.cartPanelRole}}" id="{{group.panelId}}" aria-labelledby="{{sideCart.cartPanelLabelledBy}}" aria-label="{{sideCart.cartPanelLabel}}" tabindex="0" data-cart-group="{{group.id}}">
 <sc-if value="{{group.hasSubtitle}}"><p class="cart-order__subtitle">{{group.subtitle}}</p></sc-if>
@@ -1818,15 +1834,17 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </header>
 <div class="delivery-form__body">
 <div class="delivery-form__fields">
+<sc-if value="{{sideCart.deliveryRoomOn}}">
 <div class="delivery-form__field">
 <label class="delivery-form__label" for="delivery-room">Номер комнаты</label>
 <input class="delivery-form__input" id="delivery-room" name="room" type="text" placeholder="Номер комнаты" autocomplete="off" autofocus="" required="" value="{{sideCart.deliveryDraft.room}}" aria-invalid="{{sideCart.roomInvalid}}" aria-describedby="{{sideCart.roomDescription}}" onInput="{{sideCart.onDeliveryRoom}}" ref="{{sideCart.setDeliveryRoomEl}}">
 <sc-if value="{{sideCart.deliveryErrors.room}}"><p class="delivery-form__error" id="delivery-room-error">{{sideCart.deliveryErrors.room}}</p></sc-if>
 </div>
+</sc-if>
 <div class="delivery-form__field">
 <label class="delivery-form__label" for="delivery-name">ФИО заказчика</label>
 <input class="delivery-form__input" id="delivery-name" name="fullName" type="text" placeholder="ФИО заказчика" autocomplete="name" required="" value="{{sideCart.deliveryDraft.fullName}}" aria-invalid="{{sideCart.nameInvalid}}" aria-describedby="{{sideCart.nameDescription}}" onInput="{{sideCart.onDeliveryName}}" ref="{{sideCart.setDeliveryNameEl}}">
-<p class="delivery-form__helper" id="delivery-name-help">Укажите ФИО одного из гостей, зарегистрированных в этом номере</p>
+<sc-if value="{{sideCart.deliveryNameHelpOn}}"><p class="delivery-form__helper" id="delivery-name-help">Укажите ФИО одного из гостей, зарегистрированных в этом номере</p></sc-if>
 <sc-if value="{{sideCart.deliveryErrors.fullName}}"><p class="delivery-form__error" id="delivery-name-error">{{sideCart.deliveryErrors.fullName}}</p></sc-if>
 </div>
 <div class="delivery-form__field">
@@ -1837,6 +1855,13 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </div>
 <sc-if value="{{sideCart.deliveryErrors.phone}}"><p class="delivery-form__error" id="delivery-phone-error">{{sideCart.deliveryErrors.phone}}</p></sc-if>
 </div>
+<sc-if value="{{sideCart.deliveryEmailOn}}">
+<div class="delivery-form__field">
+<label class="delivery-form__label" for="delivery-email">Email</label>
+<input class="delivery-form__input" id="delivery-email" name="email" type="email" placeholder="Email" autocomplete="email" required="" value="{{sideCart.deliveryDraft.email}}" aria-invalid="{{sideCart.emailInvalid}}" aria-describedby="{{sideCart.emailDescription}}" onInput="{{sideCart.onDeliveryEmail}}" ref="{{sideCart.setDeliveryEmailEl}}">
+<sc-if value="{{sideCart.deliveryErrors.email}}"><p class="delivery-form__error" id="delivery-email-error">{{sideCart.deliveryErrors.email}}</p></sc-if>
+</div>
+</sc-if>
 </div>
 <div class="delivery-form__field">
 <div class="delivery-form__consent">
@@ -2216,9 +2241,9 @@ P.mix(Component);
 P.chainMain(Component, "Tablet");
 </script>
 <script src="catalog.js?v=restaurant-cart1"></script>
-<script src="proto-logic.js?v=restaurant-cart1"></script>
-<script src="chain-landing.js?v=50"></script>
-<script src="cart-delivery.js?v=4"></script>
+<script src="proto-logic.js?v=cart-peek1"></script>
+<script src="chain-landing.js?v=cart-summary1"></script>
+<script src="cart-delivery.js?v=sidebar-payment1"></script>
 <script src="room-service-menu.js?v=6"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("MainTablet")</script>

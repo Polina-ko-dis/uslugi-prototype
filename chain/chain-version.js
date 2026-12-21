@@ -15,6 +15,18 @@
     networkEnabled = localStorage.getItem(networkKey) === '1';
   } catch (e) {}
 
+  // A refresh starts the demo contact forms over; ordinary navigation keeps them.
+  try {
+    var navigation = window.performance && window.performance.getEntriesByType('navigation')[0];
+    if (enabled && !isNext && navigation && navigation.type === 'reload') {
+      var hotel = url.searchParams.get('hotel');
+      var hotelKey = networkEnabled && /^[1-4]$/.test(hotel || '') ? '-hotel-' + hotel : '';
+      ['uslugi-chain-delivery-v1', 'uslugi-chain-guest-v1'].forEach(function (name) {
+        localStorage.removeItem(name + hotelKey);
+      });
+    }
+  } catch (e) {}
+
   function target(on) {
     var current = new URL(location.href);
     var currentRoot = isNext ? nextRoot : root;

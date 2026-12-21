@@ -3,23 +3,26 @@
   'use strict';
   var P = window.P;
   var cartPageVals = P.cartPageVals;
-  function blank() { return {room: '', fullName: '', phone: '', consent: false}; }
-  function normalize(value) {
+  function blank(guestMode) { return normalize({}, guestMode); }
+  function normalize(value, guestMode) {
     value = value || {};
-    return {
-      room: String(value.room || '').trim(),
+    var result = {
       fullName: String(value.fullName || '').trim().replace(/\s+/g, ' '),
       phone: String(value.phone || '').trim(), consent: value.consent === true
     };
+    if (guestMode) result.email = String(value.email || '').trim();
+    else result.room = String(value.room || '').trim();
+    return result;
   }
-  function validate(value) {
+  function validate(value, guestMode) {
     var errors = {};
-    if (!value.room) errors.room = 'Укажите номер комнаты';
+    if (!guestMode && !value.room) errors.room = 'Укажите номер комнаты';
     if (!value.fullName) errors.fullName = 'Укажите ФИО заказчика';
     var digits = value.phone.replace(/\D/g, '');
     if (!/^[+\d\s()\-]+$/.test(value.phone) || digits.length < 10 || digits.length > 15) {
       errors.phone = 'Укажите корректный номер телефона';
     }
+    if (guestMode && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) errors.email = 'Укажите корректный email';
     if (!value.consent) errors.consent = 'Подтвердите согласие на обработку персональных данных';
     return errors;
   }
@@ -27,27 +30,40 @@
     var values = cartPageVals(comp, suffix);
     var checkout = !!(options && options.checkout);
     var state = comp.state || {};
-    var key = 'uslugi-chain-delivery-v1' + (P.chainHotel ? '-hotel-' + P.chainHotel : '');
-    var saved = null;
-    try {
-      var stored = JSON.parse(localStorage.getItem(key));
-      if (stored && typeof stored === 'object') {
-        var parsed = normalize(stored);
-        if (!Object.keys(validate(parsed)).length) saved = parsed;
-      }
-    } catch (ignore) {}
+    var hotelKey = P.chainHotel ? '-hotel-' + P.chainHotel : '';
+    var deliveryKey = 'uslugi-chain-delivery-v1' + hotelKey;
+    var guestKey = 'uslugi-chain-guest-v1' + hotelKey;
+    function loadDetails(key, guestMode) {
+      try {
+        var stored = JSON.parse(localStorage.getItem(key));
+        if (stored && typeof stored === 'object') {
+          var parsed = normalize(stored, guestMode);
+          if (!Object.keys(validate(parsed, guestMode)).length) return parsed;
+        }
+      } catch (ignore) {}
+      return null;
+    }
+    var deliverySaved = loadDetails(deliveryKey, false);
+    var guestSaved = loadDetails(guestKey, true);
     var open = !!state.deliveryOpen;
-    var draft = state.deliveryDraft || blank();
+    var activeGroup = values.activeGroups[0];
+    var guestMode = open ? state.deliveryDetailsKind === 'services' : !!activeGroup && activeGroup.id === 'services';
+    var key = guestMode ? guestKey : deliveryKey;
+    var draft = state.deliveryDraft || blank(guestMode);
     var errors = state.deliveryErrors || {};
     function close() {
       if (checkout && comp.__cartDialog && comp.__cartDialog.open) comp.__cartDialog.close();
-      comp.__deliveryFocus = 'trigger';
-      comp.setState({deliveryOpen: false, deliveryCheckoutGroup: null, deliveryDraft: null, deliveryErrors: {}, deliverySaveError: ''});
+      comp.__deliveryFocus = comp.__deliveryReturnFocus || 'trigger';
+      comp.__deliveryReturnFocus = null;
+      comp.setState({deliveryOpen: false, deliveryCheckoutGroup: null, deliveryDetailsKind: null, deliveryEditing: false, deliveryDraft: null, deliveryErrors: {}, deliverySaveError: ''});
     }
     function openDelivery(groupId) {
-      comp.__deliveryFocus = 'room';
-      comp.setState({deliveryOpen: true, deliveryCheckoutGroup: groupId || null,
-        deliveryDraft: saved ? Object.assign({}, saved) : blank(), deliveryErrors: {}, deliverySaveError: ''});
+      var isGuest = groupId ? groupId === 'services' : !!activeGroup && activeGroup.id === 'services';
+      var saved = loadDetails(isGuest ? guestKey : deliveryKey, isGuest);
+      comp.__deliveryFocus = isGuest ? 'fullName' : 'room';
+      comp.setState({deliveryOpen: true, deliveryCheckoutGroup: groupId || (checkout && activeGroup ? activeGroup.id : null),
+        deliveryDetailsKind: isGuest ? 'services' : 'room-service', deliveryEditing: !!saved,
+        deliveryDraft: saved ? Object.assign({}, saved) : blank(isGuest), deliveryErrors: {}, deliverySaveError: ''});
     }
     function focusRef(name) {
       return function (el) {
@@ -59,7 +75,7 @@
     }
     function change(name, checked) {
       return function (event) {
-        var next = Object.assign({}, comp.state.deliveryDraft || blank());
+        var next = Object.assign({}, comp.state.deliveryDraft || blank(guestMode));
         next[name] = checked ? event.target.checked : event.target.value;
         var nextErrors = Object.assign({}, comp.state.deliveryErrors);
         delete nextErrors[name];
@@ -67,12 +83,20 @@
       };
     }
     if (checkout) values.groups.forEach(function (group) {
-      group.book = function () { openDelivery(group.id); };
+      var book = group.book;
+      var isGuest = group.id === 'services';
+      var detailsKey = isGuest ? guestKey : deliveryKey;
+      if (isGuest ? guestSaved : deliverySaved) group.bookLabel = 'Перейти к оплате';
+      group.book = function () {
+        if (loadDetails(detailsKey, isGuest)) { book(); return; }
+        comp.__deliveryReturnFocus = 'trigger';
+        openDelivery(group.id);
+      };
     });
     return Object.assign(values, {
       showCart: checkout || !open, deliveryOpen: open,
       cartDialogTitle: open && !checkout ? 'Данные заказчика' : 'Корзина',
-      deliverySubmitLabel: 'Сохранить',
+      deliverySubmitLabel: guestMode && state.deliveryEditing && !checkout ? 'Изменить' : 'Сохранить',
       cartBackdropLabel: open ? 'Вернуться в корзину' : 'Закрыть корзину',
       cartDialogClass: (suffix ? 'drw' : 'sheet') + (open ? ' cart-dialog--delivery' : ''),
       deliveryDraft: draft, deliveryErrors: errors,
@@ -80,30 +104,38 @@
       roomInvalid: errors.room ? 'true' : 'false',
       nameInvalid: errors.fullName ? 'true' : 'false',
       phoneInvalid: errors.phone ? 'true' : 'false',
+      emailInvalid: errors.email ? 'true' : 'false',
       consentInvalid: errors.consent ? 'true' : 'false',
-      nameDescription: 'delivery-name-help' + (errors.fullName ? ' delivery-name-error' : ''),
+      nameDescription: [guestMode ? null : 'delivery-name-help', errors.fullName ? 'delivery-name-error' : null].filter(Boolean).join(' ') || null,
       roomDescription: errors.room ? 'delivery-room-error' : null,
       phoneDescription: errors.phone ? 'delivery-phone-error' : null,
+      emailDescription: errors.email ? 'delivery-email-error' : null,
       consentDescription: errors.consent ? 'delivery-consent-error' : null,
-      hasDeliveryDetails: !!saved,
-      deliveryRoomLabel: saved ? 'Доставка в номер ' + saved.room : 'В какой номер доставить заказ?',
-      deliveryContactLabel: saved ? saved.fullName + ' · ' + saved.phone : '',
-      deliveryActionLabel: saved ? 'Изменить данные' : 'Заполнить данные',
-      openDelivery: function () { openDelivery(); },
+      hasDeliveryDetails: !!deliverySaved, needsDeliveryDetails: !deliverySaved,
+      deliveryRoomOn: !guestMode, deliveryEmailOn: guestMode, deliveryNameHelpOn: !guestMode,
+      hasGuestDetails: !!guestSaved, needsGuestDetails: !guestSaved,
+      guestName: guestSaved ? guestSaved.fullName : '',
+      guestConfirmationLabel: guestSaved ? 'Подтверждение придёт на ' + guestSaved.email : '',
+      deliveryRoomLabel: deliverySaved ? 'Доставка в номер ' + deliverySaved.room : 'В какой номер доставить заказ?',
+      deliveryContactLabel: deliverySaved ? deliverySaved.fullName + ' · ' + deliverySaved.phone : '',
+      deliveryActionLabel: deliverySaved ? 'Изменить данные' : 'Заполнить данные',
+      openDelivery: function () {
+        comp.__deliveryReturnFocus = checkout ? 'editTrigger' : 'trigger';
+        openDelivery();
+      },
       closeDelivery: close,
       saveDelivery: function (event) {
         if (event) event.preventDefault();
-        var next = normalize(comp.state.deliveryDraft);
-        var nextErrors = validate(next);
+        var next = normalize(comp.state.deliveryDraft, guestMode);
+        var nextErrors = validate(next, guestMode);
         if (Object.keys(nextErrors).length) {
           comp.__deliveryFocus = Object.keys(nextErrors)[0];
           comp.setState({deliveryErrors: nextErrors, deliverySaveError: ''});
           return false;
         }
-        var orderGroup = null;
         if (checkout && comp.state.deliveryCheckoutGroup) {
           var groupId = comp.state.deliveryCheckoutGroup;
-          orderGroup = cartPageVals(comp, suffix).groups.find(function (group) { return group.id === groupId; });
+          var orderGroup = cartPageVals(comp, suffix).groups.find(function (group) { return group.id === groupId; });
           if (!orderGroup) {
             comp.setState({deliverySaveError: 'В этом разделе больше нет услуг. Закройте окно и проверьте корзину.'});
             return false;
@@ -115,14 +147,16 @@
           return false;
         }
         close();
-        if (orderGroup) orderGroup.book();
         return true;
       },
       onDeliveryRoom: change('room'), onDeliveryName: change('fullName'),
       onDeliveryPhone: change('phone'), onDeliveryConsent: change('consent', true),
+      onDeliveryEmail: change('email'),
       setDeliveryRoomEl: focusRef('room'), setDeliveryNameEl: focusRef('fullName'),
       setDeliveryPhoneEl: focusRef('phone'), setDeliveryConsentEl: focusRef('consent'),
+      setDeliveryEmailEl: focusRef('email'),
       setDeliveryTrigger: focusRef('trigger'),
+      setDeliveryEditTrigger: focusRef('editTrigger'),
       setCartDialog: function (el) {
         comp.__cartDialog = el;
         if (checkout && el && !el.open) el.showModal();

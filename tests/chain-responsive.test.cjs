@@ -7,11 +7,12 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../chain/chain-version.js'), 'utf8');
 const root = 'https://example.test/uslugi-prototype/chain/';
 
-function page(name, width, saved = '1', network = '1') {
+function page(name, width, saved = '1', network = '1', options = {}) {
   const listeners = new Map(), redirects = [], assignments = [];
-  const storage = new Map([['uslugi-chain-redesign', saved], ['uslugi-chain-network', network]]);
+  const storage = new Map([['uslugi-chain-redesign', saved], ['uslugi-chain-network', network], ...(options.stored || [])]);
   const context = {
     URL, URLSearchParams, innerWidth: width,
+    performance: {getEntriesByType: () => [{type: options.navigationType || 'navigate'}]},
     location: {
       href: root + name,
       replace: url => redirects.push(url),
@@ -24,7 +25,8 @@ function page(name, width, saved = '1', network = '1') {
     },
     localStorage: {
       getItem: key => storage.get(key) ?? null,
-      setItem: (key, value) => storage.set(key, value)
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: key => storage.delete(key)
     },
     addEventListener: (event, callback) => listeners.set(event, callback)
   };
@@ -35,6 +37,47 @@ function page(name, width, saved = '1', network = '1') {
     resize(width) { context.innerWidth = width; listeners.get('resize')?.(); }
   };
 }
+
+test('refresh clears both contact forms for the current hotel before responsive redirects', () => {
+  for (const [name, width, network, suffix] of [
+    ['MainTablet.html?hotel=1', 900, '1', '-hotel-1'],
+    ['CartDesktop.html?hotel=2', 1440, '1', '-hotel-2'],
+    ['MainDesktop.html?hotel=3', 390, '1', '-hotel-3'],
+    ['ServiceTablet.html?hotel=4&s=breakfast', 900, '0', '']
+  ]) {
+    const delivery = 'uslugi-chain-delivery-v1' + suffix;
+    const guest = 'uslugi-chain-guest-v1' + suffix;
+    const stored = [[delivery, 'saved delivery'], [guest, 'saved guest'],
+      ['uslugi-chain-delivery-v1-hotel-4', 'another hotel'],
+      ['uslugi-chain-guest-v1-hotel-4', 'another guest'],
+      ['uslugi-chain-proto-cart-v1' + suffix, 'existing cart'], ['uslugi-chain-theme', 'ohta']];
+    const p = page(name, width, '1', network, {navigationType: 'reload', stored});
+    assert.equal(p.storage.has(delivery), false);
+    assert.equal(p.storage.has(guest), false);
+    assert.equal(p.storage.get('uslugi-chain-proto-cart-v1' + suffix), 'existing cart');
+    assert.equal(p.storage.get('uslugi-chain-theme'), 'ohta');
+    assert.equal(p.storage.get('uslugi-chain-delivery-v1-hotel-4'), 'another hotel');
+    assert.equal(p.storage.get('uslugi-chain-guest-v1-hotel-4'), 'another guest');
+  }
+});
+
+test('navigation and layout changes preserve entered contact forms until a refresh', () => {
+  for (const navigationType of ['navigate', 'back_forward']) {
+    const stored = [['uslugi-chain-delivery-v1-hotel-1', 'saved delivery'], ['uslugi-chain-guest-v1-hotel-1', 'saved guest']];
+    const p = page('MainTablet.html?hotel=1', 900, '1', '1', {navigationType, stored});
+    p.resize(390);
+    for (const [key, value] of stored) assert.equal(p.storage.get(key), value);
+  }
+});
+
+test('a refreshed page allows saving contact details again without resetting them on resize', () => {
+  const p = page('MainTablet.html', 900, '1', '0', {navigationType: 'reload'});
+  p.storage.set('uslugi-chain-delivery-v1', 'new delivery');
+  p.storage.set('uslugi-chain-guest-v1', 'new guest');
+  p.resize(1000);
+  assert.equal(p.storage.get('uslugi-chain-delivery-v1'), 'new delivery');
+  assert.equal(p.storage.get('uslugi-chain-guest-v1'), 'new guest');
+});
 
 test('opening a desktop redesign on a phone loads the mobile page and keeps its parameters', () => {
   const p = page('MainDesktop.html?ab=off&pop=3&c=spa#popular', 390);

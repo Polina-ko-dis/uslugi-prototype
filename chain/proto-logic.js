@@ -189,6 +189,7 @@
     var un = Cls.prototype.componentWillUnmount;
     Cls.prototype.componentWillUnmount = function () {
       if (this.__unsub) this.__unsub();
+      if (P.clearCartTabs) P.clearCartTabs(this);
       if (this.__hotelOutside) document.removeEventListener('pointerdown', this.__hotelOutside, true);
       if (un) un.call(this);
     };
@@ -206,14 +207,20 @@
   P.catHref = function (S, c) { return 'Main' + S + '.html?c=' + c; };
   P.backHref = function (S, ctx) { return ctx.from === 'cat' && ctx.c ? P.catHref(S, ctx.c) : P.home(S); };
   P.svcHref = function (S, id, from, c) { return 'Service' + S + '.html?s=' + id + '&' + P.fromQS(from, c); };
-  P.cartVals = function (S, from, c) {
+  P.cartSummaryVals = function () {
     var n = C.cart.count(), t = C.cart.total();
     var label = n + ' ' + C.plural(n, 'услуга', 'услуги', 'услуг');
+    var groups = new Set(C.cart.lines().map(function (line) { return C.orderGroupOf(line.id); }));
+    var showTotal = groups.size <= 1;
     return {
       hasCart: n > 0, cartCount: n, cartLabel: label, cartTotal: C.money(t),
-      cartAria: 'Корзина: ' + label + ' на ' + C.money(t),
-      cartHref: 'Cart' + S + '.html?' + P.fromQS(from, c)
+      cartShowTotal: showTotal,
+      cartBadgePadding: showTotal ? '0 16px 0 6px' : '0 6px',
+      cartAria: 'Корзина: ' + label + (showTotal ? ' на ' + C.money(t) : '')
     };
+  };
+  P.cartVals = function (S, from, c) {
+    return Object.assign(P.cartSummaryVals(), {cartHref: 'Cart' + S + '.html?' + P.fromQS(from, c)});
   };
   P.card = function (s, S, from, c) {
     var n = C.cart.countOf(s.id);
@@ -339,6 +346,76 @@
     comp.setState({cartGroup: id});
   };
 
+  // Keep the nearest clipped pill recognizable instead of leaving a thin sliver.
+  P.cartTabScrollTarget = function (viewport, items, current, max) {
+    function clamp(value) { return Math.max(0, Math.min(max, value)); }
+    function readable(position) {
+      var partial = false, hidden = false;
+      return items.every(function (item) {
+        var visible = Math.max(0, Math.min(item.left + item.width, position + viewport) - Math.max(item.left, position));
+        if (visible <= 0.01) { hidden = true; return true; }
+        if (visible >= item.width - 0.01) return true;
+        partial = true;
+        return visible + 0.01 >= Math.ceil(item.width * 0.1);
+      }) && (!hidden || partial);
+    }
+    current = clamp(current);
+    if (readable(current)) return current;
+    var candidates = [0, max];
+    items.forEach(function (item) {
+      var peek = Math.ceil(item.width * 0.1);
+      [item.left + peek - viewport, item.left + item.width - peek,
+        item.left + item.width, item.left - viewport].forEach(function (edge) {
+        candidates.push(clamp(Math.floor(edge) - 1), clamp(Math.floor(edge)), clamp(Math.ceil(edge)), clamp(Math.ceil(edge) + 1));
+      });
+    });
+    candidates.sort(function (a, b) { return Math.abs(a - current) - Math.abs(b - current); });
+    return candidates.find(readable) ?? current;
+  };
+  P.fitCartTabs = function (row, revealSelected) {
+    var bounds = row.getBoundingClientRect();
+    if (!bounds.width) return;
+    var tabs = Array.from(row.querySelectorAll('[role="tab"]'));
+    if (revealSelected) {
+      var selected = tabs.find(function (tab) { return tab.getAttribute('aria-selected') === 'true'; });
+      var rect = selected && selected.getBoundingClientRect();
+      if (rect && (rect.left < bounds.left || rect.right > bounds.right)) row.scrollLeft += rect.left - bounds.left - 16;
+    }
+    var current = row.scrollLeft;
+    var items = tabs.map(function (tab) {
+      var rect = tab.getBoundingClientRect();
+      return {left: rect.left - bounds.left + current, width: rect.width};
+    });
+    var target = P.cartTabScrollTarget(bounds.width, items, current, Math.max(0, row.scrollWidth - row.clientWidth));
+    if (Math.abs(target - current) > 0.5) row.scrollLeft = target;
+  };
+  P.clearCartTabs = function (comp) {
+    if (comp.__cartTabsObserver) comp.__cartTabsObserver.disconnect();
+    if (comp.__cartTabsFrame != null && window.cancelAnimationFrame) window.cancelAnimationFrame(comp.__cartTabsFrame);
+    comp.__cartTabsObserver = null; comp.__cartTabsFrame = null; comp.__cartTabsRow = null;
+  };
+  P.bindCartTabs = function (comp, row) {
+    if (!row) return;
+    if (comp.__cartTabsRow !== row) P.clearCartTabs(comp);
+    comp.__cartTabsRow = row;
+    function schedule() {
+      if (comp.__cartTabsFrame != null && window.cancelAnimationFrame) window.cancelAnimationFrame(comp.__cartTabsFrame);
+      function fit() {
+        comp.__cartTabsFrame = null;
+        if (row.isConnected !== false) P.fitCartTabs(row, true);
+      }
+      if (window.requestAnimationFrame) comp.__cartTabsFrame = window.requestAnimationFrame(fit);
+      else fit();
+    }
+    if (window.ResizeObserver) {
+      if (!comp.__cartTabsObserver) comp.__cartTabsObserver = new ResizeObserver(schedule);
+      comp.__cartTabsObserver.disconnect();
+      comp.__cartTabsObserver.observe(row);
+      row.querySelectorAll('[role="tab"]').forEach(function (tab) { comp.__cartTabsObserver.observe(tab); });
+    }
+    schedule();
+  };
+
   P.cartPageVals = function (comp, S) {
     var ctx = P.ctx();
     var lines = C.cart.lines();
@@ -391,6 +468,7 @@
       P.setCartGroup(comp, id);
     }
     var hasTabs = groups.length > 1;
+    if (!hasTabs) P.clearCartTabs(comp);
     var tabs = groups.map(function (group, index) {
       var selected = group === activeGroup;
       return {
@@ -420,6 +498,8 @@
     return {
       items: items, groups: groups, empty: items.length === 0, notEmpty: items.length > 0, count: n,
       showCartTabs: hasTabs, cartTabs: hasTabs ? tabs : [], activeGroups: activeGroup ? [activeGroup] : [],
+      setCartTabs: function (row) { P.bindCartTabs(comp, row); },
+      onCartTabsScrollEnd: function (event) { P.fitCartTabs(event.currentTarget, false); },
       cartPanelRole: hasTabs ? 'tabpanel' : 'region',
       cartPanelLabelledBy: hasTabs && activeGroup ? activeGroup.tabId : null,
       cartPanelLabel: !hasTabs && activeGroup ? activeGroup.title : null,

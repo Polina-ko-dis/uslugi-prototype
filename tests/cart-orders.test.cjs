@@ -43,12 +43,67 @@ function deliveryEditor(state, suffix = 'Tablet', options) {
 }
 
 function fillDelivery(editor, overrides = {}) {
-  const values = {room: '305А', fullName: 'Гость Тестовый Тестович', phone: '+7 (999) 000-00-01', consent: true, ...overrides};
-  editor.view().onDeliveryRoom({target: {value: values.room}});
+  const values = {room: '305А', fullName: 'Гость Тестовый Тестович', phone: '+7 (999) 000-00-01', email: 'guest@example.test', consent: true, ...overrides};
+  if (!editor.view().deliveryEmailOn) editor.view().onDeliveryRoom({target: {value: values.room}});
+  else editor.view().onDeliveryEmail({target: {value: values.email}});
   editor.view().onDeliveryName({target: {value: values.fullName}});
   editor.view().onDeliveryPhone({target: {value: values.phone}});
   editor.view().onDeliveryConsent({target: {checked: values.consent}});
 }
+
+for (const suffix of ['', 'Tablet', 'Desktop']) {
+  test(`${suffix || 'Phone'}: other services switch from a guest prompt to saved details and a prefilled editor`, () => {
+    const storage = new Map();
+    const state = app('?hotel=1&cartGroup=services', storage);
+    state.CAT.cart.add('breakfast');
+    const editor = deliveryEditor(state, suffix);
+    assert.equal(editor.view().needsGuestDetails, true);
+    assert.equal(editor.view().hasGuestDetails, false);
+    editor.view().openDelivery();
+    assert.equal(editor.view().deliveryRoomOn, false);
+    assert.equal(editor.view().deliveryEmailOn, true);
+    assert.equal(editor.view().deliveryNameHelpOn, false);
+    assert.equal(editor.view().deliverySubmitLabel, 'Сохранить');
+    fillDelivery(editor, {fullName: ' Иванов  Иван ', email: ' guest@example.test '});
+    assert.equal(editor.view().saveDelivery(), true);
+    assert.equal(editor.view().showCart, true);
+    assert.equal(editor.view().needsGuestDetails, false);
+    assert.equal(editor.view().guestName, 'Иванов Иван');
+    assert.equal(editor.view().guestConfirmationLabel, 'Подтверждение придёт на guest@example.test');
+    assert.equal(state.CAT.cart.count(), 1);
+    assert.equal(state.CAT.cart.lastOrder(), null);
+    editor.view().openDelivery();
+    assert.equal(editor.view().deliverySubmitLabel, 'Изменить');
+    assert.equal(editor.view().deliveryDraft.fullName, 'Иванов Иван');
+    assert.equal(editor.view().deliveryDraft.email, 'guest@example.test');
+    assert.equal(editor.view().deliveryDraft.room, undefined);
+    editor.view().onDeliveryEmail({target: {value: 'discard@example.test'}});
+    editor.view().closeDelivery();
+    editor.view().openDelivery();
+    assert.equal(editor.view().deliveryDraft.email, 'guest@example.test');
+    editor.view().onDeliveryEmail({target: {value: 'updated@example.test'}});
+    assert.equal(editor.view().saveDelivery(), true);
+    assert.equal(editor.view().guestConfirmationLabel, 'Подтверждение придёт на updated@example.test');
+    assert.equal(deliveryEditor(app('?hotel=1&cartGroup=services', storage), suffix).view().guestName, 'Иванов Иван');
+    assert.equal(deliveryEditor(app('?hotel=2&cartGroup=services', storage), suffix).view().hasGuestDetails, false);
+    assert.equal(editor.view().hasDeliveryDetails, false, 'service details do not fill a restaurant room number');
+  });
+}
+
+test('service guest validation requires email instead of room and preserves the draft on errors', () => {
+  const state = app('?hotel=1&cartGroup=services');
+  state.CAT.cart.add('breakfast');
+  const editor = deliveryEditor(state);
+  editor.view().openDelivery();
+  assert.equal(editor.view().saveDelivery(), false);
+  assert.deepEqual(Object.keys(editor.view().deliveryErrors).sort(), ['consent', 'email', 'fullName', 'phone']);
+  fillDelivery(editor, {email: 'invalid'});
+  assert.equal(editor.view().saveDelivery(), false);
+  assert.equal(editor.view().deliveryDraft.email, 'invalid');
+  assert.equal(editor.view().hasGuestDetails, false);
+  assert.ok(editor.view().deliveryErrors.email);
+  assert.equal(editor.view().deliveryOpen, true);
+});
 
 for (const suffix of ['', 'Tablet', 'Desktop']) {
   test(`${suffix || 'Phone'}: delivery popup replaces cart and closing discards only its draft`, () => {
@@ -165,7 +220,7 @@ test('inline delivery editor leaves Tab navigation to the page and still closes 
 
 for (const suffix of ['Tablet', 'Desktop']) {
   for (const kind of ['room-service', 'services']) {
-    test(`${suffix}: sidebar ${kind} checkout waits for valid guest data and preserves the other group`, () => {
+    test(`${suffix}: sidebar ${kind} saves details before a separate payment action`, () => {
       const state = app('?hotel=1&cartGroup=' + kind);
       state.CAT.cart.add('caprese');
       state.CAT.cart.add('breakfast');
@@ -181,6 +236,16 @@ for (const suffix of ['Tablet', 'Desktop']) {
       assert.equal(state.CAT.cart.lastOrder(), null);
       fillDelivery(editor);
       assert.equal(editor.view().saveDelivery({preventDefault() {}}), true);
+      assert.equal(editor.view().deliveryOpen, false);
+      assert.equal(state.CAT.cart.lastOrder(), null, 'saving details does not place the order');
+      assert.equal(state.CAT.cart.count(), 2);
+      assert.equal(kind === 'services' ? editor.view().hasGuestDetails : editor.view().hasDeliveryDetails, true);
+      assert.equal(editor.view().activeGroups[0].bookLabel, 'Перейти к оплате');
+      assert.equal(editor.view().groups.find(group => group.id !== kind).bookLabel,
+        kind === 'services' ? 'Заказать в номер' : 'Забронировать услуги');
+      assert.match(state.location.href, /CartDesktop\.html/, 'saving keeps the current page');
+      editor.view().activeGroups[0].book();
+      assert.equal(editor.view().deliveryOpen, false, 'payment does not reopen saved details');
       assert.equal(state.CAT.cart.lastOrder().group, kind);
       assert.equal(state.CAT.cart.countOf(kind === 'services' ? 'caprese' : 'breakfast'), 1);
       assert.equal(state.CAT.cart.count(), 1);
@@ -189,24 +254,34 @@ for (const suffix of ['Tablet', 'Desktop']) {
   }
 }
 
-test('cancelled sidebar checkout preserves the order and saved details; retry still opens the form', () => {
+test('sidebar details can be edited or cancelled without submitting the order', () => {
   const state = app();
   state.CAT.cart.add('caprese');
-  const savedEditor = deliveryEditor(state);
-  savedEditor.view().openDelivery();
-  fillDelivery(savedEditor);
-  savedEditor.view().saveDelivery();
   const editor = deliveryEditor(state, 'Desktop', {checkout: true});
   editor.view().activeGroups[0].book();
-  assert.equal(editor.view().deliveryOpen, true, 'saved details never skip the checkout modal');
-  assert.equal(editor.view().deliveryDraft.room, '305А');
+  fillDelivery(editor);
+  editor.view().closeDelivery();
+  assert.equal(editor.view().hasDeliveryDetails, false);
+  editor.view().activeGroups[0].book();
+  assert.equal(editor.view().deliveryDraft.room, '');
+  fillDelivery(editor);
+  assert.equal(editor.view().saveDelivery(), true);
+  assert.equal(editor.view().activeGroups[0].bookLabel, 'Перейти к оплате');
+  editor.view().openDelivery();
+  assert.equal(editor.view().deliveryDraft.room, '305А', 'pencil opens the saved values');
+  assert.equal(editor.comp.state.deliveryCheckoutGroup, 'room-service');
   editor.view().onDeliveryRoom({target: {value: '999'}});
   editor.view().closeDelivery();
   assert.equal(editor.view().deliveryOpen, false);
   assert.equal(state.CAT.cart.lastOrder(), null);
   assert.equal(state.CAT.cart.count(), 1);
-  editor.view().activeGroups[0].book();
+  editor.view().openDelivery();
   assert.equal(editor.view().deliveryDraft.room, '305А');
+  editor.view().onDeliveryRoom({target: {value: '505'}});
+  assert.equal(editor.view().saveDelivery(), true);
+  assert.equal(editor.view().deliveryRoomLabel, 'Доставка в номер 505');
+  assert.equal(state.CAT.cart.lastOrder(), null);
+  assert.equal(editor.view().activeGroups[0].bookLabel, 'Перейти к оплате');
 });
 
 test('sidebar checkout cannot place an order when details fail to save', () => {
@@ -257,6 +332,25 @@ test('sidebar checkout opens a native modal and contains keyboard focus until ca
   assert.equal(closed, 1);
   assert.equal(editor.view().deliveryOpen, false);
   assert.equal(state.CAT.cart.lastOrder(), null);
+});
+
+test('service-page cart badges count restaurant dishes and omit mixed checkout totals', () => {
+  for (const name of ['Service', 'ServiceTablet', 'ServiceDesktop']) {
+    const state = app('?hotel=1&s=breakfast');
+    const html = fs.readFileSync(path.join(root, `${name}.html`), 'utf8');
+    const match = Array.from(html.matchAll(/<script type="text\/x-dc-logic" data-dc="([^"]+)" data-props='([^']+)'>([\s\S]*?)<\/script>/g))
+      .find(script => script[1] === name);
+    const props = Object.fromEntries(Object.entries(JSON.parse(match[2])).map(([key, value]) => [key, value.default]));
+    const Component = vm.runInContext(`(function(){${match[3]};return Component;})()`, state);
+    const page = new Component(props);
+    state.CAT.cart.add('cappuccino');
+    state.CAT.cart.add('evening-moscow:cappuccino');
+    const view = page.renderVals();
+    assert.equal(view.hasCart, true);
+    assert.equal(view.cartCount, 2);
+    assert.equal(view.cartShowTotal, false);
+    assert.equal(view.cartAria, 'Корзина: 2 услуги');
+  }
 });
 
 for (const name of ['Cart', 'CartTablet', 'CartDesktop', 'Success', 'SuccessTablet', 'SuccessDesktop']) {
@@ -365,6 +459,10 @@ for (const suffix of ['Tablet', 'Desktop']) {
     assert.equal(state.CAT.cart.count(), 2);
     fillDelivery(editor);
     assert.equal(editor.view().saveDelivery({preventDefault() {}}), true);
+    assert.equal(state.CAT.cart.lastOrder(), null);
+    assert.equal(state.CAT.cart.count(), 2);
+    assert.equal(editor.view().activeGroups[0].bookLabel, 'Перейти к оплате');
+    editor.view().activeGroups[0].book();
     assert.equal(state.CAT.cart.lastOrder().restaurantId, 'tokyo');
     assert.equal(state.CAT.cart.countOf('cappuccino'), 1);
     assert.equal(state.CAT.cart.countOf('tokyo:cappuccino'), 0);
@@ -501,6 +599,58 @@ for (const suffix of ['', 'Tablet', 'Desktop']) {
     assert.equal(state.CAT.cart.countOf('caprese'), 1);
   });
 }
+
+function tabStrip(widths, viewport) {
+  let left = 20;
+  const items = widths.map(width => { const item = {left, width}; left += width + 8; return item; });
+  return {items, viewport, max: Math.max(0, left - 8 + 20 - viewport)};
+}
+
+function partialTabs(strip, scroll) {
+  return strip.items.map(item => {
+    const visible = Math.max(0, Math.min(item.left + item.width, scroll + strip.viewport) - Math.max(item.left, scroll));
+    return {visible, width: item.width};
+  }).filter(item => item.visible > 0.01 && item.visible < item.width - 0.01);
+}
+
+test('cart pills reveal at least ten percent instead of a thin sliver at the viewport edge', () => {
+  const state = app();
+  const strip = tabStrip([125.15625, 270.375, 151.859375], 440);
+  assert.ok(partialTabs(strip, 0)[0].visible / 151.859375 < 0.1, 'reproduces the tablet sliver');
+  assert.equal(typeof state.P.cartTabScrollTarget, 'function');
+  const scroll = state.P.cartTabScrollTarget(strip.viewport, strip.items, 0, strip.max);
+  const clipped = partialTabs(strip, scroll);
+  assert.ok(clipped.length > 0);
+  assert.ok(clipped.every(item => item.visible / item.width >= 0.1));
+  assert.ok(strip.items.slice(0, 2).every(item => item.left >= scroll && item.left + item.width <= scroll + strip.viewport), 'both preceding labels remain fully visible');
+});
+
+test('cart pill peek survives viewport changes and arbitrary settled scroll positions', () => {
+  const state = app();
+  assert.equal(typeof state.P.cartTabScrollTarget, 'function');
+  for (const widths of [[152, 152], [125.15625, 270.375, 151.859375], [125, 270, 194, 225, 182, 152]]) {
+    for (const viewport of [320, 336, 343.6, 390, 440, 480, 600]) {
+      const strip = tabStrip(widths, viewport);
+      for (let initial = 0; initial <= strip.max + 12; initial += 13) {
+        const scroll = state.P.cartTabScrollTarget(viewport, strip.items, Math.min(initial, strip.max), strip.max);
+        assert.ok(scroll >= 0 && scroll <= strip.max);
+        const clipped = partialTabs(strip, scroll);
+        const hidden = strip.items.some(item => item.left + item.width <= scroll || item.left >= scroll + viewport);
+        assert.ok(!hidden || clipped.length > 0, 'hidden groups retain a visible overflow cue');
+        assert.ok(clipped.every(item => item.visible / item.width >= 0.1), `viewport ${viewport}, scroll ${scroll}`);
+      }
+    }
+  }
+});
+
+test('cart pills keep their scroll position when all groups or a sufficient peek are visible', () => {
+  const state = app();
+  assert.equal(typeof state.P.cartTabScrollTarget, 'function');
+  for (const [widths, viewport, initial] of [[[152, 152], 440, 0], [[125, 270, 152], 390, 0], [[125, 270, 152], 440, 30]]) {
+    const strip = tabStrip(widths, viewport);
+    assert.equal(state.P.cartTabScrollTarget(viewport, strip.items, initial, strip.max), initial);
+  }
+});
 
 test('cart tabs support arrow keys, Home and End and restore focus after changing the order', () => {
   const state = app();

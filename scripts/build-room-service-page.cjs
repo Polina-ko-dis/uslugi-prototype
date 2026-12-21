@@ -23,7 +23,7 @@ const menu = `
 let html = main.replaceAll('data-dc="MainDesktop"', 'data-dc="RoomService"').replace('DC.boot("MainDesktop")', 'DC.boot("RoomService")');
 const mobileHome = fs.readFileSync(path.join(root, 'Main.html'), 'utf8');
 const cartPill = mobileHome.match(/<a href="\{\{cartHref\}\}" data-cart-pill="1"[\s\S]*?<\/a>/)[0]
-  .replace('class="{{pillClass}}"', 'class="menu-mobile-cart {{pillClass}}" aria-label="{{cartAria}}"');
+  .replace('class="{{pillClass}}"', 'class="menu-mobile-cart {{pillClass}}"');
 // Pick the visible cart entry when the header badge and phone bar coexist.
 html = html.replace("root.querySelector('[data-cart-pill]') || root.querySelector('[data-fly-anchor]')", "Array.from(root.querySelectorAll('[data-cart-pill]')).find(el => el.getClientRects().length) || root.querySelector('[data-fly-anchor]')");
 html = html.replace('<sc-if value="{{sidebarCartOn}}">', '<sc-if value="{{hasCart}}">' + cartPill + '</sc-if>\n<sc-if value="{{sidebarCartOn}}">');
