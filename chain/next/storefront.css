@@ -322,8 +322,9 @@ dc-host { display: contents; }
   .legacy-analytics__actions { align-self: flex-start; }
 }
 @media (max-width:637px) {
-  .legacy-shell:has(.legacy-analytics) .legacy-floating-cart { bottom: calc(var(--legacy-analytics-height,0px) + 2rem + env(safe-area-inset-bottom,0px)); }
-  .legacy-shell:has(.legacy-analytics):has(.legacy-floating-cart) .legacy-demo { bottom: calc(var(--legacy-analytics-height,0px) + 12rem + env(safe-area-inset-bottom,0px)); }
+  .legacy-analytics { z-index: 19; }
+  /* The glass extends behind the cart; only the notice's own content clears it. */
+  .legacy-shell:has(.legacy-floating-cart) .legacy-analytics { padding-bottom: calc(8.5rem + 32px + env(safe-area-inset-bottom,0px)); }
 }
 @media (max-width:374px) { .legacy-analytics__actions { width: 100%; } .legacy-analytics__actions .legacy-button { flex: 1 1 auto; } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition: none!important; animation: none!important; scroll-behavior: auto!important; } }
