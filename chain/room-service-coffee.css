@@ -1,0 +1,61 @@
+@import url('assets/fonts/alma/alma-fonts.css');
+/* Shared room-service dialog shell; coffee option cards from Figma node 19695:79370.
+   Typography verified against live ALMA bound styles on 2026-12-21. */
+.room-service-dish{cursor:pointer}
+.room-service-dish__link[role="button"]:focus-visible{outline:2px solid #1b5eb2;outline-offset:3px;border-radius:12px}
+.coffee-dialog{box-sizing:border-box;width:min(800px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:28px;background:var(--coffee-surface,#fff);color:var(--coffee-text,#15161a);box-shadow:0 24px 64px rgb(0 0 0 / 25%);overflow:hidden;font-family:'ALMA Noto Sans Display','Noto Sans Display',sans-serif;font-size:16px;line-height:24px;font-weight:400;font-stretch:100%;font-variation-settings:'wdth' 100;font-synthesis:none;letter-spacing:0}
+.coffee-dialog::backdrop{background:rgb(0 0 0 / 50%)}
+.coffee-dialog__layout{display:flex;flex-direction:column;max-height:calc(100dvh - 32px)}
+.coffee-dialog__scroll{display:flex;flex-direction:column;gap:22px;flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 24px 24px}
+.coffee-dialog__hero{position:relative;flex:none;height:280px;margin-inline:-8px;border-radius:22px;overflow:hidden;background:#d9c7ae}
+.coffee-dialog__photo{width:100%;height:100%;display:block;object-fit:cover}
+.coffee-dialog .dialog-close{position:absolute;top:10px;right:10px;z-index:1;width:44px;height:44px;background:#fff;color:var(--coffee-text,#15161a);border-radius:999px}
+.coffee-dialog__intro{display:flex;flex-direction:column;gap:10px}
+/* Headline Medium: 24/32, Display Regular, width 100, tracking 0. */
+.coffee-dialog__title{margin:0;padding:0;font-size:24px;line-height:32px;font-weight:400}
+.coffee-options,.coffee-settings{border:0;margin:0;padding:0;min-width:0;flex:none}
+/* Title Medium: 16/24, Display Regular, width 100, tracking 0. */
+.coffee-options legend,.coffee-settings legend{float:left;width:100%;padding:0;margin-bottom:10px;font-size:16px;line-height:24px;font-weight:400;letter-spacing:0}
+.coffee-options__grid{clear:both;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.coffee-option{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:60px;border-radius:12px;box-shadow:inset 0 0 0 1px #c3c8cf;cursor:pointer;background:var(--coffee-surface,#f9fafb);transition:background .15s,box-shadow .15s}
+.coffee-option:has(input:checked){background:var(--coffee-selected,#f6faff);box-shadow:inset 0 0 0 2px var(--coffee-outline,#6eadff)}
+.coffee-option:has(input:focus-visible){outline:2px solid var(--coffee-primary,#1b5eb2);outline-offset:3px}
+.coffee-option:hover{background:var(--coffee-selected,#f6faff)}
+.coffee-option__media{position:relative;display:block;width:60px;height:60px;flex:none;overflow:hidden;border-radius:12px}
+.coffee-option__photo{position:absolute;inset:0;display:block;width:60px;height:60px;object-fit:cover;border-radius:12px}
+.coffee-option__content{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:0;padding:4px 0}
+/* Label Medium: 16/20, Display Regular, width 90, tracking -0.5. */
+.coffee-option__title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:16px;line-height:20px;letter-spacing:-.5px;font-stretch:90%;font-variation-settings:'wdth' 90}
+.coffee-option__price{white-space:nowrap;display:flex;gap:4px}
+.coffee-option__currency{color:#737880}
+.coffee-option__nutrition{display:flex;align-items:center;flex-wrap:wrap;font-size:12px;line-height:20px;color:#737880;font-stretch:100%;letter-spacing:0}
+.coffee-option__nutrition span{white-space:nowrap}
+.coffee-option__nutrition img{width:16px;height:16px;flex:none}
+.coffee-option input,.coffee-settings input{appearance:none;flex:none;width:20px;height:20px;border:2px solid #374963;border-radius:50%;background:#e8f2ff;cursor:pointer}
+.coffee-option input{order:3;align-self:flex-start;margin:4px 4px 0 0}
+.coffee-option input:checked,.coffee-settings input:checked{border-color:var(--coffee-primary,#1b5eb2);background:radial-gradient(circle,var(--coffee-primary,#1b5eb2) 0 4px,#fff 4.5px)}
+.coffee-settings__list{clear:both;display:grid;gap:8px}
+.coffee-settings__option{box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:48px;padding:12px;border-radius:12px;box-shadow:inset 0 0 0 1px #c3c8cf;cursor:pointer;font-size:16px;line-height:20px;letter-spacing:-.5px;font-stretch:90%;font-variation-settings:'wdth' 90}
+.coffee-settings__option:has(input:checked){background:var(--coffee-selected,#f6faff);box-shadow:inset 0 0 0 2px var(--coffee-outline,#6eadff)}
+.coffee-settings__option:has(input:focus-visible){outline:2px solid var(--coffee-primary,#1b5eb2);outline-offset:3px}
+.coffee-settings input{margin:0}
+.coffee-dialog__description{margin:0;padding:0;font-size:16px;line-height:24px;color:#4a4c52}
+.coffee-dialog__footer{flex:none;padding:16px 24px 20px;display:flex;align-items:center;gap:12px;border-top:1px solid #eeece7;background:var(--coffee-surface,#fff)}
+/* Label Small uses the text SemiCondensed face; totals and buttons use Display. */
+.coffee-dialog__selected{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;font-family:'ALMA Noto Sans','Noto Sans',sans-serif;font-size:14px;line-height:16px;font-weight:400;letter-spacing:-.5px;font-stretch:87.5%;font-variation-settings:'wdth' 87.5;color:#63656b}
+.coffee-dialog__price{font-size:20px;line-height:24px;font-weight:600;letter-spacing:-.5px;font-stretch:90%;font-variation-settings:'wdth' 90;white-space:nowrap}
+.coffee-dialog__button{min-height:44px;padding:8px 16px;border:0;border-radius:var(--coffee-button-radius,4px);font:inherit;font-size:14px;line-height:16px;letter-spacing:-.5px;font-weight:600;font-stretch:90%;font-variation-settings:'wdth' 90;cursor:pointer;background:var(--coffee-primary,#1b5eb2);color:var(--coffee-on-primary,#fff)}
+.coffee-dialog__button:focus-visible{outline:2px solid var(--coffee-primary,#1b5eb2);outline-offset:3px}
+.coffee-dialog__footer .coffee-dialog__button{flex:none;min-height:56px;width:max-content;white-space:nowrap;border-radius:var(--coffee-cta-radius,999px);font-size:16px;line-height:20px}
+.coffee-dialog__error{margin:0;padding:0;color:#b3261e;font-size:14px;line-height:20px}
+.coffee-dialog__error:empty{display:none}
+.room-dish-nutrition{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:16px;border-radius:16px;background:color-mix(in srgb,var(--coffee-text,#15161a) 5%,var(--coffee-surface,#fff))}
+.room-dish-nutrition div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.room-dish-nutrition dt{order:1;font-size:12px;line-height:20px;color:#737880}
+.room-dish-nutrition dd{margin:0;font-size:20px;line-height:24px;font-weight:600;letter-spacing:-.5px;font-stretch:90%;font-variation-settings:'wdth' 90}
+@media(max-width:699px){.coffee-dialog{position:fixed;inset:48px 0 0;margin:0;width:100%;height:calc(100dvh - 48px);max-height:none;border-radius:28px 28px 0 0}.coffee-dialog__layout{height:100%;max-height:100%}.coffee-dialog__scroll{flex:1 1 auto;padding:12px 20px 24px}.coffee-dialog__hero{height:210px}.coffee-dialog__footer{padding-inline:20px}}
+@media(max-width:560px){.coffee-options__grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.room-dish-nutrition{gap:8px;padding:12px}}
+@media(max-width:480px){.coffee-option{gap:8px}.coffee-dialog__footer:has(.coffee-dialog__selected-milk){flex-wrap:wrap}.coffee-dialog__footer:has(.coffee-dialog__selected-milk) .coffee-dialog__selected{flex-basis:100%}.coffee-dialog__footer:has(.coffee-dialog__selected-milk) .coffee-dialog__price{margin-left:auto}}
+@media(max-width:360px){.coffee-dialog__footer{gap:8px}.coffee-dialog__footer .coffee-dialog__button{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.coffee-option{transition:none}}

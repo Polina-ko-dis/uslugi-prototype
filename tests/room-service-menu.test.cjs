@@ -29,6 +29,142 @@ function app(menu = true, hotel = 2, network = true, restaurant = null, storage 
   return {context, page: new Cls(props)};
 }
 
+test('every ordinary room-service dish opens its own details without changing the cart', () => {
+  for (const restaurant of ['lobby-bar', 'evening-moscow', 'tokyo', 'tbilisi', 'green-garden']) {
+    const {page, context} = app(true, 2, true, restaurant);
+    const dishes = page.renderVals().menuSections.flatMap(section => Array.from(section.dishes)).filter(dish => !dish.configurable);
+    assert.equal(dishes.length, 10);
+    for (const dish of dishes) {
+      assert.equal(dish.detailRole, 'button');
+      assert.equal(dish.detailTabIndex, 0);
+      dish.openCard();
+      const view = page.renderVals();
+      assert.equal(view.roomDishOn, true);
+      assert.equal(view.coffeeOn, false);
+      assert.equal(view.roomDish.name, dish.name);
+      assert.equal(view.roomDish.photo, dish.photo);
+      assert.equal(view.roomDish.photoAlt, dish.photoAlt);
+      assert.ok(view.roomDish.description.length > 20);
+      for (const key of ['kcal', 'protein', 'fat', 'carbs']) assert.ok(Number.isFinite(view.roomDish[key]) && view.roomDish[key] >= 0, dish.id + ': ' + key);
+      assert.equal(context.CAT.byId[dish.id].restaurantId, restaurant);
+      assert.equal(context.CAT.cart.count(), 0);
+      view.roomDish.close();
+      assert.equal(page.renderVals().roomDishOn, false);
+    }
+  }
+});
+
+test('ordinary dish plus and stepper update quantity immediately without opening details', () => {
+  const {page, context} = app(true, 2, true, 'tokyo');
+  page.flyToCart = function () {};
+  const dish = () => page.renderVals().menuSections[0].dishes.find(item => item.id === 'tokyo:iced-coffee');
+  const button = {closest: selector => selector === 'button,a' ? {} : null};
+  const click = {target: button, currentTarget: button, preventDefault() {}, stopPropagation() {}};
+  dish().add(click);
+  dish().openCard(click);
+  assert.equal(page.renderVals().roomDishOn, false);
+  assert.equal(page.renderVals().coffeeOn, false);
+  assert.equal(dish().quantity, 1);
+  assert.equal(dish().showStepper, true);
+  assert.equal(dish().showAdd, false);
+  dish().inc(click);
+  assert.equal(dish().quantity, 2);
+  dish().dec(click);
+  assert.equal(dish().quantity, 1);
+  dish().dec(click);
+  assert.equal(dish().quantity, 0);
+  assert.equal(dish().showAdd, true);
+  assert.equal(context.CAT.cart.count(), 0);
+});
+
+test('adding from dish details saves one portion, closes once and keeps the restaurant quantity after reload', () => {
+  for (const menu of [true, false]) {
+    const storage = new Map();
+    const {page, context} = app(menu, 2, true, 'tokyo', storage);
+    page.flyToCart = function () {};
+    const card = () => menu ? page.renderVals().menuSections[0].dishes[1] : page.renderVals().roomServiceDishes[1];
+    const id = card().id;
+    const price = context.CAT.byId[id].price;
+    card().openCard();
+    assert.equal(page.renderVals().roomDish.priceLabel, context.CAT.money(price));
+    const add = page.renderVals().roomDish.add;
+    add(); add();
+    assert.equal(page.renderVals().roomDishOn, false);
+    assert.equal(context.CAT.cart.countOf(id), 1);
+    assert.equal(card().quantity, 1);
+    assert.equal(card().showStepper, true);
+    assert.equal(page.state.cartGroup, context.CAT.orderGroupOf(id));
+    card().openCard(); page.renderVals().roomDish.add();
+    assert.equal(context.CAT.cart.countOf(id), 2);
+    assert.equal(context.CAT.cart.total(), price * 2);
+    const restored = app(menu, 2, true, 'tokyo', storage);
+    assert.equal(restored.context.CAT.cart.countOf(id), 2);
+  }
+});
+
+test('a failed dish add or nine-portion limit keeps details open and preserves the cart', () => {
+  const {page, context} = app();
+  page.flyToCart = function () {};
+  const card = () => page.renderVals().menuSections[0].dishes[1];
+  const id = card().id;
+  card().openCard();
+  const setItem = context.localStorage.setItem;
+  context.localStorage.setItem = () => {throw new Error('Storage quota exceeded');};
+  page.renderVals().roomDish.add();
+  assert.equal(page.renderVals().roomDishOn, true);
+  assert.ok(page.renderVals().roomDish.error);
+  assert.equal(context.CAT.cart.count(), 0);
+  context.localStorage.setItem = setItem;
+  page.renderVals().roomDish.add();
+  assert.equal(page.renderVals().roomDishOn, false);
+  assert.equal(context.CAT.cart.countOf(id), 1);
+  for (let i = 0; i < 8; i++) context.CAT.cart.add(id, '', 1);
+  card().openCard(); page.renderVals().roomDish.add();
+  assert.equal(context.CAT.cart.countOf(id), 9);
+  assert.equal(page.renderVals().roomDishOn, true);
+  assert.match(page.renderVals().roomDish.error, /9 порций/);
+});
+
+test('dish details support keyboard, Escape, backdrop and focus restoration', () => {
+  const {page} = app(true, 2, true, 'lobby-bar');
+  const dish = () => page.renderVals().menuSections[0].dishes.find(item => item.id === 'iced-coffee');
+  let focused = 0, prevented = 0;
+  const opener = {isConnected: true, focus() {focused++;}};
+  const key = value => ({key: value, target: opener, currentTarget: opener, preventDefault() {prevented++;}, stopPropagation() {}});
+  for (const value of ['Enter', ' ']) {
+    dish().onDetailKey(key(value));
+    assert.equal(page.renderVals().roomDishOn, true);
+    const previous = {...page.state};
+    const dialog = {open: false, showModal() {this.open = true;}, close() {this.open = false;}};
+    page.renderVals().roomDish.setDialog(dialog);
+    assert.equal(dialog.open, true);
+    page.renderVals().roomDish.onKey(key('Escape'));
+    assert.equal(dialog.open, false);
+    assert.equal(page.renderVals().roomDishOn, false);
+    page.componentDidUpdate({}, previous);
+  }
+  assert.equal(focused, 2);
+  assert.equal(prevented, 4);
+  dish().openCard();
+  const dialog = {getBoundingClientRect() {return {left:100,right:900,top:100,bottom:700};}};
+  const inside = {target: dialog, currentTarget: dialog, clientX:150, clientY:150, preventDefault() {}};
+  page.renderVals().roomDish.backdrop(inside);
+  assert.equal(page.renderVals().roomDishOn, true);
+  page.renderVals().roomDish.backdrop({...inside, clientX:50});
+  assert.equal(page.renderVals().roomDishOn, false);
+});
+
+test('ordinary dishes on the hotel home use the same details without adding an item', () => {
+  const {page, context} = app(false);
+  for (const dish of page.renderVals().roomServiceDishes.filter(item => !item.configurable)) {
+    dish.open({preventDefault() {}, stopPropagation() {}});
+    assert.equal(page.renderVals().roomDishOn, true);
+    assert.equal(page.renderVals().roomDish.name, dish.name);
+    assert.equal(context.CAT.cart.count(), 0);
+    page.renderVals().roomDish.close();
+  }
+});
+
 test('restaurant menu collapsed cart hides a mixed total and restores a single-restaurant total', () => {
   const {page, context} = app(true, 2, true, 'evening-moscow');
   context.CAT.cart.add('cappuccino');

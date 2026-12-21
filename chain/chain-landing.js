@@ -31,6 +31,137 @@
     }
   }
 
+  function openCoffee(page, dish, event) {
+    if (event) { event.preventDefault(); if (event.stopPropagation) event.stopPropagation(); }
+    page.__coffeeOpener = event && event.currentTarget;
+    var initial = (page.state.coffeeSaved || {})[dish.id] || {type: 'espresso', milk: 'regular'};
+    page.setState({coffeeDish: dish.id, coffeeChoice: initial.type, coffeeMilk: initial.milk, coffeeError: '', toast: null});
+  }
+
+  function coffeeValues(page) {
+    var dish = window.CAT.byId[page.state.coffeeDish];
+    if (!dish || !dish.coffeeOptions) return {coffeeOn: false, coffee: {}};
+    var selected = dish.coffeeOptions.find(function (option) { return option.id === page.state.coffeeChoice; });
+    var milkOn = !!(selected && selected.hasMilk);
+    var selectedMilk = milkOn && dish.coffeeMilkOptions.find(function (milk) { return milk.id === page.state.coffeeMilk; });
+    function dismiss() {
+      if (page.__coffeeDialog && page.__coffeeDialog.open) page.__coffeeDialog.close();
+      page.setState({coffeeDish: null, coffeeError: ''});
+    }
+    function close(event) {
+      if (event) event.preventDefault();
+      dismiss();
+    }
+    function fail(message) {
+      page.setState({coffeeError: message});
+    }
+    function add() {
+      if (page.state.coffeeDish !== dish.id) return;
+      var option = dish.coffeeOptions.find(function (entry) { return entry.id === page.state.coffeeChoice; });
+      if (!option) {fail('Выберите тип кофе.'); return;}
+      var milk = option.hasMilk && dish.coffeeMilkOptions.find(function (entry) { return entry.id === page.state.coffeeMilk; });
+      if (option.hasMilk && !milk) {fail('Выберите молоко.'); return;}
+      var id = dish.id + ':' + option.id;
+      if (milk && milk.id !== 'regular') id += ':' + milk.id;
+      var cart = window.CAT.cart;
+      if (cart.countOf(id) >= 9) {fail('В корзине уже 9 порций этого кофе. Измените количество в корзине или выберите другой тип.'); return;}
+      var count = cart.countOf(id), cartWasEmpty = cart.count() === 0;
+      var picture = page.__coffeeDialog && page.__coffeeDialog.querySelector('[data-coffee-photo]');
+      cart.add(id, '', 1, {requirePersistence: true});
+      if (cart.countOf(id) !== count + 1) {fail('Не удалось добавить кофе. Попробуйте ещё раз.'); return;}
+      var saved = Object.assign({}, page.state.coffeeSaved);
+      saved[dish.id] = {type: option.id, milk: milk ? milk.id : 'regular'};
+      page.setState({coffeeSaved: saved});
+      P.setCartGroup(page, window.CAT.orderGroupOf(id));
+      collapseHotelPhoto(page);
+      if (count === 0) page.flyToCart(picture, id, dish.img, {cartAdded: true, cartWasEmpty: cartWasEmpty});
+      dismiss();
+    }
+    function backdrop(action) {
+      return function (event) {
+        if (event.target !== event.currentTarget) return;
+        var rect = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) action(event);
+      };
+    }
+    return {coffeeOn: true, coffee: {
+      photo: dish.img, photoAlt: dish.photoAlt, description: dish.desc,
+      selectedName: selected ? selected.name : 'Выберите тип кофе',
+      milkOn: milkOn, selectedMilkName: selectedMilk ? selectedMilk.name : '',
+      priceLabel: window.CAT.money(dish.price + (selected ? selected.extra : 0)), error: page.state.coffeeError || '',
+      options: dish.coffeeOptions.map(function (option) {
+        return Object.assign({}, option, {
+          checked: page.state.coffeeChoice === option.id,
+          extraLabel: '+' + option.extra, inputId: 'coffee-' + option.id,
+          pick: function () {page.setState({coffeeChoice: option.id, coffeeMilk: option.hasMilk ? page.state.coffeeMilk || 'regular' : 'regular', coffeeError: ''});}
+        });
+      }),
+      milkOptions: milkOn ? dish.coffeeMilkOptions.map(function (milk) {
+        return Object.assign({}, milk, {
+          checked: page.state.coffeeMilk === milk.id, inputId: 'coffee-milk-' + milk.id,
+          pick: function () {page.setState({coffeeMilk: milk.id, coffeeError: ''});}
+        });
+      }) : [],
+      setDialog: function (element) {
+        page.__coffeeDialog = element;
+        if (element && !element.open) element.showModal();
+      },
+      close: close, add: add,
+      onKey: function (event) {
+        if (event.key === 'Escape') {event.preventDefault(); event.stopPropagation(); close();}
+      },
+      backdrop: backdrop(close)
+    }};
+  }
+
+  function openRoomDish(page, dish, event) {
+    if (event) {event.preventDefault(); if (event.stopPropagation) event.stopPropagation();}
+    var opener = event && event.currentTarget;
+    page.__roomDishOpener = opener && opener.matches && opener.matches('article') ? opener.querySelector('.room-service-dish__link') : opener;
+    page.setState({roomDishId: dish.id, roomDishError: '', toast: null});
+  }
+
+  function roomDishValues(page) {
+    var dish = window.CAT.byId[page.state.roomDishId];
+    if (!dish || !dish.roomService || dish.coffeeOptions) return {roomDishOn: false, roomDish: {}};
+    function close(event) {
+      if (event) event.preventDefault();
+      if (page.__roomDishDialog && page.__roomDishDialog.open) page.__roomDishDialog.close();
+      page.setState({roomDishId: null, roomDishError: ''});
+    }
+    function add() {
+      if (page.state.roomDishId !== dish.id) return;
+      var cart = window.CAT.cart;
+      var count = cart.countOf(dish.id), cartWasEmpty = cart.count() === 0;
+      if (count >= 9) {page.setState({roomDishError: 'В корзине уже 9 порций этого блюда. Измените количество в корзине.'}); return;}
+      var picture = page.__roomDishDialog && page.__roomDishDialog.querySelector('[data-room-dish-photo]');
+      cart.add(dish.id, '', 1, {requirePersistence: true});
+      if (cart.countOf(dish.id) !== count + 1) {page.setState({roomDishError: 'Не удалось добавить блюдо. Попробуйте ещё раз.'}); return;}
+      P.setCartGroup(page, window.CAT.orderGroupOf(dish.id));
+      collapseHotelPhoto(page);
+      if (count === 0) page.flyToCart(picture, dish.id, dish.img, {cartAdded: true, cartWasEmpty: cartWasEmpty});
+      close();
+    }
+    return {roomDishOn: true, roomDish: {
+      name: dish.name, photo: dish.img, photoAlt: dish.photoAlt, description: dish.desc,
+      kcal: dish.kcal, protein: dish.protein, fat: dish.fat, carbs: dish.carbs,
+      priceLabel: window.CAT.money(dish.price), error: page.state.roomDishError || '',
+      setDialog: function (element) {
+        page.__roomDishDialog = element;
+        if (element && !element.open) element.showModal();
+      },
+      close: close, add: add,
+      onKey: function (event) {
+        if (event.key === 'Escape') {event.preventDefault(); event.stopPropagation(); close();}
+      },
+      backdrop: function (event) {
+        if (event.target !== event.currentTarget) return;
+        var rect = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close(event);
+      }
+    }};
+  }
+
   function roomServiceValues(page, visible, mode, fullMenu, restaurantId) {
     var single = visible && mode === '1';
     var lobby = restaurants[0];
@@ -44,7 +175,9 @@
       roomServiceAll: function () { page.setState({roomServiceStatus: lobby.name + ': меню скоро появится.'}); },
       roomServiceDishes: single ? dishes.filter(function (dish) { return fullMenu || !dish.menuOnly; }).map(function (dish) {
         var cart = window.CAT.cart;
-        var quantity = cart.countOf(dish.id);
+        var quantity = cart.lines().reduce(function (sum, line) {
+          return sum + (line.id === dish.id || window.CAT.byId[line.id].parentDishId === dish.id ? line.count : 0);
+        }, 0);
         function changeQuantity(delta, event) {
           if (event) { event.preventDefault(); event.stopPropagation(); }
           var current = cart.countOf(dish.id);
@@ -68,12 +201,26 @@
           }
         }
         return {
-          id: dish.id, name: dish.name, price: dish.price, priceLabel: window.CAT.money(dish.price),
+          id: dish.id, name: dish.coffeeOptions ? 'Кофе' : dish.name, price: dish.price, priceLabel: window.CAT.money(dish.price),
+          configurable: !!dish.coffeeOptions, detailRole: 'button', detailTabIndex: 0,
+          openCard: function (event) {
+            if (event && event.target && event.target.closest('button,a')) return;
+            if (dish.coffeeOptions) openCoffee(page, dish, event);
+            else openRoomDish(page, dish, event);
+          },
+          onDetailKey: function (event) {
+            if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+              if (dish.coffeeOptions) openCoffee(page, dish, event);
+              else openRoomDish(page, dish, event);
+            }
+          },
           photo: dish.img, photoAlt: dish.photoAlt,
           quantity: quantity, inCart: quantity > 0, notInCart: quantity === 0, atLimit: quantity >= 9,
+          showAdd: !!dish.coffeeOptions || quantity === 0, showStepper: !dish.coffeeOptions && quantity > 0,
           totalLabel: window.CAT.money(dish.price * quantity),
           quantityLabel: dish.name + ': в корзине ' + quantity + ' шт.',
-          addLabel: 'Добавить в корзину: ' + dish.name,
+          addLabel: dish.coffeeOptions ? 'Настроить кофе' : 'Добавить в корзину: ' + dish.name,
+          add: function (event) { if (dish.coffeeOptions) openCoffee(page, dish, event); else changeQuantity(1, event); },
           incLabel: 'Добавить ещё: ' + dish.name,
           decLabel: 'Убрать одну порцию: ' + dish.name,
           inc: function (event) { changeQuantity(1, event); },
@@ -82,7 +229,8 @@
           onFocus: revealRoomServiceCard,
           open: function (event) {
             if (event) event.preventDefault();
-            page.setState({roomServiceStatus: dish.name + ': подробности блюда скоро появятся.'});
+            if (dish.coffeeOptions) {openCoffee(page, dish, event); return;}
+            openRoomDish(page, dish, event);
           }
         };
       }) : [],
@@ -287,6 +435,16 @@
     };
     Cls.prototype.componentDidUpdate = function (props, prevState) {
       if (update) update.call(this, props, prevState);
+      if (prevState.coffeeDish && !this.state.coffeeDish) {
+        var coffeeOpener = this.__coffeeOpener;
+        if (coffeeOpener && coffeeOpener.isConnected) coffeeOpener.focus({preventScroll: true});
+        this.__coffeeOpener = null;
+      }
+      if (prevState.roomDishId && !this.state.roomDishId) {
+        var dishOpener = this.__roomDishOpener;
+        if (dishOpener && dishOpener.isConnected) dishOpener.focus({preventScroll: true});
+        this.__roomDishOpener = null;
+      }
       if (this.__roomServiceFocus && this.rootEl) {
         var pending = this.__roomServiceFocus;
         this.__roomServiceFocus = null;
@@ -324,6 +482,7 @@
     var render = Cls.prototype.renderVals;
     Cls.prototype.renderVals = function () {
       var values = render.call(this);
+      Object.assign(values, coffeeValues(this), roomDishValues(this));
       var sidebarEligible = S !== '' && (!network || !!hotel) && !this.errPage();
       values.sidebarCartOn = sidebarEligible && window.CAT.cart.count() > 0;
       values.sidebarLayoutClass = values.sidebarCartOn ? 'storefront-sidebar-layout' : '';

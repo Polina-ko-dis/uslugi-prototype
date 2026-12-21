@@ -60,6 +60,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </style>
 <style>html,body{height:100%;margin:0}#app{height:100vh;height:100dvh;overflow:hidden}dc-host{display:contents}section[aria-label="Состав заказа"]>div:last-child{border-bottom:0!important}</style>
 <link rel="stylesheet" href="prototype-settings.css?v=1">
+<link rel="stylesheet" href="room-service-coffee.css?v=nutrition-surface1">
 </head>
 <body data-collection-drag="mouse">
 <div id="app"></div>
@@ -206,7 +207,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <p class="room-service__subtitle">{{roomServiceSubtitle}}</p>
 <div class="room-service__dishes pop-row hs" aria-label="Блюда и напитки Лобби-бара">
 <sc-for list="{{roomServiceDishes}}" as="dish">
-<article class="room-service-dish card" data-room-dish="{{dish.id}}">
+<article class="room-service-dish card" data-room-dish="{{dish.id}}" data-configurable="{{dish.configurable}}" onClick="{{dish.openCard}}">
 <a class="room-service-dish__link" href="{{dish.href}}" onClick="{{dish.open}}" onFocus="{{dish.onFocus}}" aria-label="{{dish.name}}">
 <span class="room-service-dish__media">
 <img class="room-service-dish__photo" src="{{dish.photo}}" alt="{{dish.photoAlt}}" draggable="false" decoding="async">
@@ -215,15 +216,15 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <h3 class="room-service-dish__name">{{dish.name}}</h3>
 </a>
 <div class="room-service-dish__controls">
-<sc-if value="{{dish.notInCart}}">
+<sc-if value="{{dish.showAdd}}">
 <div class="room-service-dish__not-added">
 <span class="room-service-dish__price">{{dish.priceLabel}}</span>
-<button type="button" class="room-service-dish__add" data-dish-action="add" onClick="{{dish.inc}}" onFocus="{{dish.onFocus}}" aria-label="{{dish.addLabel}}" style="--dish-radius: {{rBtnRound}}; --dish-focus-color: {{accent}}; background: {{accent}}; color: {{accentText}}">
+<button type="button" class="room-service-dish__add" data-dish-action="add" onClick="{{dish.add}}" onFocus="{{dish.onFocus}}" aria-label="{{dish.addLabel}}" style="--dish-radius: {{rBtnRound}}; --dish-focus-color: {{accent}}; background: {{accent}}; color: {{accentText}}">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 11H13V5H11V11H5V13H11V19H13V13H19V11Z"/></svg>
 </button>
 </div>
 </sc-if>
-<sc-if value="{{dish.inCart}}">
+<sc-if value="{{dish.showStepper}}">
 <div class="room-service-dish__added">
 <span class="room-service-dish__price">{{dish.priceLabel}}</span>
 <div class="room-service-dish__stepper" role="group" aria-label="{{dish.quantityLabel}}" style="--dish-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}">
@@ -1723,6 +1724,87 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <sc-if value="{{ldService}}" hint-placeholder-val="{{ false }}"><div onKeyDown="{{ldKey}}" style="position: absolute; inset: 0; z-index: 80"><div class="ov" onClick="{{ldClose}}" aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.5)"></div><section class="dlg" role="dialog" aria-modal="true" aria-label="Услуга" aria-busy="true" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 620px; max-height: calc(100% - 32px); background: {{mBg}}; border-radius: 28px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.25)"><span class="sr-only" role="status">Загрузка…</span><button type="button" onClick="{{ldClose}}" aria-label="Закрыть" style="position: absolute; top: 10px; right: 10px; z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 999px; background: #F4F3EF; color: var(--tx); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_delete_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button><div aria-hidden="true" style="flex: 0 1 auto; min-height: 0; overflow: hidden; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 22px"><span class="sk" style="display: block; flex: none; height: 280px; border-radius: 22px"></span><div style="display: flex; flex-direction: column; gap: 12px"><span class="sk" style="display: block; flex: none; width: 72%; height: 28px; border-radius: 10px; "></span><div style="display: flex; gap: 6px"><span class="sk" style="display: block; flex: none; width: 92px; height: 32px; border-radius: 999px"></span><span class="sk" style="display: block; flex: none; width: 110px; height: 32px; border-radius: 999px"></span></div><span class="sk" style="display: block; flex: none; width: 100%; height: 14px; border-radius: 7px; "></span><span class="sk" style="display: block; flex: none; width: 94%; height: 14px; border-radius: 7px; "></span><span class="sk" style="display: block; flex: none; width: 64%; height: 14px; border-radius: 7px; "></span></div><div style="display: flex; flex-direction: column; gap: 10px"><span class="sk" style="display: block; flex: none; width: 64px; height: 16px; border-radius: 8px; "></span><span class="sk" style="display: block; flex: none; height: 56px; border-radius: 16px"></span></div><div style="display: flex; flex-direction: column; gap: 10px"><span class="sk" style="display: block; flex: none; width: 72px; height: 16px; border-radius: 8px; "></span><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><span class="sk" style="display: block; flex: none; height: 48px; border-radius: 14px"></span><span class="sk" style="display: block; flex: none; height: 48px; border-radius: 14px"></span><span class="sk" style="display: block; flex: none; height: 48px; border-radius: 14px"></span><span class="sk" style="display: block; flex: none; height: 48px; border-radius: 14px"></span><span class="sk" style="display: block; flex: none; height: 48px; border-radius: 14px"></span><span class="sk" style="display: block; flex: none; height: 48px; border-radius: 14px"></span><span class="sk" style="display: block; flex: none; height: 48px; border-radius: 14px"></span><span class="sk" style="display: block; flex: none; height: 48px; border-radius: 14px"></span></div></div><div style="display: flex; align-items: center; justify-content: space-between"><div style="display: flex; flex-direction: column; gap: 8px"><span class="sk" style="display: block; flex: none; width: 84px; height: 16px; border-radius: 8px; "></span><span class="sk" style="display: block; flex: none; width: 132px; height: 12px; border-radius: 6px; "></span></div><span class="sk" style="display: block; flex: none; width: 144px; height: 48px; border-radius: 999px"></span></div></div><footer aria-hidden="true" style="flex: none; margin-top: auto; padding: 16px 24px 20px; border-top: 1px solid #EEECE7; display: flex; align-items: center; gap: 16px"><div style="display: flex; flex-direction: column; gap: 8px; padding-left: 4px"><span class="sk" style="display: block; flex: none; width: 96px; height: 12px; border-radius: 6px; "></span><span class="sk" style="display: block; flex: none; width: 84px; height: 20px; border-radius: 8px; "></span></div><span class="sk" style="display: block; flex: none; flex: 1; height: 56px; border-radius: {{rBtnCta}}"></span></footer></section></div></sc-if>
 <sc-if value="{{ldCart}}" hint-placeholder-val="{{ false }}"><div onKeyDown="{{ldKey}}" style="position: absolute; inset: 0; z-index: 80"><div class="ov" onClick="{{ldClose}}" aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.5)"></div><section class="drw" role="dialog" aria-modal="true" aria-label="Корзина" aria-busy="true" style="position: absolute; top: 16px; left: 0; right: 0; margin: 0 auto; width: 480px; max-height: calc(100% - 32px); background: {{mBg}}; border-radius: 28px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.25)"><span class="sr-only" role="status">Загрузка…</span><div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px 24px"><div style="display: flex; align-items: center; gap: 10px"><h2 style="margin: 0; font-size: 28px; line-height: 32px; font-weight: 400">Корзина</h2><span class="sk" style="display: block; flex: none; width: 28px; height: 28px; border-radius: 999px"></span></div><button class="dialog-close" type="button" onClick="{{ldClose}}" aria-label="Закрыть корзину"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_delete_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button></div><div aria-hidden="true" style="flex: 0 1 auto; min-height: 0; overflow: hidden; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 4px"><div style="background: #F4F3EF; border-radius: 16px; padding: 10px 10px 10px 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 4px"><span class="sk" style="display: block; flex: none; width: 36px; height: 36px; border-radius: 999px; background: #FFFFFF; animation: none"></span><div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="display: block; flex: none; width: 42%; height: 14px; border-radius: 7px; background: #E4E2DC; animation: none"></span><span class="sk" style="display: block; flex: none; width: 74%; height: 12px; border-radius: 6px; background: #E4E2DC; animation: none"></span></div></div><div style="display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 14px 4px; border-bottom: 1px solid #EEECE7"><span class="sk" style="display: block; flex: none; width: 64px; height: 64px; border-radius: 14px"></span><div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px"><span class="sk" style="display: block; flex: none; width: 78%; height: 16px; border-radius: 8px; "></span><span class="sk" style="display: block; flex: none; width: 60%; height: 12px; border-radius: 6px; "></span></div><div style="display: flex; align-items: center; justify-content: space-between"><span class="sk" style="display: block; flex: none; width: 132px; height: 40px; border-radius: 999px"></span><span class="sk" style="display: block; flex: none; width: 64px; height: 16px; border-radius: 8px; "></span></div></div></div><div style="display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 14px 4px; border-bottom: 1px solid #EEECE7"><span class="sk" style="display: block; flex: none; width: 64px; height: 64px; border-radius: 14px"></span><div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px"><span class="sk" style="display: block; flex: none; width: 78%; height: 16px; border-radius: 8px; "></span><span class="sk" style="display: block; flex: none; width: 60%; height: 12px; border-radius: 6px; "></span></div><div style="display: flex; align-items: center; justify-content: space-between"><span class="sk" style="display: block; flex: none; width: 132px; height: 40px; border-radius: 999px"></span><span class="sk" style="display: block; flex: none; width: 64px; height: 16px; border-radius: 8px; "></span></div></div></div></div><footer aria-hidden="true" style="flex: none; padding: 16px 20px 20px; border-top: 1px solid #EEECE7; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 0"><span class="sk" style="display: block; flex: none; width: 136px; height: 14px; border-radius: 7px; "></span><span class="sk" style="display: block; flex: none; width: 92px; height: 20px; border-radius: 8px; "></span></div><span class="sk" style="display: block; flex: none; height: 56px; border-radius: {{rBtnCta}}"></span></footer></section></div></sc-if>
 <sc-if value="{{ldSuccess}}" hint-placeholder-val="{{ false }}"><div role="status" aria-live="polite" aria-busy="true" style="position: absolute; inset: 0; z-index: 58; background: {{pageBg}}"><span class="sr-only">Оформляем заказ…</span><div style="height: 100%; overflow: hidden; display: flex; flex-direction: column"><div style="flex: none; box-sizing: border-box; width: min(1200px, calc(100% - 80px)); height: 82px; margin: 16px 0 0 max(40px, calc((100% - 1200px) / 2)); padding-top: 4px; background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04)"><div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 72px; box-sizing: border-box; padding: 0 20px"><span class="sk" style="display: block; flex: none; width: 128px; height: 34px; border-radius: 8px"></span><div style="display: flex; gap: 8px"><span class="sk" style="display: block; flex: none; width: 84px; height: 44px; border-radius: {{rBtnRound}}"></span><span class="sk" style="display: block; flex: none; width: 96px; height: 44px; border-radius: {{rBtnRound}}"></span></div></div></div><div aria-hidden="true" style="width: min(1200px, calc(100% - 80px)); margin: 0 max(40px, calc((100% - 1200px) / 2)); padding-top: 40px; display: flex; flex-direction: column; gap: 28px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 8px; flex-wrap: wrap"><div style="display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0"><span class="sk" style="display: block; flex: none; width: 56px; height: 56px; border-radius: 999px"></span><div style="flex: 1; display: flex; flex-direction: column; gap: 10px"><span class="sk" style="display: block; flex: none; width: min(380px, 90%); height: 28px; border-radius: 10px; "></span><span class="sk" style="display: block; flex: none; width: 160px; height: 14px; border-radius: 7px; "></span></div></div><span class="sk" style="display: block; flex: none; width: 212px; height: 52px; border-radius: {{rBtn16}}"></span></div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start"><div style="display: flex; flex-direction: column; gap: 20px"><div style="background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); padding: 20px; display: flex; flex-direction: column; gap: 14px"><div style="display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start"><span class="sk" style="display: block; flex: none; width: 40px; height: 40px; border-radius: 999px"></span><div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px"><span class="sk" style="display: block; flex: none; width: 100%; height: 14px; border-radius: 7px; "></span><span class="sk" style="display: block; flex: none; width: 86%; height: 14px; border-radius: 7px; "></span><span class="sk" style="display: block; flex: none; width: 48%; height: 14px; border-radius: 7px; "></span></div></div></div><div style="background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); padding: 20px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; justify-content: space-between"><span class="sk" style="display: block; flex: none; width: 72px; height: 16px; border-radius: 8px; "></span><span class="sk" style="display: block; flex: none; width: 120px; height: 28px; border-radius: 999px"></span></div><div style="display: flex; justify-content: space-between; align-items: center"><span class="sk" style="display: block; flex: none; width: 46%; height: 14px; border-radius: 7px; "></span><span class="sk" style="display: block; flex: none; width: 84px; height: 20px; border-radius: 8px; "></span></div><span class="sk" style="display: block; flex: none; height: 52px; border-radius: {{rBtn16}}"></span></div></div><div style="background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); padding: 8px 20px 20px; display: flex; flex-direction: column; gap: 14px"><span class="sk" style="display: block; flex: none; width: 128px; height: 16px; border-radius: 8px; margin-top: 4px"></span><div><div style="display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #EEECE7"><span class="sk" style="display: block; flex: none; width: 64px; height: 64px; border-radius: 14px"></span><div style="display: flex; flex-direction: column; gap: 8px"><span class="sk" style="display: block; flex: none; width: 80%; height: 16px; border-radius: 8px; "></span><span class="sk" style="display: block; flex: none; width: 56%; height: 12px; border-radius: 6px; "></span></div><span class="sk" style="display: block; flex: none; width: 64px; height: 16px; border-radius: 8px; "></span></div><div style="display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #EEECE7"><span class="sk" style="display: block; flex: none; width: 64px; height: 64px; border-radius: 14px"></span><div style="display: flex; flex-direction: column; gap: 8px"><span class="sk" style="display: block; flex: none; width: 80%; height: 16px; border-radius: 8px; "></span><span class="sk" style="display: block; flex: none; width: 56%; height: 12px; border-radius: 6px; "></span></div><span class="sk" style="display: block; flex: none; width: 64px; height: 16px; border-radius: 8px; "></span></div></div></div></div></div></div></div></sc-if>
+<!-- coffee-modal:start -->
+<sc-if value="{{coffeeOn}}">
+<dialog class="coffee-dialog" ref="{{coffee.setDialog}}" aria-labelledby="coffee-dialog-title" onCancel="{{coffee.close}}" onKeyDown="{{coffee.onKey}}" onClick="{{coffee.backdrop}}" style="--coffee-surface: {{mBg}}; --coffee-text: {{textColor}}; --coffee-button-radius: {{rBtnRound}}; --coffee-cta-radius: {{rBtnCta}}; --coffee-primary: {{accent}}; --coffee-on-primary: {{accentText}}">
+<div class="coffee-dialog__layout">
+<div class="coffee-dialog__scroll hs">
+<div class="coffee-dialog__hero">
+<img class="coffee-dialog__photo" data-coffee-photo="1" src="{{coffee.photo}}" alt="{{coffee.photoAlt}}">
+<button type="button" class="dialog-close" onClick="{{coffee.close}}" aria-label="Закрыть настройки кофе" autofocus><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button>
+</div>
+<div class="coffee-dialog__intro">
+<h2 class="coffee-dialog__title" id="coffee-dialog-title">Кофе</h2>
+</div>
+<fieldset class="coffee-options" aria-describedby="coffee-options-error">
+<legend>Тип кофе</legend>
+<div class="coffee-options__grid">
+<sc-for list="{{coffee.options}}" as="coffeeOption">
+<label class="coffee-option" for="{{coffeeOption.inputId}}">
+<input type="radio" name="coffee-type" id="{{coffeeOption.inputId}}" value="{{coffeeOption.id}}" checked="{{coffeeOption.checked}}" onChange="{{coffeeOption.pick}}">
+<span class="coffee-option__media"><img class="coffee-option__photo" src="{{coffeeOption.photo}}" alt=""></span>
+<span class="coffee-option__content">
+<span class="coffee-option__title"><span>{{coffeeOption.name}}</span><span class="coffee-option__price">{{coffeeOption.extraLabel}}<span class="coffee-option__currency">₽</span></span></span>
+<span class="coffee-option__nutrition">
+<span>{{coffeeOption.kcal}} ккал</span><img src="assets/room-service/coffee-options/bullet.svg" width="16" height="16" alt="">
+<span>{{coffeeOption.protein}} белки</span><img src="assets/room-service/coffee-options/bullet.svg" width="16" height="16" alt="">
+<span>{{coffeeOption.fat}} жиры</span><img src="assets/room-service/coffee-options/bullet.svg" width="16" height="16" alt="">
+<span>{{coffeeOption.carbs}} углеводы</span>
+</span>
+</span>
+</label>
+</sc-for>
+</div>
+</fieldset>
+<sc-if value="{{coffee.milkOn}}">
+<fieldset class="coffee-settings" aria-describedby="coffee-options-error">
+<legend>Настройки блюда</legend>
+<div class="coffee-settings__list">
+<sc-for list="{{coffee.milkOptions}}" as="coffeeMilk">
+<label class="coffee-settings__option" for="{{coffeeMilk.inputId}}">
+<input type="radio" name="coffee-milk" id="{{coffeeMilk.inputId}}" value="{{coffeeMilk.id}}" checked="{{coffeeMilk.checked}}" onChange="{{coffeeMilk.pick}}">
+<span>{{coffeeMilk.name}}</span>
+</label>
+</sc-for>
+</div>
+</fieldset>
+</sc-if>
+<p class="coffee-dialog__description">{{coffee.description}}</p>
+<p class="coffee-dialog__error" id="coffee-options-error" role="alert">{{coffee.error}}</p>
+</div>
+<footer class="coffee-dialog__footer"><span class="coffee-dialog__selected"><span>{{coffee.selectedName}}</span><sc-if value="{{coffee.milkOn}}"><span class="coffee-dialog__selected-milk">{{coffee.selectedMilkName}}</span></sc-if></span><span class="coffee-dialog__price">{{coffee.priceLabel}}</span><button type="button" class="coffee-dialog__button" onClick="{{coffee.add}}">Добавить в корзину</button></footer>
+</div>
+</dialog>
+</sc-if>
+<!-- coffee-modal:end -->
+
+<!-- room-dish-modal:start -->
+<sc-if value="{{roomDishOn}}">
+<dialog class="coffee-dialog room-dish-dialog" ref="{{roomDish.setDialog}}" aria-labelledby="room-dish-dialog-title" onCancel="{{roomDish.close}}" onKeyDown="{{roomDish.onKey}}" onClick="{{roomDish.backdrop}}" style="--coffee-surface: {{mBg}}; --coffee-text: {{textColor}}; --coffee-button-radius: {{rBtnRound}}; --coffee-cta-radius: {{rBtnCta}}; --coffee-primary: {{accent}}; --coffee-on-primary: {{accentText}}">
+<div class="coffee-dialog__layout">
+<div class="coffee-dialog__scroll hs">
+<div class="coffee-dialog__hero">
+<img class="coffee-dialog__photo" data-room-dish-photo="1" src="{{roomDish.photo}}" alt="{{roomDish.photoAlt}}">
+<button type="button" class="dialog-close" onClick="{{roomDish.close}}" aria-label="Закрыть описание блюда" autofocus><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button>
+</div>
+<div class="coffee-dialog__intro">
+<h2 class="coffee-dialog__title" id="room-dish-dialog-title">{{roomDish.name}}</h2>
+<dl class="room-dish-nutrition" aria-label="КБЖУ на порцию">
+<div><dt>ккал</dt><dd>{{roomDish.kcal}}</dd></div>
+<div><dt>белки</dt><dd>{{roomDish.protein}} г</dd></div>
+<div><dt>жиры</dt><dd>{{roomDish.fat}} г</dd></div>
+<div><dt>углеводы</dt><dd>{{roomDish.carbs}} г</dd></div>
+</dl>
+</div>
+<p class="coffee-dialog__description">{{roomDish.description}}</p>
+<p class="coffee-dialog__error" role="alert">{{roomDish.error}}</p>
+</div>
+<footer class="coffee-dialog__footer"><span class="coffee-dialog__selected">1 порция</span><span class="coffee-dialog__price">{{roomDish.priceLabel}}</span><button type="button" class="coffee-dialog__button" onClick="{{roomDish.add}}">Добавить в корзину</button></footer>
+</div>
+</dialog>
+</sc-if>
+<!-- room-dish-modal:end -->
+
 <sc-if value="{{modalOn}}" hint-placeholder-val="{{ false }}">
 <div onKeyDown="{{m.onKey}}" style="position: absolute; inset: 0; z-index: 80">
 <div class="ov" onClick="{{m.close}}" aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.5)"></div>
@@ -2320,9 +2402,9 @@ onKey: (e) => { if (e.key === 'Escape') { this.setState({ query: '' }); if (this
 P.mix(Component);
 P.chainMain(Component, "Desktop");
 </script>
-<script src="catalog.js?v=restaurant-cart1"></script>
+<script src="catalog.js?v=dish-details1"></script>
 <script src="proto-logic.js?v=cart-peek1"></script>
-<script src="chain-landing.js?v=cart-summary1"></script>
+<script src="chain-landing.js?v=dish-footer1"></script>
 <script src="cart-delivery.js?v=sidebar-payment1"></script>
 <script src="room-service-menu.js?v=6"></script>
 <script src="dc-runtime.js"></script>

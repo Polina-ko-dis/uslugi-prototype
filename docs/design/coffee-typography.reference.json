@@ -1,0 +1,84 @@
+{
+  "source": "https://www.figma.com/design/AOIjZFCupnwK3Nqbiu3ovw/ALMA-Foundation?node-id=2977-1604",
+  "checkedOn": "2026-12-21",
+  "basis": "Live bound text styles and font variation settings, read through Figma Plugin API. Label widths follow the bound style, not sample-node width overrides.",
+  "webFonts": {
+    "display": "ALMA Noto Sans Display (local Noto Sans Display, equivalent to Figma CTGR=100)",
+    "text": "ALMA Noto Sans (local Noto Sans SemiCondensed, Figma CTGR=0, wdth=87.5)"
+  },
+  "roles": [
+    {
+      "selector": ".coffee-dialog__title",
+      "style": "Headline Medium",
+      "size": 24,
+      "lineHeight": 32,
+      "weight": 400,
+      "letterSpacing": 0,
+      "width": 100
+    },
+    {
+      "selector": ".coffee-options legend, .coffee-settings legend",
+      "style": "Title Medium",
+      "size": 16,
+      "lineHeight": 24,
+      "weight": 400,
+      "letterSpacing": 0,
+      "width": 100
+    },
+    {
+      "selector": ".coffee-option__title, .coffee-settings__option",
+      "style": "Label Medium",
+      "size": 16,
+      "lineHeight": 20,
+      "weight": 400,
+      "letterSpacing": -0.5,
+      "width": 90
+    },
+    {
+      "selector": ".coffee-option__nutrition, .room-dish-nutrition dt",
+      "style": "Body Small",
+      "size": 12,
+      "lineHeight": 20,
+      "weight": 400,
+      "letterSpacing": 0,
+      "width": 100
+    },
+    {
+      "selector": ".coffee-dialog__description",
+      "style": "Body Large",
+      "size": 16,
+      "lineHeight": 24,
+      "weight": 400,
+      "letterSpacing": 0,
+      "width": 100
+    },
+    {
+      "selector": ".coffee-dialog__selected",
+      "style": "Label Small",
+      "size": 14,
+      "lineHeight": 16,
+      "weight": 400,
+      "letterSpacing": -0.5,
+      "width": 87.5,
+      "fontCategory": "Text / SemiCondensed"
+    },
+    {
+      "selector": ".coffee-dialog__price, .room-dish-nutrition dd",
+      "style": "Label Large Bold",
+      "size": 20,
+      "lineHeight": 24,
+      "weight": 600,
+      "letterSpacing": -0.5,
+      "width": 90
+    },
+    {
+      "selector": ".coffee-dialog__footer .coffee-dialog__button",
+      "style": "Label Medium Bold",
+      "size": 16,
+      "lineHeight": 20,
+      "weight": 600,
+      "letterSpacing": -0.5,
+      "width": 90
+    }
+  ]
+}

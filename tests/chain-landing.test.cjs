@@ -311,7 +311,7 @@ test('single-restaurant dishes stay hidden on chain landing and error pages', ()
   assert.equal(page.renderVals().roomServiceDishes.length, 5);
 });
 
-test('single-restaurant dish and all-menu actions give feedback without navigating', () => {
+test('single-restaurant coffee opens settings and all-menu action stays on the page', () => {
   const state = app('?hotel=1&ab=off');
   const page = main(state, 'Tablet');
   page.renderVals().onRoomServiceMode({target: {value: '1'}});
@@ -321,7 +321,8 @@ test('single-restaurant dish and all-menu actions give feedback without navigati
   let prevented = false;
   values.roomServiceDishes[0].open({preventDefault() {prevented = true;}});
   assert.equal(prevented, true);
-  assert.ok(page.renderVals().roomServiceStatus.includes(values.roomServiceDishes[0].name));
+  assert.equal(page.renderVals().coffeeOn, true);
+  assert.equal(state.CAT.cart.count(), 0);
   values = page.renderVals();
   values.roomServiceAll();
   assert.match(page.renderVals().roomServiceStatus, /Лобби-бар.*меню скоро появится/);

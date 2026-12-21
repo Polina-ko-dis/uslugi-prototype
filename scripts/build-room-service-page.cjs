@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '../chain');
 const main = fs.readFileSync(path.join(root, 'MainDesktop.html'), 'utf8');
 const dish = main.slice(main.indexOf('<article class="room-service-dish card"'), main.indexOf('</article>', main.indexOf('<article class="room-service-dish card"')) + '</article>'.length)
-  .replace(/<a class="room-service-dish__link"[^>]+>/, '<div class="room-service-dish__link">').replace('</a>', '</div>');
+  .replace(/<a class="room-service-dish__link"[^>]+>/, '<div class="room-service-dish__link" role="{{dish.detailRole}}" tabindex="{{dish.detailTabIndex}}" onKeyDown="{{dish.onDetailKey}}" onFocus="{{dish.onFocus}}" aria-label="{{dish.name}}">').replace('</a>', '</div>');
 const menu = `
 <section class="room-service-menu" data-menu-body="1" aria-label="Меню заказа еды в номер" style="--room-background: {{blockBg}}; --room-card-background: {{cardBg}}; --room-block-radius: {{rBlock}}; --room-card-radius: {{rCard}}; --menu-button-radius: {{rBtnRound}}; --menu-accent: {{accent}}; --menu-accent-text: {{accentText}}; --menu-secondary-bg: {{menuChipBg}}; --menu-secondary-text: {{textColor}}; --menu-chip-line: {{secLine}}">
 <sc-if value="{{menuRestaurantOn}}"><p class="room-service-menu__restaurant" style="color: color-mix(in srgb, {{textColor}} 65%, {{cardBg}})">{{menuRestaurantInfo}}</p></sc-if>

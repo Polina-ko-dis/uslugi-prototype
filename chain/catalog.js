@@ -124,6 +124,19 @@
     {id: 'lemon-tea', name: 'Чай с лимоном', price: 220, img: A('room-service/lobby-bar/tea-lemon.png'), photoAlt: 'Чёрный чай с долькой лимона в стеклянной чашке'}
   ];
   var roomMenuSections = {cappuccino: 'drinks', 'iced-coffee': 'drinks', caprese: 'salads', 'avocado-toast': 'hot', 'lemon-tea': 'drinks'};
+  // Figma coffee options; nutritional values are demonstration data from the design.
+  roomServiceDishes[0].coffeeOptions = [
+    {id: 'espresso', name: 'Эспрессо', extra: 0, kcal: 10, protein: 0, fat: 0, carbs: 1, photo: A('room-service/coffee-options/espresso.png')},
+    {id: 'americano', name: 'Американо', extra: 0, kcal: 13, protein: 0, fat: 0, carbs: 1, photo: A('room-service/coffee-options/americano.png')},
+    {id: 'cappuccino', name: 'Капучино', hasMilk: true, extra: 70, kcal: 50, protein: 4, fat: 10, carbs: 15, photo: A('room-service/coffee-options/cappuccino.png')},
+    {id: 'latte', name: 'Латте', hasMilk: true, extra: 100, kcal: 60, protein: 7, fat: 20, carbs: 20, photo: A('room-service/coffee-options/latte.png')}
+  ];
+  roomServiceDishes[0].coffeeMilkOptions = [
+    {id: 'regular', name: 'Обычное молоко'},
+    {id: 'lactose-free', name: 'Безлактозное молоко'},
+    {id: 'almond', name: 'Миндальное молоко'}
+  ];
+  roomServiceDishes[0].desc = 'Готовим кофе из 100% арабики средней обжарки. Для капучино и латте можно выбрать молоко.';
   roomServiceDishes.forEach(function (dish) { dish.menuSection = roomMenuSections[dish.id]; });
   [
     {id: 'green-salad', name: 'Зелёный салат с яйцом', price: 490, menuSection: 'salads', img: A('room-service/green-garden/salad.png'), photoAlt: 'Зелёный салат с яйцом и томатами'},
@@ -133,7 +146,21 @@
     {id: 'cheesecake', name: 'Чизкейк', price: 390, menuSection: 'desserts', img: U('1533134242443-d4fd215305ad'), photoAlt: 'Чизкейк с ягодами'},
     {id: 'chocolate-cake', name: 'Шоколадный торт', price: 420, menuSection: 'desserts', img: U('1578985545062-69928b1d9587'), photoAlt: 'Шоколадный торт'}
   ].forEach(function (dish) { dish.menuOnly = true; roomServiceDishes.push(dish); });
+  // Demonstration descriptions and nutrition per portion for the prototype.
+  var roomDishDetails = {
+    'iced-coffee': {desc: 'Холодный кофе с молоком и льдом. Мягкий кофейный вкус и освежающая подача.', kcal: 180, protein: 6, fat: 8, carbs: 21},
+    caprese: {desc: 'Спелые томаты, нежная моцарелла и свежий базилик. Заправляем оливковым маслом и бальзамическим соусом.', kcal: 290, protein: 14, fat: 22, carbs: 9},
+    'avocado-toast': {desc: 'Поджаренный хлеб с кремом из авокадо и яйцом. Подаём со свежей зеленью и томатами.', kcal: 420, protein: 16, fat: 26, carbs: 30},
+    'lemon-tea': {desc: 'Свежезаваренный чёрный чай с дольками лимона. Подаём горячим, без добавления сахара.', kcal: 4, protein: 0, fat: 0, carbs: 1},
+    'green-salad': {desc: 'Микс свежих салатных листьев с яйцом, огурцами и томатами. Лёгкая заправка на основе оливкового масла.', kcal: 210, protein: 9, fat: 14, carbs: 12},
+    'mushroom-soup': {desc: 'Нежный крем-суп из шампиньонов со сливками. Подаём горячим с хрустящими гренками.', kcal: 240, protein: 6, fat: 16, carbs: 18},
+    'pasta-cream': {desc: 'Паста в мягком сливочном соусе с тёртым пармезаном. Дополняем свежей зеленью и чёрным перцем.', kcal: 560, protein: 18, fat: 24, carbs: 68},
+    'dumplings-cream': {desc: 'Вареники с картофельной начинкой и нежным тестом. Подаём со сметаной и свежей зеленью.', kcal: 460, protein: 12, fat: 20, carbs: 58},
+    cheesecake: {desc: 'Классический чизкейк с нежной сливочной начинкой на песочной основе. Подаём с ягодным соусом.', kcal: 350, protein: 7, fat: 22, carbs: 31},
+    'chocolate-cake': {desc: 'Шоколадный бисквит с насыщенным кремом и глазурью. Нежная текстура и глубокий вкус какао.', kcal: 420, protein: 6, fat: 24, carbs: 45}
+  };
   roomServiceDishes.forEach(function (dish) {
+    if (roomDishDetails[dish.id]) Object.assign(dish, roomDishDetails[dish.id]);
     dish.roomService = true;
     dish.q = pcs(1, 9);
     dish.slots = null;
@@ -148,6 +175,22 @@
       var item = restaurant.id === 'lobby-bar' ? dish : Object.assign({}, dish, {id: restaurant.id + ':' + dish.id});
       item.restaurantId = restaurant.id;
       byId[item.id] = item;
+      (item.coffeeOptions || []).forEach(function (option) {
+        var variantId = item.id + ':' + option.id;
+        var variant = byId[variantId] = Object.assign({}, item, {
+          id: variantId, parentDishId: item.id, coffeeType: option.id,
+          coffeeOptions: null, coffeeMilkOptions: null, name: 'Кофе — ' + option.name, price: item.price + option.extra
+        });
+        if (option.hasMilk) item.coffeeMilkOptions.forEach(function (milk) {
+          if (milk.id === 'regular') {
+            variant.milkType = milk.id;
+            variant.milkName = milk.name;
+          } else {
+            var milkId = variantId + ':' + milk.id;
+            byId[milkId] = Object.assign({}, variant, {id: milkId, milkType: milk.id, milkName: milk.name, name: variant.name + ', ' + milk.name});
+          }
+        });
+      });
       return item;
     });
   });
@@ -190,25 +233,33 @@
     { key: 'bike|13:30|1', id: 'bike', time: '13:30', qty: 1, count: 1 }
   ];
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   var qs0 = new URLSearchParams(location.search);
   if (qs0.has('reset')) save(KEY, []);
   if (qs0.has('demo')) save(KEY, DEFAULT);
   var lines = load(KEY, []).filter(function (l) { return byId[l.id]; });
   var listeners = [];
-  function emit() { save(KEY, lines); listeners.forEach(function (f) { try { f(); } catch (e) {} }); }
+  function emit(requirePersistence) {
+    var saved = save(KEY, lines);
+    if (!saved && requirePersistence) return false;
+    listeners.forEach(function (f) { try { f(); } catch (e) {} });
+    return true;
+  }
 
   var Cart = {
     lines: function () { return lines.slice(); },
     subscribe: function (f) { listeners.push(f); return function () { listeners = listeners.filter(function (g) { return g !== f; }); }; },
-    add: function (id, time, qty) {
+    add: function (id, time, qty, options) {
       var s = byId[id]; if (!s) return;
+      var requirePersistence = options && options.requirePersistence;
+      var previous = requirePersistence ? lines.map(function (line) { return Object.assign({}, line); }) : null;
       time = time || (s.slots ? s.slots[0] : '');
       qty = qty || s.q.min;
       var key = id + '|' + time + '|' + qty;
       var l = lines.find(function (x) { return x.key === key; });
       if (l) l.count = Math.min(9, l.count + 1); else lines.push({ key: key, id: id, time: time, qty: qty, count: 1 });
-      emit();
+      if (!emit(requirePersistence)) { lines = previous; return false; }
+      return true;
     },
     setCount: function (key, n) {
       lines = lines.map(function (l) { return l.key === key ? Object.assign({}, l, { count: n }) : l; }).filter(function (l) { return l.count > 0; });

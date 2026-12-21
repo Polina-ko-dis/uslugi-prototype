@@ -1,0 +1,53 @@
+<!-- coffee-modal:start -->
+<sc-if value="{{coffeeOn}}">
+<dialog class="coffee-dialog" ref="{{coffee.setDialog}}" aria-labelledby="coffee-dialog-title" onCancel="{{coffee.close}}" onKeyDown="{{coffee.onKey}}" onClick="{{coffee.backdrop}}" style="--coffee-surface: {{mBg}}; --coffee-text: {{textColor}}; --coffee-button-radius: {{rBtnRound}}; --coffee-cta-radius: {{rBtnCta}}; --coffee-primary: {{accent}}; --coffee-on-primary: {{accentText}}">
+<div class="coffee-dialog__layout">
+<div class="coffee-dialog__scroll hs">
+<div class="coffee-dialog__hero">
+<img class="coffee-dialog__photo" data-coffee-photo="1" src="{{coffee.photo}}" alt="{{coffee.photoAlt}}">
+<button type="button" class="dialog-close" onClick="{{coffee.close}}" aria-label="Закрыть настройки кофе" autofocus><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button>
+</div>
+<div class="coffee-dialog__intro">
+<h2 class="coffee-dialog__title" id="coffee-dialog-title">Кофе</h2>
+</div>
+<fieldset class="coffee-options" aria-describedby="coffee-options-error">
+<legend>Тип кофе</legend>
+<div class="coffee-options__grid">
+<sc-for list="{{coffee.options}}" as="coffeeOption">
+<label class="coffee-option" for="{{coffeeOption.inputId}}">
+<input type="radio" name="coffee-type" id="{{coffeeOption.inputId}}" value="{{coffeeOption.id}}" checked="{{coffeeOption.checked}}" onChange="{{coffeeOption.pick}}">
+<span class="coffee-option__media"><img class="coffee-option__photo" src="{{coffeeOption.photo}}" alt=""></span>
+<span class="coffee-option__content">
+<span class="coffee-option__title"><span>{{coffeeOption.name}}</span><span class="coffee-option__price">{{coffeeOption.extraLabel}}<span class="coffee-option__currency">₽</span></span></span>
+<span class="coffee-option__nutrition">
+<span>{{coffeeOption.kcal}} ккал</span><img src="assets/room-service/coffee-options/bullet.svg" width="16" height="16" alt="">
+<span>{{coffeeOption.protein}} белки</span><img src="assets/room-service/coffee-options/bullet.svg" width="16" height="16" alt="">
+<span>{{coffeeOption.fat}} жиры</span><img src="assets/room-service/coffee-options/bullet.svg" width="16" height="16" alt="">
+<span>{{coffeeOption.carbs}} углеводы</span>
+</span>
+</span>
+</label>
+</sc-for>
+</div>
+</fieldset>
+<sc-if value="{{coffee.milkOn}}">
+<fieldset class="coffee-settings" aria-describedby="coffee-options-error">
+<legend>Настройки блюда</legend>
+<div class="coffee-settings__list">
+<sc-for list="{{coffee.milkOptions}}" as="coffeeMilk">
+<label class="coffee-settings__option" for="{{coffeeMilk.inputId}}">
+<input type="radio" name="coffee-milk" id="{{coffeeMilk.inputId}}" value="{{coffeeMilk.id}}" checked="{{coffeeMilk.checked}}" onChange="{{coffeeMilk.pick}}">
+<span>{{coffeeMilk.name}}</span>
+</label>
+</sc-for>
+</div>
+</fieldset>
+</sc-if>
+<p class="coffee-dialog__description">{{coffee.description}}</p>
+<p class="coffee-dialog__error" id="coffee-options-error" role="alert">{{coffee.error}}</p>
+</div>
+<footer class="coffee-dialog__footer"><span class="coffee-dialog__selected"><span>{{coffee.selectedName}}</span><sc-if value="{{coffee.milkOn}}"><span class="coffee-dialog__selected-milk">{{coffee.selectedMilkName}}</span></sc-if></span><span class="coffee-dialog__price">{{coffee.priceLabel}}</span><button type="button" class="coffee-dialog__button" onClick="{{coffee.add}}">Добавить в корзину</button></footer>
+</div>
+</dialog>
+</sc-if>
+<!-- coffee-modal:end -->

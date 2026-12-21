@@ -3,7 +3,7 @@
     "url": "https://www.figma.com/design/AOIjZFCupnwK3Nqbiu3ovw/ALMA-Foundation?node-id=2977-1604",
     "fileKey": "AOIjZFCupnwK3Nqbiu3ovw",
     "nodeId": "2977:1604",
-    "checkedOn": "2026-12-03"
+    "checkedOn": "2026-12-21"
   },
   "basis": "bound-figma-styles-and-variables",
   "note": "Use bound Figma styles and variables as the authoritative typography reference. The printed specimen labels are retained only for comparison and must not override bound values.",
@@ -52,7 +52,7 @@
       "figmaSizeVariable": "Font/Size/HL",
       "figmaLineHeightVariable": "Font/Lineheight/HL",
       "bound": {
-        "size": 32,
+        "size": 28,
         "lineHeight": 36
       },
       "printed": {
@@ -65,7 +65,7 @@
       "figmaSizeVariable": "Font/Size/HM",
       "figmaLineHeightVariable": "Font/Lineheight/HM",
       "bound": {
-        "size": 28,
+        "size": 24,
         "lineHeight": 32
       },
       "printed": {
@@ -259,12 +259,12 @@
     "Typography/Display/Display Small": "Font(family: \"Font/Family/Display\", style: Display Regular, size: Font/Size/DS, weight: Font/Weight/Regular/Display, lineHeight: Font/Lineheight/DS, letterSpacing: 0)",
     "Sys/Color/Container High": "#c3c8cf",
     "Font/Letter spacing/Headline": "0",
-    "Font/Size/HL": "32",
+    "Font/Size/HL": "28",
     "Font/Family/Headline": "Noto Sans",
     "Font/Lineheight/HL": "36",
     "Font/Weight/Regular/Headline": "400",
     "Typography/Headline/Headline Large": "Font(family: \"Font/Family/Headline\", style: Display Regular, size: Font/Size/HL, weight: Font/Weight/Regular/Headline, lineHeight: Font/Lineheight/HL, letterSpacing: Font/Letter spacing/Headline)",
-    "Font/Size/HM": "28",
+    "Font/Size/HM": "24",
     "Font/Lineheight/HM": "32",
     "Typography/Headline/Headline Medium": "Font(family: \"Font/Family/Headline\", style: Display Regular, size: Font/Size/HM, weight: Font/Weight/Regular/Headline, lineHeight: Font/Lineheight/HM, letterSpacing: Font/Letter spacing/Headline)",
     "Font/Letter spacing/Title": "0",
