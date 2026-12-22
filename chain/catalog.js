@@ -282,6 +282,7 @@
       if (group) order.group = group;
       if (restaurant) {
         order.restaurantId = restaurant.id;
+        order.createdAt = Date.now();
         order.deliveryAt = typeof deliveryAt === 'string' && Date.parse(deliveryAt) > Date.now() ? deliveryAt : null;
       }
       save(OKEY, order);

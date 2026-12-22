@@ -528,7 +528,8 @@
   };
 
   P.successVals = function (comp, S) {
-    var o = C.cart.lastOrder() || C.cart.demoOrder();
+    var o = (window.OrderTracking ? OrderTracking.receiptOrder() : C.cart.lastOrder()) || C.cart.demoOrder();
+    var restaurant = C.restaurantById[o.restaurantId];
     var lines = (o.lines || []).filter(function (l) { return C.byId[l.id]; }).map(function (l) {
       var s = C.byId[l.id];
       var duration = /^(От|С |До |За |Доставка|Заказ|Действует|Подача|На всё)/.test(s.duration || '') ? '' : s.duration;
@@ -544,10 +545,11 @@
     var remainingHref = P.chainHref ? P.chainHref(cartHref, P.chainHotel) : cartHref;
     return {
       orderNo: o.no, orderLines: lines, orderTotal: C.money(o.total || 0), hasLines: lines.length > 0,
+      orderConfirmedTitle: restaurant ? restaurant.orderTitle + ' подтвержден' : 'Заказ подтвержден',
       hasRemainingCart: C.cart.count() > 0,
       remainingCartHref: remainingHref,
       confirmationBackHref: C.cart.count() > 0 ? remainingHref : P.home(S || ''),
-      confirmationBackLabel: C.cart.count() > 0 ? 'Вернуться в корзину' : 'Назад к услугам'
+      confirmationBackLabel: 'Вернуться к услугам'
     };
   };
 })();

@@ -41,6 +41,8 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 textarea::placeholder{color:#7A7C82}
 </style>
 <style>html,body{height:100%;margin:0}#app{height:100vh;height:100dvh;overflow:hidden}dc-host{display:contents}</style>
+<link rel="stylesheet" href="order-tracking.css?v=storefront-widget4">
+<link rel="stylesheet" href="remaining-cart.css?v=responsive-cart7">
 </head>
 <body>
 <div id="app"></div>
@@ -52,6 +54,31 @@ textarea::placeholder{color:#7A7C82}
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 32px">
 <a href="{{chainHomeHref}}" aria-label="{{logoAlt}} — на главную" style="display: flex; align-items: center; height: 44px"><img src="{{logo}}" alt="{{logoAlt}}" style="height: {{logoH}}; width: auto; display: block"></a>
 <div style="display: flex; gap: 8px">
+<!-- remaining-cart:start -->
+<sc-if value="{{remainingCartOn}}">
+<div class="remaining-cart" style="{{remainingStyle}}" ref="{{setRemainingRoot}}" onKeyDown="{{onRemainingKey}}">
+<div class="remaining-cart__mobile-intro"><div class="remaining-cart__mobile-heading"><h2 id="remaining-cart-inline-title">В корзине ещё кое-что осталось</h2><a class="remaining-cart__mobile-action" href="{{remainingHref}}" aria-label="В корзину"><span class="remaining-cart__mobile-action-label">В корзину</span><svg class="remaining-cart__mobile-action-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-alma="ai_shopping_24"><path d="M7 18C5.9 18 5.01 18.9 5.01 20C5.01 21.1 5.9 22 7 22C8.1 22 9 21.1 9 20C9 18.9 8.1 18 7 18ZM17 18C15.9 18 15.01 18.9 15.01 20C15.01 21.1 15.9 22 17 22C18.1 22 19 21.1 19 20C19 18.9 18.1 18 17 18ZM7.17 14.75L7.2 14.63L8.1 13H17.55C18.3 13 18.96 12.59 19.3 11.97L21.5 4H7L7.8475 5.75H18.945L17.55 11H8.53L8.4 10.73L6.16 6L5.21 4L4.27 2H1V4H3L6.6 11.59L5.25 14.04C5.09 14.32 5 14.65 5 15C5 16.1 5.9 17 7 17H19V15H7.42C7.29 15 7.17 14.89 7.17 14.75Z"/></svg></a></div><p>{{remainingReminderText}}</p></div>
+<div class="remaining-cart__toolbar">
+<a class="remaining-cart__link" href="{{remainingHref}}" aria-label="{{remainingAria}}" data-cart-pill="1">
+<span class="remaining-cart__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-alma="ai_shopping_24"><path d="M7 18C5.9 18 5.01 18.9 5.01 20C5.01 21.1 5.9 22 7 22C8.1 22 9 21.1 9 20C9 18.9 8.1 18 7 18ZM17 18C15.9 18 15.01 18.9 15.01 20C15.01 21.1 15.9 22 17 22C18.1 22 19 21.1 19 20C19 18.9 18.1 18 17 18ZM7.17 14.75L7.2 14.63L8.1 13H17.55C18.3 13 18.96 12.59 19.3 11.97L21.5 4H7L7.8475 5.75H18.945L17.55 11H8.53L8.4 10.73L6.16 6L5.21 4L4.27 2H1V4H3L6.6 11.59L5.25 14.04C5.09 14.32 5 14.65 5 15C5 16.1 5.9 17 7 17H19V15H7.42C7.29 15 7.17 14.89 7.17 14.75Z"/></svg><span class="remaining-cart__count">{{remainingCount}}</span></span>
+<span class="remaining-cart__summary"><span class="remaining-cart__label">{{remainingCountLabel}}</span><sc-if value="{{remainingShowTotal}}"><span class="remaining-cart__total">{{remainingTotal}}</span></sc-if></span>
+</a>
+<button type="button" class="remaining-cart__toggle" aria-label="{{remainingToggleLabel}}" aria-expanded="{{remainingExpanded}}" aria-controls="remaining-cart-reminder" onClick="{{toggleRemainingReminder}}" ref="{{setRemainingToggle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 16.5L5 9.5L6.5 8L12 13.5L17.5 8L19 9.5L12 16.5Z"/></svg></button>
+</div>
+<sc-if value="{{remainingReminderOn}}">
+<section class="remaining-cart__reminder" id="remaining-cart-reminder" aria-labelledby="{{remainingReminderTitle}}">
+<span class="remaining-cart__arrow" aria-hidden="true"></span>
+<div class="remaining-cart__heading"><h2 id="remaining-cart-title">В корзине ещё кое-что осталось</h2><button type="button" class="remaining-cart__close" aria-label="Закрыть напоминание о корзине" onClick="{{closeRemainingReminder}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-alma="ai_delete_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button></div>
+<p class="remaining-cart__description" role="status">{{remainingReminderText}}</p>
+<ul class="remaining-cart__items" aria-label="Осталось в корзине" tabindex="{{remainingItemsTabIndex}}">
+<sc-for list="{{remainingItems}}" as="item"><li class="remaining-cart__item"><img class="remaining-cart__photo" src="{{item.img}}" alt=""><div class="remaining-cart__details"><strong class="remaining-cart__name">{{item.name}}</strong><span class="remaining-cart__meta">{{item.meta}}</span><strong class="remaining-cart__price">{{item.sum}}</strong></div></li></sc-for>
+</ul>
+<a class="remaining-cart__cta" href="{{remainingHref}}">Перейти в корзину</a>
+</section>
+</sc-if>
+</div>
+</sc-if>
+<!-- remaining-cart:end -->
 <button type="button" onClick="{{toggleMenu}}" aria-haspopup="true" aria-expanded="{{menuExpanded}}" aria-label="Язык и валюта" style="{{globeStyle}}"><span>{{langCode}} · {{curSym}}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="{{chevStyle}}" fill="currentColor" data-alma="ai_arrow-down_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 16.5L5 9.5L6.5 8L12 13.5L17.5 8L19 9.5L12 16.5Z"/></svg></button>
 <a href="#login" style="height: 44px; padding: 0 14px 0 12px; border-radius: {{rBtnRound}}; background: #F4F3EF; color: var(--tx); display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_guest-avatar_24"><path d="M12 12C14.7625 12 17 9.7625 17 7C17 4.2375 14.7625 2 12 2C9.2375 2 7 4.2375 7 7C7 9.7625 9.2375 12 12 12ZM12 14.5C8.6625 14.5 2 16.175 2 19.5V22H22V19.5C22 16.175 15.3375 14.5 12 14.5Z"/></svg>Войти</a>
 </div>
@@ -84,6 +111,36 @@ textarea::placeholder{color:#7A7C82}
 </div>
 <sc-if value="{{showBack}}" hint-placeholder-val="{{ true }}"><a href="{{confirmationBackHref}}" style="flex: none; height: 44px; padding: 0 24px; border-radius: {{rBtnRound}}; background: {{secBg}}; color: {{secText}}; box-shadow: inset 0 0 0 1px {{secLine}}; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px">{{confirmationBackLabel}}</a></sc-if>
 </div>
+<!-- order-tracking:start -->
+<sc-if value="{{trackingOn}}">
+<section class="order-tracking" aria-label="Приготовление и доставка заказа" style="{{trackingStyle}}" ref="{{setTrackingEl}}">
+<div class="order-tracking__heading">
+<span class="order-tracking__status-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M6 17v-2a6 6 0 0 1 12 0v2M12 9V7M10 7h4M3 20h18"/></svg></span>
+<div><p class="order-tracking__eyebrow">Статус заказа</p><h2 class="order-tracking__title" role="status" aria-live="polite" aria-atomic="true">{{trackingTitle}}</h2><p class="order-tracking__hint">{{trackingHint}}</p></div>
+</div>
+<ol class="order-tracking__timeline" aria-label="Этапы доставки">
+<sc-for list="{{trackingSteps}}" as="step"><li class="{{step.className}}" aria-current="{{step.current}}"><span class="order-tracking__marker" aria-hidden="true">{{step.marker}}<sc-if value="{{step.checked}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" data-alma="ai_check_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 18L4 13L5.5 11.5L9 15L18.5 5.5L20 7L9 18Z"/></svg></sc-if></span><span class="order-tracking__label">{{step.label}}</span></li></sc-for>
+</ol>
+<sc-if value="{{ratingOn}}">
+<div class="order-rating">
+<h3 class="order-rating__title">Как вам заказ?</h3><p class="order-rating__hint">Оцените блюда и доставку</p>
+<div class="order-rating__stars" role="group" aria-label="Оценка заказа от 1 до 5">
+<sc-for list="{{ratingStars}}" as="star"><button type="button" class="{{star.className}}" aria-label="{{star.label}}" aria-pressed="{{star.pressed}}" onClick="{{star.pick}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.84 5.76 6.36.92-4.6 4.49 1.08 6.33L12 17.31l-5.68 2.99 1.08-6.33-4.6-4.49 6.36-.92L12 2.8Z"/></svg></button></sc-for>
+</div>
+<sc-if value="{{feedbackCommentOn}}">
+<form class="order-rating__form" onSubmit="{{submitFeedback}}" novalidate>
+<label for="order-feedback-comment" class="order-rating__label">Скажите, что нам улучшить</label>
+<textarea id="order-feedback-comment" class="order-rating__comment" rows="3" maxlength="2000" placeholder="Поделитесь, что пошло не так" value="{{feedbackComment}}" onChange="{{onFeedbackComment}}" ref="{{setFeedbackComment}}" aria-invalid="{{feedbackInvalid}}" aria-describedby="order-feedback-error"></textarea>
+<button type="submit" class="order-rating__submit" style="background: {{accent}}; color: {{accentText}}; border-radius: {{rBtnRound}}">Отправить</button>
+</form>
+</sc-if>
+<p id="order-feedback-error" class="order-rating__error" role="alert">{{feedbackError}}</p>
+</div>
+</sc-if>
+<sc-if value="{{feedbackThanks}}"><div class="order-rating order-rating--thanks" role="status" tabindex="-1" ref="{{setFeedbackThanks}}"><span class="order-rating__thanks-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" data-alma="ai_check_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 18L4 13L5.5 11.5L9 15L18.5 5.5L20 7L9 18Z"/></svg></span><h3 class="order-rating__title">{{feedbackMessage}}</h3></div></sc-if>
+</section>
+</sc-if>
+<!-- order-tracking:end -->
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start">
 <div style="display: flex; flex-direction: column; gap: 16px">
 <sc-if value="{{isDone}}" hint-placeholder-val="{{ true }}"><section aria-label="Заказчик" style="background: {{blockBg}}; border: 1px solid #EDEBE6; border-radius: {{rBlock}}; box-shadow: 0 6px 20px rgba(21,22,26,0.04); padding: 20px; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start">
@@ -191,6 +248,7 @@ chevStyle: 'transition: transform .2s; transform: rotate(' + (open ? '180' : '0'
 };
 }
 
+componentWillUnmount() { if (window.RemainingCart) RemainingCart.destroy(this); if (window.OrderTracking) OrderTracking.stop(this); }
 payVals(v) {
 const st = this.state || {};
 const q = (typeof window !== 'undefined' && window.P && window.P.qs) ? window.P.qs.get('status') : null;
@@ -209,7 +267,7 @@ const out = {
 loading: s === 'loading', ready: s !== 'loading', isDone: s === 'confirmed' && !waiting, isWaiting: waiting, isChecking: s === 'checking', isFail: fail, pending: waiting,
 showBack: s !== 'checking', canRetry: s === 'failed', failAlert: fail, checkNote: s === 'checking',
 retry, retryLabel: 'Повторить оплату ' + total, subtitle: '№ ' + no, dotCls: '',
-rInner: Math.max(0, parseInt(v.rBlock, 10) - 8) + 'px', title: waiting ? 'Заказ ожидает оплаты' : 'Заказ подтвержден'
+rInner: Math.max(0, parseInt(v.rBlock, 10) - 8) + 'px', title: waiting ? 'Заказ ожидает оплаты' : v.orderConfirmedTitle
 };
 if (s === 'checking') Object.assign(out, { title: 'Подтверждаем бронирование', pillText: 'Проверяем оплату', payNote: 'Картой онлайн', pillStyle: base + 'background: #E3EDFB; color: #1D4F8F', dotCls: 'pay-pulse' });
 if (fail) Object.assign(out, { title: 'Заказ не оформлен', pillText: 'Не оплачено', payNote: 'К оплате', pillStyle: base + 'background: #FDE8E6; color: #A8261D', failText: s === 'failed' ? 'Оплата заказа не прошла. Повторите попытку' : 'Оплата заказа не прошла' });
@@ -217,7 +275,9 @@ return out;
 }
 renderVals() {
 const v = this.baseVals();
-return { ...v, ...this.payVals(v) };
+const out = { ...v, ...this.payVals(v) };
+const tracked = window.OrderTracking ? OrderTracking.values(this, out) : out;
+return window.RemainingCart ? RemainingCart.values(this, tracked, 'Tablet') : tracked;
 }
 baseVals() {
 const th = this.succTheme();
@@ -235,9 +295,11 @@ return { ...this.hdr(), ...th, ...P.successVals(this, 'Tablet'), accent, pillTex
 }
 P.mix(Component);
 </script>
-<script src="catalog.js?v=delivery-time1"></script>
-<script src="proto-logic.js?v=delivery-chips1"></script>
+<script src="catalog.js?v=order-tracking1"></script>
+<script src="proto-logic.js?v=order-widget3"></script>
 <script src="chain-landing.js?v=cart-summary1"></script>
+<script src="order-tracking.js?v=rating-expiry5"></script>
+<script src="remaining-cart.js?v=responsive-cart7"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("SuccessTablet")</script>
 </body>

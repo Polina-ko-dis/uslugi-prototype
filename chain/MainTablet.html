@@ -58,6 +58,7 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <style>html,body{height:100%;margin:0}#app{height:100vh;height:100dvh;overflow:hidden}dc-host{display:contents}section[aria-label="Состав заказа"]>div:last-child{border-bottom:0!important}</style>
 <link rel="stylesheet" href="prototype-settings.css?v=1">
 <link rel="stylesheet" href="room-service-coffee.css?v=mobile-fit1">
+<link rel="stylesheet" href="storefront-order.css?v=compact7">
 </head>
 <body data-collection-drag="mouse">
 <div id="app"></div>
@@ -152,6 +153,35 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 
 
 <sc-if value="{{compactTitleOn}}"><div class="chain-compact-title"><sc-if value="{{hotelPage}}"><a class="chain-back-link chain-back-link--compact" aria-label="К услугам сети" title="К услугам сети" href="{{networkHref}}"><svg style="transform: rotate(180deg)" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_arrow-rigth_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.25 12.25L9.25 19.25L7.75 17.75L13.25 12.25L7.75 6.75L9.25 5.25L16.25 12.25Z"/></svg></a></sc-if><h1 style="margin:0;font:inherit">{{hotelTitle}}</h1></div></sc-if>
+<!-- storefront-order:start -->
+<sc-if value="{{storefrontOrderOn}}">
+<section class="{{storefrontOrder.className}}" aria-label="Статус заказа" style="{{storefrontOrder.style}}" ref="{{storefrontOrder.setEl}}">
+<sc-if value="{{storefrontOrder.closeOn}}"><button type="button" class="storefront-order__close" aria-label="Закрыть оценку заказа" onClick="{{storefrontOrder.close}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button></sc-if>
+<a class="storefront-order__heading" href="{{storefrontOrder.href}}" aria-label="{{storefrontOrder.aria}}">
+<span class="storefront-order__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M6 17v-2a6 6 0 0 1 12 0v2M12 9V7M10 7h4M3 20h18"/></svg></span>
+<div class="storefront-order__details"><span class="storefront-order__restaurant">{{storefrontOrder.restaurant}}</span><strong class="storefront-order__status" role="status" aria-live="polite" aria-atomic="true">{{storefrontOrder.status}}</strong></div>
+</a>
+<sc-if value="{{storefrontOrder.progressOn}}"><div class="storefront-order__progress" aria-hidden="true"><sc-for list="{{storefrontOrder.segments}}" as="segment"><span class="{{segment.className}}"></span></sc-for></div></sc-if>
+<sc-if value="{{storefrontOrder.ratingOn}}">
+<div class="storefront-order__rating">
+<p class="storefront-order__rating-label">Оцените заказ</p>
+<div class="storefront-order__stars" role="group" aria-label="Оценка заказа от 1 до 5">
+<sc-for list="{{storefrontOrder.ratingStars}}" as="star"><button type="button" class="{{star.className}}" aria-label="{{star.label}}" aria-pressed="{{star.pressed}}" onClick="{{star.pick}}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.84 5.76 6.36.92-4.6 4.49 1.08 6.33L12 17.31l-5.68 2.99 1.08-6.33-4.6-4.49 6.36-.92L12 2.8Z"/></svg></button></sc-for>
+</div>
+<sc-if value="{{storefrontOrder.feedbackCommentOn}}">
+<form class="storefront-order__feedback" onSubmit="{{storefrontOrder.submitFeedback}}" novalidate>
+<label for="storefront-order-feedback">Скажите, что нам улучшить</label>
+<textarea id="storefront-order-feedback" rows="3" maxlength="2000" placeholder="Поделитесь, что пошло не так" value="{{storefrontOrder.feedbackComment}}" onChange="{{storefrontOrder.onFeedbackComment}}" ref="{{storefrontOrder.setFeedbackComment}}" aria-invalid="{{storefrontOrder.feedbackInvalid}}" aria-describedby="storefront-order-feedback-error"></textarea>
+<button type="submit" class="storefront-order__submit">Отправить</button>
+</form>
+</sc-if>
+<p id="storefront-order-feedback-error" class="storefront-order__error" role="alert">{{storefrontOrder.feedbackError}}</p>
+</div>
+</sc-if>
+<sc-if value="{{storefrontOrder.thanksOn}}"><p class="storefront-order__thanks" role="status" tabindex="-1" ref="{{storefrontOrder.setFeedbackThanks}}">{{storefrontOrder.feedbackMessage}}</p></sc-if>
+</section>
+</sc-if>
+<!-- storefront-order:end -->
 </header>
 <div class="hs" data-main-scroll="1" onScroll="{{onScroll}}" style="--main-header-overlap: {{rBlock}}; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 48px; box-sizing: border-box; background: {{pageBg}}; transition: background-color .3s ease">
 <sc-if value="{{networkCollectionsOn}}">
@@ -2329,13 +2359,16 @@ onKey: (e) => { if (e.key === 'Escape') { this.setState({ query: '' }); if (this
 }
 P.mix(Component);
 P.chainMain(Component, "Tablet");
+if (window.StorefrontOrder) StorefrontOrder.install(Component, "Tablet");
 </script>
-<script src="catalog.js?v=delivery-time1"></script>
+<script src="catalog.js?v=order-tracking1"></script>
 <script src="proto-logic.js?v=delivery-chips1"></script>
 <script src="chain-landing.js?v=dish-footer1"></script>
 <script src="cart-delivery.js?v=sidebar-payment1"></script>
 <script src="cart-delivery-time.js?v=2"></script>
 <script src="room-service-menu.js?v=6"></script>
+<script src="order-tracking.js?v=rating-expiry5"></script>
+<script src="storefront-order.js?v=compact7"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("MainTablet")</script>
 </body>

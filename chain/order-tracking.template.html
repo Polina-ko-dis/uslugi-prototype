@@ -1,0 +1,28 @@
+<sc-if value="{{trackingOn}}">
+<section class="order-tracking" aria-label="Приготовление и доставка заказа" style="{{trackingStyle}}" ref="{{setTrackingEl}}">
+<div class="order-tracking__heading">
+<span class="order-tracking__status-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M6 17v-2a6 6 0 0 1 12 0v2M12 9V7M10 7h4M3 20h18"/></svg></span>
+<div><p class="order-tracking__eyebrow">Статус заказа</p><h2 class="order-tracking__title" role="status" aria-live="polite" aria-atomic="true">{{trackingTitle}}</h2><p class="order-tracking__hint">{{trackingHint}}</p></div>
+</div>
+<ol class="order-tracking__timeline" aria-label="Этапы доставки">
+<sc-for list="{{trackingSteps}}" as="step"><li class="{{step.className}}" aria-current="{{step.current}}"><span class="order-tracking__marker" aria-hidden="true">{{step.marker}}<sc-if value="{{step.checked}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" data-alma="ai_check_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 18L4 13L5.5 11.5L9 15L18.5 5.5L20 7L9 18Z"/></svg></sc-if></span><span class="order-tracking__label">{{step.label}}</span></li></sc-for>
+</ol>
+<sc-if value="{{ratingOn}}">
+<div class="order-rating">
+<h3 class="order-rating__title">Как вам заказ?</h3><p class="order-rating__hint">Оцените блюда и доставку</p>
+<div class="order-rating__stars" role="group" aria-label="Оценка заказа от 1 до 5">
+<sc-for list="{{ratingStars}}" as="star"><button type="button" class="{{star.className}}" aria-label="{{star.label}}" aria-pressed="{{star.pressed}}" onClick="{{star.pick}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.84 5.76 6.36.92-4.6 4.49 1.08 6.33L12 17.31l-5.68 2.99 1.08-6.33-4.6-4.49 6.36-.92L12 2.8Z"/></svg></button></sc-for>
+</div>
+<sc-if value="{{feedbackCommentOn}}">
+<form class="order-rating__form" onSubmit="{{submitFeedback}}" novalidate>
+<label for="order-feedback-comment" class="order-rating__label">Скажите, что нам улучшить</label>
+<textarea id="order-feedback-comment" class="order-rating__comment" rows="3" maxlength="2000" placeholder="Поделитесь, что пошло не так" value="{{feedbackComment}}" onChange="{{onFeedbackComment}}" ref="{{setFeedbackComment}}" aria-invalid="{{feedbackInvalid}}" aria-describedby="order-feedback-error"></textarea>
+<button type="submit" class="order-rating__submit" style="background: {{accent}}; color: {{accentText}}; border-radius: {{rBtnRound}}">Отправить</button>
+</form>
+</sc-if>
+<p id="order-feedback-error" class="order-rating__error" role="alert">{{feedbackError}}</p>
+</div>
+</sc-if>
+<sc-if value="{{feedbackThanks}}"><div class="order-rating order-rating--thanks" role="status" tabindex="-1" ref="{{setFeedbackThanks}}"><span class="order-rating__thanks-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" data-alma="ai_check_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 18L4 13L5.5 11.5L9 15L18.5 5.5L20 7L9 18Z"/></svg></span><h3 class="order-rating__title">{{feedbackMessage}}</h3></div></sc-if>
+</section>
+</sc-if>
