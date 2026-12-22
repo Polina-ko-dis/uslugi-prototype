@@ -31,7 +31,7 @@ function events() {
   };
 }
 
-function fixture({ mouseDrag = true, cityTabs = false } = {}) {
+function fixture({ mouseDrag = true, cityTabs = false, deliveryTimes = false } = {}) {
   const document = Object.assign(events(), {
     body: { getAttribute(name) { return name === 'data-collection-drag' && mouseDrag ? 'mouse' : null; } },
     head: { appendChild() {} },
@@ -39,7 +39,7 @@ function fixture({ mouseDrag = true, cityTabs = false } = {}) {
   });
   const window = Object.assign(events(), { CAT: {}, setTimeout, clearTimeout });
   const attributes = new Map();
-  const rowSelector = cityTabs ? '.chain-city-tabs' : '.pop-row';
+  const rowSelector = deliveryTimes ? '.cart-delivery-time__chips' : cityTabs ? '.chain-city-tabs' : '.pop-row';
   const row = {
     scrollLeft: 100, scrollWidth: 2000, clientWidth: 700,
     setAttribute(name, value) { attributes.set(name, value); },
@@ -52,7 +52,7 @@ function fixture({ mouseDrag = true, cityTabs = false } = {}) {
   };
   const card = { row, closest(selector) { return selector.split(',').some(value => value.trim() === rowSelector) ? row : null; } };
   const outside = { closest() { return null; } };
-  (cityTabs ? chainScript : script).runInNewContext({ window, document, location: { search: '' }, URLSearchParams,
+  (cityTabs || deliveryTimes ? chainScript : script).runInNewContext({ window, document, location: { search: '' }, URLSearchParams,
     localStorage: { getItem() { return null; } }, setTimeout, clearTimeout });
   const emit = (type, properties) => document.emit(type, { target: card, ...properties });
   return { row, card, outside, emit, window };
@@ -76,6 +76,24 @@ test('dragging a city tab scrolls the row without selecting a city on release', 
   assert.equal(move.defaultPrevented, true);
   assert.equal(click.defaultPrevented, true);
   assert.equal(click.stopped, true);
+});
+
+test('dragging delivery time chips scrolls without selecting a delivery time on release', () => {
+  const { row, emit } = fixture({ deliveryTimes: true });
+  emit('pointerdown');
+  emit('pointermove', { clientX: 140 });
+  emit('pointerup', { clientX: 140, buttons: 0 });
+  assert.equal(row.scrollLeft, 260);
+  assert.equal(emit('click').defaultPrevented, true);
+  assert.equal(emit('click', { detail: 0 }).defaultPrevented, false, 'keyboard activation is retained');
+});
+
+test('delivery time chips preserve native touch gestures', () => {
+  const { row, emit } = fixture({ deliveryTimes: true });
+  emit('pointerdown', { pointerType: 'touch' });
+  const move = emit('pointermove', { pointerType: 'touch', clientX: 140 });
+  assert.equal(move.defaultPrevented, false);
+  assert.equal(row.scrollLeft, 100);
 });
 
 test('a city tab click remains available after a drag and tolerates small hand movement', () => {

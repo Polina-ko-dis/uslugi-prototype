@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..', 'chain');
 
-function app(search = '?hotel=1', storage = new Map()) {
+function app(search = '?hotel=1', storage = new Map(), clock) {
   let currentUrl = new URL('http://example.test/chain/CartDesktop.html' + search);
   const context = {
     URL, URLSearchParams, location: {
@@ -25,6 +25,10 @@ function app(search = '?hotel=1', storage = new Map()) {
     history: {replaceState(_state, _title, href) {context.location.href = href;}},
     DCLogic: class {constructor(props) {this.props = props; this.state = {};} setState(patch) {Object.assign(this.state, patch);}}
   };
+  if (clock) context.Date = class extends Date {
+    constructor(...args) { super(...(args.length ? args : [clock.value])); }
+    static now() { return clock.value; }
+  };
   context.window = context;
   vm.createContext(context);
   for (const file of ['catalog.js', 'proto-logic.js', 'chain-landing.js']) {
@@ -32,6 +36,8 @@ function app(search = '?hotel=1', storage = new Map()) {
   }
   const deliveryModule = path.join(root, 'cart-delivery.js');
   if (fs.existsSync(deliveryModule)) vm.runInContext(fs.readFileSync(deliveryModule, 'utf8'), context);
+  const deliveryTimeModule = path.join(root, 'cart-delivery-time.js');
+  if (fs.existsSync(deliveryTimeModule)) vm.runInContext(fs.readFileSync(deliveryTimeModule, 'utf8'), context);
   return context;
 }
 
@@ -431,7 +437,7 @@ test('restaurant checkout submits only its own dishes and confirmation identifie
   assert.deepEqual(Array.from(state.CAT.cart.lines(), line => line.id), ['cappuccino', 'bike']);
   const restored = app('?hotel=1', storage);
   assert.equal(restored.CAT.cart.count(), 2);
-  assert.deepEqual(Array.from(restored.P.successVals({}, 'Desktop').orderLines[0].properties), ['Ресторан «Вечерняя Москва»', '1 шт.']);
+  assert.deepEqual(Array.from(restored.P.successVals({}, 'Desktop').orderLines[0].properties), ['Ресторан «Вечерняя Москва»', '1 шт.', 'Когда принести: По готовности']);
   assert.equal(restored.P.successVals({}, 'Desktop').hasRemainingCart, true);
   assert.equal(state.CAT.cart.placeOrder('room-service-missing'), null);
 });
@@ -693,4 +699,155 @@ test('removing the selected tab switches to the remaining order and the empty ba
   assert.equal(view.empty, true);
   assert.equal(view.cartTabs.length, 0);
   assert.equal(view.activeGroups.length, 0);
+});
+
+test('room delivery slots start exactly one hour ahead and identify tomorrow', () => {
+  const state = app();
+  const now = new Date(2026, 11, 22, 23, 25, 0);
+  const slots = state.P.deliveryTimeOptions(now);
+  assert.equal(slots.length, 25);
+  assert.deepEqual(plain(slots[0]), {value: 'ready', label: 'По готовности'});
+  assert.equal(slots[1].label, 'Завтра, 00:25');
+  for (let i = 1; i < slots.length; i++) {
+    assert.equal(new Date(slots[i].value).getTime() - now.getTime(), i * 3600000);
+  }
+});
+
+for (const suffix of ['', 'Tablet', 'Desktop']) {
+  test(`${suffix || 'Phone'}: delivery time stays separate for restaurants, hotels and ordinary services`, () => {
+    const clock = {value: new Date(2026, 11, 22, 13, 25).getTime()};
+    const storage = new Map();
+    const state = app('?hotel=1', storage, clock);
+    state.CAT.cart.add('cappuccino');
+    state.CAT.cart.add('tokyo:cappuccino');
+    state.CAT.cart.add('breakfast');
+    const editor = deliveryEditor(state, suffix);
+    assert.equal(editor.view().showDeliveryTime, true);
+    assert.equal(editor.view().deliveryTimeValue, 'ready');
+    const first = editor.view().deliveryTimeOptions[1];
+    assert.equal(first.label, '14:25');
+    editor.view().onDeliveryTime({target: {value: first.value}});
+    editor.view().openDelivery();
+    fillDelivery(editor);
+    editor.view().saveDelivery();
+    assert.equal(editor.view().deliveryTimeValue, first.value);
+    editor.view().cartTabs.find(tab => tab.id === 'cart-tab-room-service-tokyo').pick();
+    assert.equal(editor.view().deliveryTimeValue, 'ready');
+    const second = editor.view().deliveryTimeOptions[2];
+    editor.view().onDeliveryTime({target: {value: second.value}});
+    editor.view().cartTabs.find(tab => tab.id === 'cart-tab-services').pick();
+    assert.equal(editor.view().showDeliveryTime, false);
+    editor.view().cartTabs.find(tab => tab.id === 'cart-tab-room-service').pick();
+    assert.equal(editor.view().deliveryTimeValue, first.value);
+    clock.value += 60000;
+    const restored = deliveryEditor(app('?hotel=1', storage, clock), suffix);
+    assert.equal(restored.view().deliveryTimeValue, first.value);
+    assert.ok(restored.view().deliveryTimeOptions.some(slot => slot.value === first.value));
+    assert.equal(deliveryEditor(app('?hotel=2', storage, clock), suffix).view().deliveryTimeValue, 'ready');
+  });
+}
+
+test('sidebar saves the selected delivery time only with the separately confirmed restaurant order', () => {
+  const clock = {value: new Date(2026, 11, 22, 13, 25).getTime()};
+  const state = app('?hotel=1', new Map(), clock);
+  state.CAT.cart.add('cappuccino');
+  state.CAT.cart.add('breakfast');
+  const editor = deliveryEditor(state, 'Desktop', {checkout: true});
+  const chosen = editor.view().deliveryTimeOptions[2];
+  editor.view().onDeliveryTime({target: {value: chosen.value}});
+  editor.view().activeGroups[0].book();
+  fillDelivery(editor);
+  editor.view().saveDelivery();
+  assert.equal(state.CAT.cart.lastOrder(), null);
+  editor.view().activeGroups[0].book();
+  assert.equal(state.CAT.cart.lastOrder().deliveryAt, chosen.value);
+  assert.ok(state.P.successVals({}, 'Desktop').orderLines[0].properties.includes('Когда принести: 15:25'));
+  assert.equal(state.CAT.cart.countOf('breakfast'), 1);
+  state.CAT.cart.add('cappuccino');
+  assert.equal(deliveryEditor(state).view().deliveryTimeValue, 'ready');
+});
+
+test('expired or invalid delivery times revert to ready without affecting service orders', () => {
+  const clock = {value: new Date(2026, 11, 22, 13, 25).getTime()};
+  const state = app('?hotel=1', new Map(), clock);
+  state.CAT.cart.add('cappuccino');
+  state.CAT.cart.add('breakfast');
+  const editor = deliveryEditor(state);
+  editor.view().onDeliveryTime({target: {value: 'invalid'}});
+  assert.equal(editor.view().deliveryTimeValue, 'ready');
+  editor.view().onDeliveryTime({target: {value: editor.view().deliveryTimeOptions[1].value}});
+  clock.value += 2 * 3600000;
+  assert.equal(editor.view().deliveryTimeValue, 'ready');
+  editor.view().cartTabs.find(tab => tab.id === 'cart-tab-services').pick();
+  editor.view().activeGroups[0].book();
+  assert.equal(state.CAT.cart.lastOrder().deliveryAt, undefined);
+});
+
+test('idle delivery chips refresh at the next minute, retain their selected value and stop their clock', () => {
+  const clock = {value: new Date(2026, 11, 22, 13, 25).getTime()};
+  const state = app('?hotel=1', new Map(), clock);
+  state.CAT.cart.add('iced-coffee');
+  const editor = deliveryEditor(state);
+  const chosen = editor.view().deliveryTimeOptions[2];
+  editor.view().onDeliveryTime({target: {value: chosen.value}});
+  let tick, delay, cleared = 0;
+  state.setTimeout = (callback, timeout) => { tick = callback; delay = timeout; return 7; };
+  state.clearTimeout = id => { assert.equal(id, 7); cleared++; };
+  const row = {isConnected: true, getClientRects() { return [{}]; }, querySelector() { return null; }};
+  editor.view().setDeliveryTimeRow(row);
+  assert.ok(delay > 0 && delay <= 60020);
+  clock.value = new Date(2026, 11, 22, 14, 27).getTime();
+  tick();
+  const shifted = editor.view();
+  assert.equal(shifted.deliveryTimeOptions[1].value, chosen.value);
+  shifted.setDeliveryTimeRow(row);
+  assert.equal(shifted.deliveryTimeChips.find(chip => chip.checked === 'true').value, chosen.value);
+  clock.value = new Date(2026, 11, 22, 15, 26).getTime();
+  tick();
+  editor.view().setDeliveryTimeRow(row);
+  assert.equal(editor.view().deliveryTimeChips[0].checked, 'true', 'idle expiry selects ready');
+  state.P.clearDeliveryClock(editor.comp);
+  assert.equal(cleared, 1);
+});
+
+test('delivery time chips select a single time and support arrows, Home and End with focus return', () => {
+  const clock = {value: new Date(2026, 11, 22, 13, 25).getTime()};
+  const state = app('?hotel=1', new Map(), clock);
+  state.CAT.cart.add('iced-coffee');
+  const editor = deliveryEditor(state);
+  let chips = editor.view().deliveryTimeChips;
+  assert.equal(chips[0].label, 'По готовности');
+  assert.equal(chips[0].checked, 'true');
+  assert.equal(chips.filter(chip => chip.tabIndex === 0).length, 1);
+  const chosen = chips[2].value;
+  chips[2].pick();
+  chips = editor.view().deliveryTimeChips;
+  assert.equal(chips.find(chip => chip.checked === 'true').value, chosen);
+  let focused = 0;
+  chips[2].setEl({focus() { focused++; }});
+  assert.equal(focused, 1);
+  let prevented = 0;
+  const key = name => ({key: name, preventDefault() { prevented++; }});
+  chips[2].onKey(key('ArrowRight'));
+  assert.equal(editor.view().deliveryTimeValue, chips[3].value);
+  editor.view().deliveryTimeChips[3].onKey(key('Home'));
+  assert.equal(editor.view().deliveryTimeValue, 'ready');
+  editor.view().deliveryTimeChips[0].onKey(key('End'));
+  assert.equal(editor.view().deliveryTimeValue, chips[chips.length - 1].value);
+  editor.view().deliveryTimeChips[chips.length - 1].onKey(key('ArrowRight'));
+  assert.equal(editor.view().deliveryTimeValue, 'ready');
+  editor.view().deliveryTimeChips[0].onKey(key('ArrowLeft'));
+  assert.equal(editor.view().deliveryTimeValue, chips[chips.length - 1].value);
+  assert.equal(prevented, 5);
+});
+
+test('keeping a chosen slot after a minute change preserves an hourly list without near duplicates', () => {
+  const state = app();
+  const selected = new Date(2026, 11, 22, 15, 25).toISOString();
+  const slots = state.P.deliveryTimeOptions(new Date(2026, 11, 22, 14, 27), selected);
+  assert.equal(slots.length, 25);
+  assert.equal(slots[1].value, selected);
+  for (let i = 2; i < slots.length; i++) {
+    assert.equal(Date.parse(slots[i].value) - Date.parse(slots[i - 1].value), 3600000);
+  }
 });

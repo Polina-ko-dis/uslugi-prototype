@@ -269,7 +269,7 @@
     count: function () { return lines.reduce(function (a, l) { return a + l.count; }, 0); },
     total: function () { return lines.reduce(function (a, l) { return a + lineTotal(byId[l.id], l.qty) * l.count; }, 0); },
     hasQuote: function () { return lines.some(function (l) { return byId[l.id].price === null; }); },
-    placeOrder: function (group) {
+    placeOrder: function (group, deliveryAt) {
       var restaurant = restaurants.find(function (item) { return item.cartGroupId === group; });
       if (group !== undefined && group !== 'services' && !restaurant) return null;
       var selected = lines.filter(function (l) {
@@ -280,7 +280,10 @@
       var quote = selected.some(function (l) { return byId[l.id].price === null; });
       var order = { no: String(482317105 + Math.floor(Math.random() * 900)) + '-1', lines: selected, total: total, quote: quote };
       if (group) order.group = group;
-      if (restaurant) order.restaurantId = restaurant.id;
+      if (restaurant) {
+        order.restaurantId = restaurant.id;
+        order.deliveryAt = typeof deliveryAt === 'string' && Date.parse(deliveryAt) > Date.now() ? deliveryAt : null;
+      }
       save(OKEY, order);
       lines = lines.filter(function (l) { return selected.indexOf(l) === -1; });
       emit();

@@ -8,7 +8,7 @@
   document.head.appendChild(style);
 
   function rowOf(target) {
-    return target && target.closest ? target.closest('.pop-row, .chain-city-tabs') : null;
+    return target && target.closest ? target.closest('.pop-row, .chain-city-tabs, .cart-delivery-time__chips') : null;
   }
   function clearClick() {
     clearTimeout(clickTimer);
@@ -190,6 +190,7 @@
     Cls.prototype.componentWillUnmount = function () {
       if (this.__unsub) this.__unsub();
       if (P.clearCartTabs) P.clearCartTabs(this);
+      if (P.clearDeliveryClock) P.clearDeliveryClock(this);
       if (this.__hotelOutside) document.removeEventListener('pointerdown', this.__hotelOutside, true);
       if (un) un.call(this);
     };
@@ -416,6 +417,14 @@
     schedule();
   };
 
+  P.deliveryTimeLabel = function (value, now) {
+    if (!value) return 'По готовности';
+    var date = new Date(value), today = now || new Date();
+    var time = String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+    if (date.toDateString() === today.toDateString()) return time;
+    var tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    return (date.toDateString() === tomorrow.toDateString() ? 'Завтра' : date.toLocaleDateString('ru-RU')) + ', ' + time;
+  };
   P.cartPageVals = function (comp, S) {
     var ctx = P.ctx();
     var lines = C.cart.lines();
@@ -454,7 +463,9 @@
         total: C.money(total) + (quote ? ' + запрос' : ''),
         items: items.filter(function (item) { return C.orderGroupOf(item.id) === group.id; }),
         book: function () {
-          if (!C.cart.placeOrder(group.id)) return;
+          var deliveryAt = group.roomService && P.cartDeliveryTime ? P.cartDeliveryTime(group.id) : null;
+          if (!C.cart.placeOrder(group.id, deliveryAt)) return;
+          if (group.roomService && P.clearCartDeliveryTime) P.clearCartDeliveryTime(group.id);
           P.go('Success' + S + '.html');
         }
       });
@@ -524,7 +535,7 @@
       var sum = s.price === null ? 'По запросу' : (s.price === 0 ? 'Бесплатно' : C.money(C.lineTotal(s, l.qty) * l.count));
       return {
         img: s.img, name: s.name + (l.count > 1 ? ' × ' + l.count : ''),
-        properties: s.roomService ? [C.restaurantById[s.restaurantId].name, C.qtyWord(s.q.unit, l.qty)] : [C.DATE, l.time, C.qtyWord(s.q.unit, l.qty), duration].filter(Boolean),
+        properties: s.roomService ? [C.restaurantById[s.restaurantId].name, C.qtyWord(s.q.unit, l.qty), 'Когда принести: ' + P.deliveryTimeLabel(o.deliveryAt)] : [C.DATE, l.time, C.qtyWord(s.q.unit, l.qty), duration].filter(Boolean),
         price: sum.replace(/\s*₽$/, ''),
         currency: s.price > 0 ? '₽' : ''
       };

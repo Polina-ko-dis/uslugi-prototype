@@ -8,7 +8,7 @@
 <title>Услуги — главная, планшет</title>
 <link rel="stylesheet" href="hotel-network.css?v=chain-layout6">
 <link rel="stylesheet" href="room-service.css?v=24">
-<link rel="stylesheet" href="cart-groups.css?v=cart-prompt1">
+<link rel="stylesheet" href="cart-groups.css?v=delivery-chips5">
 <link rel="stylesheet" href="cart-delivery.css?v=7">
 <link rel="stylesheet" href="cart-sidebar.css?v=8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:wdth,wght@90..100,400&amp;display=swap">
@@ -1877,6 +1877,14 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </div>
 </sc-if>
 </sc-if>
+<sc-if value="{{sideCart.showDeliveryTime}}">
+<div class="cart-delivery-time" style="--cart-accent: {{accent}}; --cart-accent-text: {{accentText}}; --cart-time-color: {{secText}}; --cart-time-selected-bg: {{timeChipBg}}">
+<span class="cart-delivery-time__label">Когда принести</span>
+<div class="cart-delivery-time__chips" role="radiogroup" aria-label="Когда принести" ref="{{sideCart.setDeliveryTimeRow}}">
+<sc-for list="{{sideCart.deliveryTimeChips}}" as="slot"><button type="button" role="radio" class="{{slot.className}}" aria-checked="{{slot.checked}}" tabindex="{{slot.tabIndex}}" onClick="{{slot.pick}}" onKeyDown="{{slot.onKey}}" ref="{{slot.setEl}}">{{slot.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
 <sc-for list="{{sideCart.activeGroups}}" as="group">
 <section class="cart-order" role="{{sideCart.cartPanelRole}}" id="{{group.panelId}}" aria-labelledby="{{sideCart.cartPanelLabelledBy}}" aria-label="{{sideCart.cartPanelLabel}}" tabindex="0" data-cart-group="{{group.id}}">
 <sc-if value="{{group.hasSubtitle}}"><p class="cart-order__subtitle">{{group.subtitle}}</p></sc-if>
@@ -2204,7 +2212,7 @@ const H = all[id] || all.default;
 const scope = this.state.scope || this.lsGet('uslugi-chain-scope') || this.props.styleScope || 'accent';
 const sel = 'height: 30px; padding: 0 26px 0 10px; border: 1px solid #E4E2DC; border-radius: 999px; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%2363656B%27 d=%27M12 16.5L5 9.5L6.5 8L12 13.5L17.5 8L19 9.5L12 16.5Z%27/%3E%3C/svg%3E") no-repeat right 10px center; -webkit-appearance: none; appearance: none; font: 600 12px system-ui, sans-serif; color: #3F4147; cursor: pointer';
 return {
-fontFamily: t.font, textColor: t.text, accentText: t.accentText, secBg: this.tint(0.12), secText: this.secAcc(), secLine: this.tint(0.3), popBg: this.tint(0.06), pageBg: t.pageBg, blockBg: t.blockBg, cardBg: t.cardBg,
+fontFamily: t.font, textColor: t.text, accentText: t.accentText, secBg: this.tint(0.12), secText: this.secAcc(), timeChipBg: this.chipAcc() === '#1B5EB2' ? '#D9E9FF' : this.tint(0.16), secLine: this.tint(0.3), popBg: this.tint(0.06), pageBg: t.pageBg, blockBg: t.blockBg, cardBg: t.cardBg,
 hotelTitle: H.hotel, hotelLogo: H.logo, hotelLogoAlt: H.logoAlt, hotelLogoH: H.logoH + 'px', hotelPhoto: H.photo, hotelPhotoPos: H.photoPos,
 rBtnRound: t.radiusBtn == null ? '999px' : t.radiusBtn + 'px', rBtnCta: t.radiusBtn == null ? '999px' : t.radiusBtn + 'px', rBtnToast: t.radiusBtn == null ? '999px' : t.radiusBtn + 'px',
 rCard: t.radiusCard + 'px', rBlock: t.radiusBlock + 'px',
@@ -2322,10 +2330,11 @@ onKey: (e) => { if (e.key === 'Escape') { this.setState({ query: '' }); if (this
 P.mix(Component);
 P.chainMain(Component, "Tablet");
 </script>
-<script src="catalog.js?v=dish-details1"></script>
-<script src="proto-logic.js?v=cart-peek1"></script>
+<script src="catalog.js?v=delivery-time1"></script>
+<script src="proto-logic.js?v=delivery-chips1"></script>
 <script src="chain-landing.js?v=dish-footer1"></script>
 <script src="cart-delivery.js?v=sidebar-payment1"></script>
+<script src="cart-delivery-time.js?v=2"></script>
 <script src="room-service-menu.js?v=6"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("MainTablet")</script>
