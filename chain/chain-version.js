@@ -33,7 +33,7 @@
     var page = current.pathname.slice(currentRoot.pathname.length);
     if (on) {
       var suffix = window.innerWidth < 700 ? '' : window.innerWidth < 1180 ? 'Tablet' : 'Desktop';
-      page = page.replace(/^(Main|Service|Cart|Success)(?:Desktop|Tablet)?\.html$/, '$1' + suffix + '.html');
+      page = page.replace(/^(Main|Service|Cart|Success|Orders)(?:Desktop|Tablet)?\.html$/, '$1' + suffix + '.html');
     }
     var result = new URL(page, on ? root : nextRoot);
     result.search = current.search;

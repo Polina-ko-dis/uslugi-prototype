@@ -1,0 +1,5 @@
+<nav class="my-orders-titlebar" aria-label="Навигация личного кабинета" style="{{ordersStyle}}">
+<sc-if value="{{ordersBackToServicesOn}}"><a class="my-orders-titlebar__back" href="{{ordersBackHref}}" aria-label="К услугам отеля" title="К услугам отеля"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.75 12.25L14.75 5.25L16.25 6.75L10.75 12.25L16.25 17.75L14.75 19.25Z"/></svg></a></sc-if>
+<sc-if value="{{ordersReturnToOrderOn}}"><button type="button" class="my-orders-titlebar__back" onClick="{{ordersReturnToOrder}}" aria-label="К заказу" title="К заказу"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.75 12.25L14.75 5.25L16.25 6.75L10.75 12.25L16.25 17.75L14.75 19.25Z"/></svg></button></sc-if>
+<h1>Личный кабинет</h1>
+</nav>

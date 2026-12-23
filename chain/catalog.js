@@ -228,12 +228,43 @@
   var hotelKey = (!window.ChainVersion || window.ChainVersion.networkEnabled !== false) && /^[1-4]$/.test(chainHotel || '') ? '-hotel-' + chainHotel : '';
   var KEY = 'uslugi-chain-proto-cart-v1' + hotelKey;
   var OKEY = 'uslugi-chain-proto-order-v1' + hotelKey;
+  var HISTORY_KEY = 'uslugi-chain-proto-orders-v1' + hotelKey;
   var DEFAULT = [
     { key: 'banya-master|11:00|4', id: 'banya-master', time: '11:00', qty: 4, count: 1 },
     { key: 'bike|13:30|1', id: 'bike', time: '13:30', qty: 1, count: 1 }
   ];
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function restoreOrderGuest(order) {
+    if (!order) return order;
+    var guest = order.guest;
+    var hasContact = guest && ['fullName', 'phone', 'room', 'email'].some(function (name) {
+      return typeof guest[name] === 'string' && guest[name].trim();
+    });
+    // Earlier prototype receipts used this guest directly in the confirmation.
+    if (!hasContact) guest = order.guest = {fullName: 'Иван Иванович', email: 'ivanov_ivan@guest.mail', phone: '+7 999 000-00-01'};
+    // Complete only the established demo profile; real checkout snapshots keep their contacts.
+    if (guest.fullName === 'Иван Иванович' && guest.email === 'ivanov_ivan@guest.mail' && !String(guest.phone || '').trim()) {
+      order.guest = Object.assign({}, guest, {phone: '+7 999 000-00-01'});
+    }
+    return order;
+  }
+  function orderIdentity(order) { return order.no + ':' + (order.createdAt || 0); }
+  function knownOrders() {
+    var stored = load(HISTORY_KEY, []), result = [];
+    var last = load(OKEY, null);
+    var active = load('uslugi-chain-active-order-v1:' + (hotelKey ? chainHotel : 'single'), null);
+    (Array.isArray(stored) ? stored : []).concat([last, active]).forEach(function (order) {
+      if (!order || !order.no || !Array.isArray(order.lines) || !order.lines.length ||
+          !order.lines.every(function (line) { return byId[line.id]; })) return;
+      if (!result.some(function (item) { return orderIdentity(item) === orderIdentity(order); })) result.push(restoreOrderGuest(order));
+    });
+    // OKEY is the latest checkout even for legacy service receipts without timestamps.
+    var latest = last ? result.findIndex(function (order) { return orderIdentity(order) === orderIdentity(last); }) : -1;
+    if (latest > 0) result.unshift(result.splice(latest, 1)[0]);
+    if (JSON.stringify(result) !== JSON.stringify(stored)) save(HISTORY_KEY, result);
+    return result;
+  }
   var qs0 = new URLSearchParams(location.search);
   if (qs0.has('reset')) save(KEY, []);
   if (qs0.has('demo')) save(KEY, DEFAULT);
@@ -278,22 +309,40 @@
       if (!selected.length) return null;
       var total = selected.reduce(function (a, l) { return a + lineTotal(byId[l.id], l.qty) * l.count; }, 0);
       var quote = selected.some(function (l) { return byId[l.id].price === null; });
-      var order = { no: String(482317105 + Math.floor(Math.random() * 900)) + '-1', lines: selected, total: total, quote: quote };
+      var history = knownOrders(), number = 482317105 + Math.floor(Math.random() * 900);
+      while (history.some(function (item) { return item.no === String(number) + '-1'; })) number++;
+      var order = { no: String(number) + '-1', lines: selected, total: total, quote: quote, createdAt: Date.now(), payment: 'paid', status: 'confirmed' };
       if (group) order.group = group;
       if (restaurant) {
         order.restaurantId = restaurant.id;
         order.createdAt = Date.now();
         order.deliveryAt = typeof deliveryAt === 'string' && Date.parse(deliveryAt) > Date.now() ? deliveryAt : null;
       }
+      var contact = load('uslugi-chain-' + (restaurant ? 'delivery' : 'guest') + '-v1' + hotelKey, null);
+      if (contact && typeof contact === 'object') {
+        var guest = {};
+        ['fullName', 'phone', restaurant ? 'room' : 'email'].forEach(function (name) {
+          if (typeof contact[name] === 'string' && contact[name].trim()) guest[name] = contact[name].trim();
+        });
+        if (Object.keys(guest).length) order.guest = guest;
+      }
+      restoreOrderGuest(order);
+      save(HISTORY_KEY, [order].concat(history));
       save(OKEY, order);
       lines = lines.filter(function (l) { return selected.indexOf(l) === -1; });
       emit();
       return order;
     },
-    lastOrder: function () { return load(OKEY, null); },
+    lastOrder: function () {
+      var order = load(OKEY, null), previous = order && order.guest;
+      restoreOrderGuest(order);
+      if (order && order.guest !== previous) save(OKEY, order);
+      return order;
+    },
+    orders: knownOrders,
     demoOrder: function () {
       var t = DEFAULT.reduce(function (a, l) { return a + lineTotal(byId[l.id], l.qty) * l.count; }, 0);
-      return { no: '482317105-1', lines: DEFAULT, total: t };
+      return restoreOrderGuest({ no: '482317105-1', lines: DEFAULT, total: t });
     },
     reset: function () { lines = DEFAULT.map(function (l) { return Object.assign({}, l); }); emit(); }
   };
@@ -302,7 +351,7 @@
   window.CAT = {
     cats: CATS, services: S, byId: byId, catById: catById, roomServiceDishes: roomServiceDishes,
     restaurants: restaurants, restaurantById: restaurantById, restaurantMenus: restaurantMenus, orderGroupOf: orderGroupOf,
-    money: money, plural: plural, priceLabel: priceLabel, qtyWord: qtyWord, lineTotal: lineTotal,
+    money: money, plural: plural, priceLabel: priceLabel, qtyWord: qtyWord, lineTotal: lineTotal, restoreOrderGuest: restoreOrderGuest,
     DATE: 'Пн, 14 декабря',
     cart: Cart
   };

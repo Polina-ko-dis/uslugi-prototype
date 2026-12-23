@@ -1,0 +1,10 @@
+<sc-if value="{{ordersGuestOn}}">
+<section class="my-orders-guest" aria-labelledby="orders-guest-title" style="{{ordersStyle}}">
+<h2 id="orders-guest-title">Данные гостя</h2>
+<div class="my-orders-guest__account" role="note" aria-label="Личный кабинет">
+<img class="my-orders-guest__info" src="assets/my-orders/alma-alert-info.svg" width="24" height="24" alt="">
+<p>Чтобы не потерять свои заказы, <button type="button" class="my-orders-guest__register" aria-label="Создать личный кабинет" onClick="{{ordersOpenRegister}}" ref="{{setOrdersGuestRegister}}">создайте личный кабинет</button> или <button type="button" class="my-orders-guest__login" aria-label="Войти" onClick="{{ordersOpenLogin}}" ref="{{setOrdersGuestLogin}}">войдите</button>.</p>
+</div>
+<dl class="my-orders-guest__fields"><sc-for list="{{ordersGuestDetails}}" as="field"><div><dt>{{field.label}}</dt><dd>{{field.value}}</dd></div></sc-for></dl>
+</section>
+</sc-if>

@@ -1,0 +1,37 @@
+<main class="my-orders" style="{{ordersStyle}}">
+<sc-if value="{{ordersLoginOn}}">
+<section class="my-orders__surface my-orders__auth-surface" aria-labelledby="orders-auth-title">
+<div class="my-orders__auth delivery-form">
+<h2 id="orders-auth-title" class="my-orders__auth-title" tabindex="-1" ref="{{setOrdersTitle}}">{{ordersAuthTitle}}</h2>
+<form class="my-orders__form" onSubmit="{{ordersSubmit}}" novalidate>
+<sc-if value="{{ordersRegisterOn}}">
+<div class="my-orders__name-row">
+<div class="delivery-form__field"><label class="delivery-form__label" for="orders-first-name">Имя</label><input id="orders-first-name" class="delivery-form__input" type="text" autocomplete="given-name" placeholder="Имя" value="{{ordersDraft.firstName}}" onChange="{{ordersChangeFirstName}}" aria-invalid="{{ordersFirstNameInvalid}}" aria-describedby="orders-first-name-error" ref="{{setOrdersFirstName}}" required><sc-if value="{{ordersErrors.firstName}}"><p id="orders-first-name-error" class="delivery-form__error">{{ordersErrors.firstName}}</p></sc-if></div>
+<div class="delivery-form__field"><label class="delivery-form__label" for="orders-last-name">Фамилия</label><input id="orders-last-name" class="delivery-form__input" type="text" autocomplete="family-name" placeholder="Фамилия" value="{{ordersDraft.lastName}}" onChange="{{ordersChangeLastName}}" aria-invalid="{{ordersLastNameInvalid}}" aria-describedby="orders-last-name-error" ref="{{setOrdersLastName}}" required><sc-if value="{{ordersErrors.lastName}}"><p id="orders-last-name-error" class="delivery-form__error">{{ordersErrors.lastName}}</p></sc-if></div>
+</div>
+<div class="delivery-form__field"><label class="delivery-form__label" for="orders-phone">Номер телефона</label><div class="delivery-form__input-wrap"><img class="delivery-form__phone-icon" src="assets/my-orders/phone.svg" alt=""><input id="orders-phone" class="delivery-form__input delivery-form__input--phone" type="tel" autocomplete="tel" placeholder="Номер телефона" value="{{ordersDraft.phone}}" onChange="{{ordersChangePhone}}" aria-invalid="{{ordersPhoneInvalid}}" aria-describedby="orders-phone-error" ref="{{setOrdersPhone}}" required></div><sc-if value="{{ordersErrors.phone}}"><p id="orders-phone-error" class="delivery-form__error">{{ordersErrors.phone}}</p></sc-if></div>
+</sc-if>
+<div class="delivery-form__field"><label class="delivery-form__label" for="orders-email">Электронная почта</label><div class="delivery-form__input-wrap"><img class="delivery-form__phone-icon" src="assets/my-orders/email.svg" alt=""><input id="orders-email" class="delivery-form__input delivery-form__input--phone" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="Электронная почта" value="{{ordersDraft.email}}" onChange="{{ordersChangeEmail}}" aria-invalid="{{ordersEmailInvalid}}" aria-describedby="orders-email-error" ref="{{setOrdersEmail}}" required></div><sc-if value="{{ordersErrors.email}}"><p id="orders-email-error" class="delivery-form__error">{{ordersErrors.email}}</p></sc-if></div>
+<div class="delivery-form__field"><label class="delivery-form__label" for="orders-password">Пароль</label><div class="delivery-form__input-wrap"><input id="orders-password" class="delivery-form__input my-orders__password" type="{{ordersPasswordType}}" autocomplete="{{ordersPasswordAutocomplete}}" placeholder="Пароль" value="{{ordersDraft.password}}" onChange="{{ordersChangePassword}}" aria-invalid="{{ordersPasswordInvalid}}" aria-describedby="orders-password-error" ref="{{setOrdersPassword}}" required><button type="button" class="my-orders__password-toggle" aria-label="{{ordersPasswordLabel}}" aria-pressed="{{ordersPasswordPressed}}" onClick="{{ordersTogglePassword}}"><img src="assets/my-orders/visible.svg" alt=""></button></div><sc-if value="{{ordersErrors.password}}"><p id="orders-password-error" class="delivery-form__error">{{ordersErrors.password}}</p></sc-if></div>
+<sc-if value="{{ordersRegisterOn}}">
+<div class="delivery-form__field"><label class="delivery-form__consent"><input type="checkbox" class="delivery-form__checkbox" checked="{{ordersDraft.consent}}" onChange="{{ordersChangeConsent}}" aria-invalid="{{ordersConsentInvalid}}" aria-describedby="orders-consent-error" ref="{{setOrdersConsent}}" required><span>Я даю <a href="#consent" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и подтверждаю ознакомление с <a href="#terms" target="_blank" rel="noopener">пользовательским соглашением</a> и <a href="#privacy" target="_blank" rel="noopener">политикой конфиденциальности</a></span></label><sc-if value="{{ordersErrors.consent}}"><p id="orders-consent-error" class="delivery-form__error">{{ordersErrors.consent}}</p></sc-if></div>
+<label class="delivery-form__consent"><input type="checkbox" class="delivery-form__checkbox" checked="{{ordersDraft.news}}" onChange="{{ordersChangeNews}}"><span>Я даю <a href="#news-consent" target="_blank" rel="noopener">согласие</a> на получение специальных предложений и новостей</span></label>
+</sc-if>
+<button type="submit" class="my-orders__submit">{{ordersSubmitLabel}}</button>
+</form>
+<p class="my-orders__divider">или продолжить через</p>
+<div class="my-orders__providers" role="group" aria-label="Другие способы входа">
+<button type="button" class="my-orders__provider my-orders__provider--facebook" data-provider="Facebook" aria-label="Войти через Facebook" onClick="{{ordersProvider}}"><img src="assets/my-orders/facebook.svg" alt=""></button>
+<button type="button" class="my-orders__provider" data-provider="VK" aria-label="Войти через VK" onClick="{{ordersProvider}}"><img src="assets/my-orders/vk.svg" alt=""></button>
+<button type="button" class="my-orders__provider" data-provider="Google" aria-label="Войти через Google" onClick="{{ordersProvider}}"><img src="assets/my-orders/google.svg" alt=""></button>
+<button type="button" class="my-orders__provider" data-provider="Т-ID" aria-label="Войти через Т-ID" onClick="{{ordersProvider}}"><span class="my-orders__t-id"><img src="assets/my-orders/t-id-ring.svg" alt=""><span><img src="assets/my-orders/t-id.svg" alt=""></span></span></button>
+<button type="button" class="my-orders__provider" data-provider="Сбер ID" aria-label="Войти через Сбер ID" onClick="{{ordersProvider}}"><img src="assets/my-orders/sber.svg" alt=""></button>
+<button type="button" class="my-orders__provider" data-provider="Альфа ID" aria-label="Войти через Альфа ID" onClick="{{ordersProvider}}"><span class="my-orders__alfa"><img src="assets/my-orders/alfa.svg" alt=""></span></button>
+<button type="button" class="my-orders__provider my-orders__provider--gazprom" data-provider="Газпром ID" aria-label="Войти через Газпром ID" onClick="{{ordersProvider}}"><span class="my-orders__gazprom"><img src="assets/my-orders/gazprom.svg" alt=""></span></button>
+</div>
+<p class="my-orders__switch">{{ordersSwitchPrompt}} <button type="button" onClick="{{ordersToggleAuth}}">{{ordersSwitchLabel}}</button></p>
+<sc-if value="{{ordersAuthMessage}}"><p class="my-orders__message" role="status" tabindex="-1" ref="{{setOrdersMessage}}">{{ordersAuthMessage}}</p></sc-if>
+</div>
+</section>
+</sc-if>
+</main>

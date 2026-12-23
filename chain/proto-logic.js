@@ -528,7 +528,7 @@
   };
 
   P.successVals = function (comp, S) {
-    var o = (window.OrderTracking ? OrderTracking.receiptOrder() : C.cart.lastOrder()) || C.cart.demoOrder();
+    var o = comp && comp.__ordersOrder || (window.OrderTracking ? OrderTracking.receiptOrder() : C.cart.lastOrder()) || C.cart.demoOrder();
     var restaurant = C.restaurantById[o.restaurantId];
     var lines = (o.lines || []).filter(function (l) { return C.byId[l.id]; }).map(function (l) {
       var s = C.byId[l.id];

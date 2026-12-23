@@ -82,7 +82,7 @@
         setEl: function (el) {
           if (!el) return;
           var header = el.closest && el.closest('.storefront-header');
-          var login = header && header.querySelector('a[href="#login"]');
+          var login = header && header.querySelector('[data-my-orders-link]');
           if (login) {
             function position() {
               var bounds = header.getBoundingClientRect(), button = login.getBoundingClientRect();

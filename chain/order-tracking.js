@@ -19,8 +19,16 @@
       }));
   }
   function activeOrder() {
-    var saved = read('uslugi-chain-active-order-v1:' + hotelScope());
-    if (roomServiceOrder(saved)) return saved;
+    var key = 'uslugi-chain-active-order-v1:' + hotelScope();
+    var saved = read(key);
+    if (roomServiceOrder(saved)) {
+      var previous = saved.guest;
+      window.CAT.restoreOrderGuest(saved);
+      if (saved.guest !== previous) {
+        try { localStorage.setItem(key, JSON.stringify(saved)); } catch (_) {}
+      }
+      return saved;
+    }
     var last = window.CAT.cart.lastOrder();
     return roomServiceOrder(last) ? last : null;
   }
@@ -28,21 +36,22 @@
     var requested = new URLSearchParams(location.search).get('order');
     var active = requested && activeOrder();
     var pathname = location.pathname || (location.href ? new URL(location.href).pathname : '');
-    if (!requested && /\/Orders(?:Desktop|Tablet)?\.html$/.test(pathname)) return activeOrder() || window.CAT.cart.lastOrder();
+    if (!requested && /\/Orders(?:Desktop|Tablet)?\.html$/.test(pathname)) return activeOrder() || window.CAT.cart.lastOrder() || window.CAT.cart.orders()[0] || null;
     return active && active.no === requested ? active : window.CAT.cart.lastOrder();
   }
   function stop(comp) {
     if (comp.__trackingTimer != null) clearTimeout(comp.__trackingTimer);
     comp.__trackingTimer = null;
   }
-  function values(comp, view, selectedOrder) {
+  function values(comp, view, selectedOrder, options) {
+    var manualFeedback = !!(options && options.manualFeedback);
     var order = selectedOrder || receiptOrder();
     var on = !!(view.isDone && roomServiceOrder(order));
     if (!on) { stop(comp); return Object.assign({}, view, {trackingOn: false}); }
     var hotel = hotelScope();
     var activeKey = 'uslugi-chain-active-order-v1:' + hotel;
     var previous = read(activeKey);
-    if (!previous || previous.no !== order.no || previous.createdAt !== order.createdAt) {
+    if (!comp.__ordersHistorical && (!previous || previous.no !== order.no || previous.createdAt !== order.createdAt)) {
       try { localStorage.setItem(activeKey, JSON.stringify(order)); } catch (_) {}
     }
     var identity = hotel + ':' + order.no + ':' + (order.createdAt || 'legacy');
@@ -71,7 +80,7 @@
     function submit(event) {
       if (event && event.preventDefault) event.preventDefault();
       if (stepNow() !== 3 || comp.__trackingFeedback || draft.rating < 1 || draft.rating > 5) return false;
-      var comment = draft.rating <= 3 ? draft.comment.trim() : '';
+      var comment = manualFeedback || draft.rating <= 3 ? draft.comment.trim() : '';
       if (draft.rating <= 3 && !comment) {
         draft.error = 'Расскажите, что нам улучшить.';
         comp.__feedbackFocusComment = true; refresh(); return false;
@@ -110,8 +119,8 @@
           pick: function () {
             if (stepNow() !== 3 || comp.__trackingFeedback) return;
             draft.rating = rating; draft.error = '';
-            if (rating >= 4) submit();
-            else { comp.__feedbackFocusComment = true; refresh(); }
+            if (rating >= 4 && !manualFeedback) submit();
+            else { if (rating <= 3) comp.__feedbackFocusComment = true; refresh(); }
           }};
       }),
       feedbackCommentOn: step === 3 && !submitted && draft.rating >= 1 && draft.rating <= 3,
@@ -124,6 +133,7 @@
       },
       submitFeedback: submit,
       feedbackThanks: step === 3 && !!submitted,
+      feedbackRating: submitted ? submitted.rating : 0,
       feedbackMessage: submitted && submitted.rating <= 3 ? 'Спасибо за отзыв, постараемся стать лучше.' : 'Спасибо за ваш отзыв',
       setFeedbackThanks: function (el) {
         if (el && comp.__feedbackFocusThanks) { comp.__feedbackFocusThanks = false; el.focus(); }

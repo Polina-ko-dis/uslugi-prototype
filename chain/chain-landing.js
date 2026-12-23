@@ -296,7 +296,7 @@
     {id: 3, city: 'moscow', address: 'Москва, ул. Митинская, 16'},
     {id: 4, city: 'kazan', address: 'Казань, ул. Баумана, 12'}
   ];
-  var suffix = /(?:Main|Service|Cart|Success)(Desktop|Tablet)?\.html$/.exec(location.pathname || new URL(location.href).pathname);
+  var suffix = /(?:Main|Service|Cart|Success|Orders)(Desktop|Tablet)?\.html$/.exec(location.pathname || new URL(location.href).pathname);
   suffix = suffix ? suffix[1] || '' : '';
   P.chainHotel = hotel;
 
@@ -328,6 +328,7 @@
         if (values[key]) values[key] = P.chainHref(values[key], hotel);
       });
       values.chainHomeHref = P.home(suffix);
+      values.myOrdersHref = P.chainHref('Orders' + suffix + '.html', hotel);
       var page = this;
       var popularCollectionOn = page.state.popularCollectionOn !== undefined ? page.state.popularCollectionOn : P.lsGet(popularCollectionKey) === '1';
       values.popularCollectionOn = popularCollectionOn;

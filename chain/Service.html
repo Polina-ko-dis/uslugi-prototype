@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="chain-version.js?v=5"></script>
+<script src="chain-version.js?v=my-orders2"></script>
 <title>Модалка услуги</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
 <style>
@@ -61,6 +61,7 @@ textarea::placeholder{color:#7A7C82}
 .sheet{animation:sheet-up .34s cubic-bezier(.2,.8,.2,1) both}
 </style>
 <style>html,body{height:100%;margin:0}#app{height:100vh;height:100dvh;overflow:hidden}dc-host{display:contents}section[aria-label="Состав заказа"]>div:last-child{border-bottom:0!important}</style>
+<link rel="stylesheet" href="my-orders.css?v=grouped-surface1">
 </head>
 <body>
 <div id="app"></div>
@@ -75,7 +76,7 @@ textarea::placeholder{color:#7A7C82}
 <div style="display: flex; gap: 8px">
 
 <button type="button" onClick="{{toggleMenu}}" data-fly-anchor="1" aria-haspopup="true" aria-expanded="{{menuExpanded}}" aria-label="Язык и валюта" style="{{globeStyle}}"><span style="white-space: nowrap">{{langCode}} · {{curSym}}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="{{chevStyle}}" fill="currentColor" data-alma="ai_arrow-down_24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 16.5L5 9.5L6.5 8L12 13.5L17.5 8L19 9.5L12 16.5Z"/></svg></button>
-<a href="#login" style="height: 44px; padding: 0 14px 0 12px; border-radius: {{rBtnRound}}; background: #F4F3EF; color: var(--tx); display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_guest-avatar_24"><path d="M12 12C14.7625 12 17 9.7625 17 7C17 4.2375 14.7625 2 12 2C9.2375 2 7 4.2375 7 7C7 9.7625 9.2375 12 12 12ZM12 14.5C8.6625 14.5 2 16.175 2 19.5V22H22V19.5C22 16.175 15.3375 14.5 12 14.5Z"/></svg>Войти</a>
+<a class="my-orders-account" aria-label="Мои заказы" title="Мои заказы" data-my-orders-link="1" href="{{myOrdersHref}}" style="height: 44px; padding: 0 14px 0 12px; border-radius: {{rBtnRound}}; background: #F4F3EF; color: var(--tx); display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: -0.5px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" data-alma="ai_guest-avatar_24"><path d="M12 12C14.7625 12 17 9.7625 17 7C17 4.2375 14.7625 2 12 2C9.2375 2 7 4.2375 7 7C7 9.7625 9.2375 12 12 12ZM12 14.5C8.6625 14.5 2 16.175 2 19.5V22H22V19.5C22 16.175 15.3375 14.5 12 14.5Z"/></svg></a>
 </div>
 </div>
 <sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ true }}"><h1 aria-hidden="{{titleHidden}}" style="{{titleStyle}}">{{hotelTitle}}</h1></sc-if>
@@ -1351,7 +1352,7 @@ onKey: (e) => { if (e.key === 'Escape') { this.setState({ query: '' }); if (this
 P.mix(Component);
 </script>
 <template data-dc="Service">
-<div style="width: 100%; height: 100%; position: relative; overflow: hidden; background: #F4F3EF; font-family: 'Noto Sans', system-ui, sans-serif; color: #15161A">
+<div data-analytics-page="1" style="width: 100%; height: 100%; position: relative; overflow: hidden; background: #F4F3EF; font-family: 'Noto Sans', system-ui, sans-serif; color: #15161A">
 <div aria-hidden="true" inert style="position: absolute; inset: 0; pointer-events: none; z-index: 0; isolation: isolate">
 <dc-import name="Main" hint-size="390px,844px"></dc-import>
 </div>
@@ -1433,9 +1434,9 @@ return Object.assign({ accent: this.props.accent ?? '#3355F0' }, P.svcVals(this,
 }
 P.mix(Component);
 </script>
-<script src="catalog.js?v=order-tracking1"></script>
-<script src="proto-logic.js?v=delivery-chips1"></script>
-<script src="chain-landing.js?v=cart-summary1"></script>
+<script src="catalog.js?v=guest-phone1"></script>
+<script src="proto-logic.js?v=order-history1"></script>
+<script src="chain-landing.js?v=my-orders2"></script>
 <script src="dc-runtime.js"></script>
 <script>DC.boot("Service")</script>
 </body>

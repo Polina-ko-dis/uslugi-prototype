@@ -1,0 +1,31 @@
+<section class="{{ordersCardClass}}" aria-labelledby="{{ordersTitleId}}" style="{{ordersStyle}}">
+<div class="my-orders-order__heading">
+<div class="my-orders-order__title-row">
+<h3 id="{{ordersTitleId}}"><strong>{{ordersReceiptHeading}}</strong><sc-if value="{{ordersExpandedRestaurant}}"><span> · {{ordersReceiptRestaurant}}</span></sc-if></h3>
+<sc-if value="{{ordersCompact}}">
+<div class="my-orders-order__compact-statuses" aria-label="Статусы заказа">
+<span class="my-orders-order__compact-delivery" aria-label="Статус доставки: доставлен">Доставлен</span>
+<span class="my-orders-order__compact-payment" style="{{pillStyle}}">{{pillText}}</span>
+</div>
+</sc-if>
+<!-- saved-rating -->
+</div>
+<sc-if value="{{ordersCompact}}"><p class="my-orders-order__compact-meta">{{ordersCompactMeta}}</p></sc-if>
+<sc-if value="{{ordersReceiptStatusOn}}"><span class="my-orders-order__status" style="{{ordersReceiptStatusStyle}}" role="status" aria-live="polite">{{ordersReceiptStatus}}</span></sc-if>
+</div>
+<sc-if value="{{ordersCompact}}">
+<ul class="remaining-cart__items remaining-cart__items--horizontal my-orders-order__compact-items" aria-label="Состав заказа" tabindex="0">
+<sc-for list="{{ordersCompactItems}}" as="item"><li class="remaining-cart__item"><img class="remaining-cart__photo" src="{{item.img}}" alt=""><div class="remaining-cart__details"><span class="remaining-cart__name">{{item.name}}</span></div></li></sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ordersExpanded}}">
+<!-- order-tracking:start -->
+<!-- tracking -->
+<!-- order-tracking:end -->
+<div class="my-orders-order__details">
+<!-- payment -->
+<!-- items -->
+</div>
+</sc-if>
+<!-- feedback-popup -->
+</section>

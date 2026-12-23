@@ -1,0 +1,22 @@
+{
+  "source": {
+    "url": "https://www.figma.com/design/mribFOhtVRQV9X4U5wuzpK/ALMA-Components?node-id=1473-3101",
+    "nodeId": "1473:3101",
+    "component": "Alert Notice / Info",
+    "checkedOn": "2026-12-23"
+  },
+  "tokens": {
+    "Sys/Color/Informational": "#0062B1",
+    "Sys/Color/Informational Container Low": "#F5FAFF",
+    "Sys/Color/On Informational Container": "#00498B",
+    "Comp/Link/Info/Enabled/Color Text": "#0062B1",
+    "modul steps/0,5M": 4,
+    "modul steps/1M": 8,
+    "modul steps/1,5M": 12,
+    "modul steps/2,5M": 20,
+    "modul steps/3M": 24
+  },
+  "body": {"fontFamily": "Arial", "fontWeight": 400, "fontSize": 14, "lineHeight": 20, "letterSpacing": 0},
+  "icon": {"nodeId": "1473:3102", "name": "bfic_info_24*24", "localPath": "chain/assets/my-orders/alma-alert-info.svg", "width": 24, "height": 24},
+  "adaptation": "Fluid width within the guest card; existing Russian copy and login/register actions."
+}
