@@ -1,11 +1,13 @@
 <!-- coffee-modal:start -->
 <sc-if value="{{coffeeOn}}">
-<dialog class="coffee-dialog" ref="{{coffee.setDialog}}" aria-labelledby="coffee-dialog-title" onCancel="{{coffee.close}}" onKeyDown="{{coffee.onKey}}" onClick="{{coffee.backdrop}}" style="--coffee-surface: {{mBg}}; --coffee-text: {{textColor}}; --coffee-button-radius: {{rBtnRound}}; --coffee-cta-radius: {{rBtnCta}}; --coffee-primary: {{accent}}; --coffee-on-primary: {{accentText}}">
+<dialog data-mobile-sheet="1" class="coffee-dialog service-detail-dialog" ref="{{coffee.setDialog}}" aria-labelledby="coffee-dialog-title" onCancel="{{coffee.close}}" onKeyDown="{{coffee.onKey}}" onClick="{{coffee.backdrop}}" style="--coffee-surface: {{mBg}}; --coffee-text: {{textColor}}; --coffee-button-radius: {{rBtnRound}}; --coffee-cta-radius: {{rBtnCta}}; --coffee-primary: {{accent}}; --coffee-on-primary: {{accentText}}">
+<button type="button" class="mobile-sheet__handle" data-sheet-handle="1" onClick="{{coffee.close}}" aria-label="Закрыть шторку. Потяните вниз"></button>
+<button type="button" class="dialog-close dialog-close--pinned" data-sheet-close="1" onClick="{{coffee.close}}" aria-label="Закрыть настройки кофе" autofocus><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button>
 <div class="coffee-dialog__layout">
-<div class="coffee-dialog__scroll hs">
-<div class="coffee-dialog__hero">
+<div class="coffee-dialog__scroll hs service-detail-dialog__scroll">
+<div class="coffee-dialog__hero service-detail-dialog__hero">
 <img class="coffee-dialog__photo" data-coffee-photo="1" src="{{coffee.photo}}" alt="{{coffee.photoAlt}}">
-<button type="button" class="dialog-close" onClick="{{coffee.close}}" aria-label="Закрыть настройки кофе" autofocus><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 7.5L16.5 6L12 10.5L7.5 6L6 7.5L10.5 12L6 16.5L7.5 18L12 13.5L16.5 18L18 16.5L13.5 12L18 7.5Z"/></svg></button>
+
 </div>
 <div class="coffee-dialog__intro">
 <h2 class="coffee-dialog__title" id="coffee-dialog-title">Кофе</h2>
@@ -46,7 +48,7 @@
 <p class="coffee-dialog__description">{{coffee.description}}</p>
 <p class="coffee-dialog__error" id="coffee-options-error" role="alert">{{coffee.error}}</p>
 </div>
-<footer class="coffee-dialog__footer"><span class="coffee-dialog__selected"><span>{{coffee.selectedName}}</span><sc-if value="{{coffee.milkOn}}"><span class="coffee-dialog__selected-milk">{{coffee.selectedMilkName}}</span></sc-if></span><span class="coffee-dialog__price">{{coffee.priceLabel}}</span><button type="button" class="coffee-dialog__button" onClick="{{coffee.add}}">Добавить в корзину</button></footer>
+<footer class="coffee-dialog__footer service-detail-dialog__footer"><span class="coffee-dialog__selected"><span>{{coffee.selectedName}}</span><sc-if value="{{coffee.milkOn}}"><span class="coffee-dialog__selected-milk">{{coffee.selectedMilkName}}</span></sc-if></span><span class="coffee-dialog__price">{{coffee.priceLabel}}</span><button type="button" class="coffee-dialog__button" onClick="{{coffee.add}}">Добавить в корзину</button></footer>
 </div>
 </dialog>
 </sc-if>
