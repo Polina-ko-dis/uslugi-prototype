@@ -464,7 +464,9 @@
         items: items.filter(function (item) { return C.orderGroupOf(item.id) === group.id; }),
         book: function () {
           var deliveryAt = group.roomService && P.cartDeliveryTime ? P.cartDeliveryTime(group.id) : null;
-          if (!C.cart.placeOrder(group.id, deliveryAt)) return;
+          var payment = P.cartPaymentMethod ? P.cartPaymentMethod(group.id) : 'paid';
+          if (!C.cart.placeOrder(group.id, deliveryAt, payment)) return;
+          if (P.clearCartPayment) P.clearCartPayment(group.id);
           if (group.roomService && P.clearCartDeliveryTime) P.clearCartDeliveryTime(group.id);
           P.go('Success' + S + '.html');
         }

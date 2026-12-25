@@ -300,7 +300,7 @@
     count: function () { return lines.reduce(function (a, l) { return a + l.count; }, 0); },
     total: function () { return lines.reduce(function (a, l) { return a + lineTotal(byId[l.id], l.qty) * l.count; }, 0); },
     hasQuote: function () { return lines.some(function (l) { return byId[l.id].price === null; }); },
-    placeOrder: function (group, deliveryAt) {
+    placeOrder: function (group, deliveryAt, payment) {
       var restaurant = restaurants.find(function (item) { return item.cartGroupId === group; });
       if (group !== undefined && group !== 'services' && !restaurant) return null;
       var selected = lines.filter(function (l) {
@@ -311,7 +311,7 @@
       var quote = selected.some(function (l) { return byId[l.id].price === null; });
       var history = knownOrders(), number = 482317105 + Math.floor(Math.random() * 900);
       while (history.some(function (item) { return item.no === String(number) + '-1'; })) number++;
-      var order = { no: String(number) + '-1', lines: selected, total: total, quote: quote, createdAt: Date.now(), payment: 'paid', status: 'confirmed' };
+      var order = { no: String(number) + '-1', lines: selected, total: total, quote: quote, createdAt: Date.now(), payment: payment === 'hotel' ? 'hotel' : 'paid', status: 'confirmed' };
       if (group) order.group = group;
       if (restaurant) {
         order.restaurantId = restaurant.id;

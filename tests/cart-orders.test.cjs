@@ -58,6 +58,75 @@ function fillDelivery(editor, overrides = {}) {
 }
 
 for (const suffix of ['', 'Tablet', 'Desktop']) {
+  test(`${suffix || 'Phone'}: payment choices keep the full total and persist independently by hotel and order group`, () => {
+    const storage = new Map();
+    const state = app('?hotel=1&cartGroup=services', storage);
+    state.CAT.cart.add('breakfast');
+    state.CAT.cart.add('caprese');
+    const editor = deliveryEditor(state, suffix);
+    const service = () => editor.view().groups.find(group => group.id === 'services');
+    const food = () => editor.view().groups.find(group => group.id === 'room-service');
+    const fullTotal = service().total;
+    assert.equal(service().paymentMethod, 'paid');
+    assert.equal(food().paymentMethod, 'paid');
+    assert.equal(service().paymentChips[0].checked, 'true');
+    service().paymentChips[1].pick();
+    assert.equal(service().paymentMethod, 'hotel');
+    assert.equal(service().total, fullTotal);
+    assert.equal(food().paymentMethod, 'paid');
+    assert.equal(service().amountDueNow, undefined, 'tax payment splitting is not in this release');
+    const reloaded = deliveryEditor(app('?hotel=1&cartGroup=services', storage), suffix);
+    assert.equal(reloaded.view().activeGroups[0].paymentMethod, 'hotel');
+    assert.equal(reloaded.view().activeGroups[0].total, fullTotal);
+    const otherHotel = app('?hotel=2', storage);
+    otherHotel.CAT.cart.add('breakfast');
+    assert.equal(deliveryEditor(otherHotel, suffix).view().activeGroups[0].paymentMethod, 'paid');
+    let prevented = false;
+    service().paymentChips[1].onKey({key: 'Home', preventDefault() {prevented = true;}});
+    assert.equal(prevented, true);
+    assert.equal(service().paymentMethod, 'paid');
+    assert.equal(service().total, fullTotal);
+  });
+}
+
+for (const kind of ['services', 'room-service']) {
+  for (const payment of ['paid', 'hotel']) {
+    test(`${kind}: checkout records ${payment} payment without subtracting taxes`, () => {
+      const state = app('?hotel=1&cartGroup=' + kind);
+      state.CAT.cart.add(kind === 'services' ? 'breakfast' : 'caprese');
+      const expectedTotal = state.CAT.cart.total();
+      const editor = deliveryEditor(state, 'Desktop', {checkout: true});
+      const baseLabel = editor.view().activeGroups[0].bookLabel;
+      if (payment === 'hotel') editor.view().activeGroups[0].paymentChips[1].pick();
+      editor.view().activeGroups[0].book();
+      assert.equal(editor.view().deliveryOpen, true);
+      fillDelivery(editor);
+      assert.equal(editor.view().saveDelivery(), true);
+      assert.equal(state.CAT.cart.lastOrder(), null, 'saving details does not place the order');
+      assert.equal(editor.view().activeGroups[0].bookLabel, payment === 'paid' ? 'Перейти к оплате' : baseLabel);
+      editor.view().activeGroups[0].book();
+      const order = state.CAT.cart.lastOrder();
+      assert.equal(order.payment, payment);
+      assert.equal(order.total, expectedTotal);
+      assert.equal(order.taxTotal, undefined);
+      assert.equal(order.onlineAmount, undefined);
+      assert.equal(order.onSiteAmount, undefined);
+      state.CAT.cart.add(kind === 'services' ? 'breakfast' : 'caprese');
+      assert.equal(editor.view().activeGroups[0].paymentMethod, 'paid', 'a new order starts with online payment');
+    });
+  }
+}
+
+test('payment publication includes all cart layouts and excludes tax UI and tax calculations', () => {
+  for (const page of ['Cart', 'CartTablet', 'CartDesktop', 'MainTablet', 'MainDesktop', 'RoomService']) {
+    const html = fs.readFileSync(path.join(root, page + '.html'), 'utf8');
+    assert.match(html, /aria-label="Способ оплаты"/);
+    assert.doesNotMatch(html, /cart-taxes|showTaxPayment|amountDueNow|taxOnSite|Оплата налогов/);
+  }
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'catalog.js'), 'utf8'), /includedTaxes|checkoutAmounts|taxTotal/);
+});
+
+for (const suffix of ['', 'Tablet', 'Desktop']) {
   test(`${suffix || 'Phone'}: other services switch from a guest prompt to saved details and a prefilled editor`, () => {
     const storage = new Map();
     const state = app('?hotel=1&cartGroup=services', storage);

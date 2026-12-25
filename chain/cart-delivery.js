@@ -3,6 +3,21 @@
   'use strict';
   var P = window.P;
   var cartPageVals = P.cartPageVals;
+  var paymentMaps = Object.create(null);
+  function paymentKey() { return 'uslugi-chain-payment-v1' + (P.chainHotel ? '-hotel-' + P.chainHotel : ''); }
+  function payments() {
+    var key = paymentKey();
+    if (!paymentMaps[key]) {
+      try {
+        var stored = JSON.parse(localStorage.getItem(key));
+        paymentMaps[key] = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+      } catch (ignore) { paymentMaps[key] = {}; }
+    }
+    return paymentMaps[key];
+  }
+  function persistPayments() { try { localStorage.setItem(paymentKey(), JSON.stringify(payments())); } catch (ignore) {} }
+  P.cartPaymentMethod = function (groupId) { return payments()[groupId] === 'hotel' ? 'hotel' : 'paid'; };
+  P.clearCartPayment = function (groupId) { delete payments()[groupId]; persistPayments(); };
   function blank(guestMode) { return normalize({}, guestMode); }
   function normalize(value, guestMode) {
     value = value || {};
@@ -82,11 +97,41 @@
         comp.setState({deliveryDraft: next, deliveryErrors: nextErrors, deliverySaveError: ''});
       };
     }
-    if (checkout) values.groups.forEach(function (group) {
+    values.groups.forEach(function (group) {
+      var choices = [{value: 'paid', label: 'Оплата онлайн'}, {value: 'hotel', label: 'На месте'}];
+      group.paymentMethod = P.cartPaymentMethod(group.id);
+      function choose(value) {
+        payments()[group.id] = value;
+        persistPayments();
+        comp.__cartPaymentFocus = group.id + '-' + value;
+        comp.setState({cartPaymentVersion: (comp.state.cartPaymentVersion || 0) + 1});
+      }
+      group.paymentChips = choices.map(function (choice, index) {
+        var checked = choice.value === group.paymentMethod;
+        return {
+          label: choice.label, checked: checked ? 'true' : 'false', tabIndex: checked ? 0 : -1,
+          className: 'cart-payment__chip' + (checked ? ' cart-payment__chip--active' : ''),
+          pick: function () { choose(choice.value); },
+          setEl: function (el) {
+            if (el && comp.__cartPaymentFocus === group.id + '-' + choice.value) {
+              comp.__cartPaymentFocus = null; el.focus();
+            }
+          },
+          onKey: function (event) {
+            var next;
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = 1 - index;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = 1;
+            else return;
+            event.preventDefault(); choose(choices[next].value);
+          }
+        };
+      });
+      if (!checkout) return;
       var book = group.book;
       var isGuest = group.id === 'services';
       var detailsKey = isGuest ? guestKey : deliveryKey;
-      if (isGuest ? guestSaved : deliverySaved) group.bookLabel = 'Перейти к оплате';
+      if ((isGuest ? guestSaved : deliverySaved) && group.paymentMethod === 'paid') group.bookLabel = 'Перейти к оплате';
       group.book = function () {
         if (loadDetails(detailsKey, isGuest)) { book(); return; }
         comp.__deliveryReturnFocus = 'trigger';

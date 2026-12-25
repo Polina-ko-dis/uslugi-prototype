@@ -8,7 +8,7 @@
 <title>Услуги — главная, планшет</title>
 <link rel="stylesheet" href="hotel-network.css?v=chain-layout6">
 <link rel="stylesheet" href="room-service.css?v=24">
-<link rel="stylesheet" href="cart-groups.css?v=delivery-chips5">
+<link rel="stylesheet" href="cart-groups.css?v=payment-options1">
 <link rel="stylesheet" href="cart-delivery.css?v=7">
 <link rel="stylesheet" href="cart-sidebar.css?v=8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:wdth,wght@90..100,400&amp;display=swap">
@@ -1948,6 +1948,12 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 </div>
 <sc-for list="{{sideCart.activeGroups}}" as="group">
 <footer class="cart-order__footer" style="background: {{blockBg}}">
+<div class="cart-payment" style="--cart-accent: {{accent}}; --cart-payment-selected-bg: {{timeChipBg}}">
+<span class="cart-payment__label">Способ оплаты</span>
+<div class="cart-payment__chips" role="radiogroup" aria-label="Способ оплаты">
+<sc-for list="{{group.paymentChips}}" as="payment"><button type="button" role="radio" class="{{payment.className}}" aria-checked="{{payment.checked}}" tabindex="{{payment.tabIndex}}" onClick="{{payment.pick}}" onKeyDown="{{payment.onKey}}" ref="{{payment.setEl}}">{{payment.label}}</button></sc-for>
+</div>
+</div>
 <div class="cart-order__total"><span>Итого · {{group.countLabel}}</span><strong>{{group.total}}</strong></div>
 <button type="button" class="cart-order__submit" ref="{{sideCart.setDeliveryTrigger}}" onClick="{{group.book}}" style="border-radius: {{rBtnCta}}; background: {{accent}}; color: {{accentText}}">{{group.bookLabel}}</button>
 </footer>
@@ -2371,10 +2377,10 @@ P.mix(Component);
 P.chainMain(Component, "Tablet");
 if (window.StorefrontOrder) StorefrontOrder.install(Component, "Tablet");
 </script>
-<script src="catalog.js?v=no-service-photo1"></script>
-<script src="proto-logic.js?v=order-history1"></script>
+<script src="catalog.js?v=payment-options1"></script>
+<script src="proto-logic.js?v=payment-options1"></script>
 <script src="chain-landing.js?v=my-orders2"></script>
-<script src="cart-delivery.js?v=sidebar-payment1"></script>
+<script src="cart-delivery.js?v=payment-options1"></script>
 <script src="cart-delivery-time.js?v=2"></script>
 <script src="room-service-menu.js?v=6"></script>
 <script src="order-tracking.js?v=feedback-popup1"></script>

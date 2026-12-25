@@ -6,7 +6,7 @@
 <script src="chain-version.js?v=my-orders2"></script>
 <link rel="stylesheet" href="dialog-controls.css?v=no-service-photo1">
 <title>Корзина</title>
-<link rel="stylesheet" href="cart-groups.css?v=delivery-chips5">
+<link rel="stylesheet" href="cart-groups.css?v=payment-options1">
 <link rel="stylesheet" href="cart-delivery.css?v=7">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:wdth,wght@90..100,400..600&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Montserrat:wght@400;500;600;700&amp;family=Roboto:wght@400;500;600;700&amp;display=swap">
@@ -1449,6 +1449,12 @@ P.mix(Component);
 
 <sc-for list="{{activeGroups}}" as="group">
 <footer class="cart-order__footer" style="background: {{blockBg}}">
+<div class="cart-payment" style="--cart-accent: {{accent}}; --cart-payment-selected-bg: {{timeChipBg}}">
+<span class="cart-payment__label">Способ оплаты</span>
+<div class="cart-payment__chips" role="radiogroup" aria-label="Способ оплаты">
+<sc-for list="{{group.paymentChips}}" as="payment"><button type="button" role="radio" class="{{payment.className}}" aria-checked="{{payment.checked}}" tabindex="{{payment.tabIndex}}" onClick="{{payment.pick}}" onKeyDown="{{payment.onKey}}" ref="{{payment.setEl}}">{{payment.label}}</button></sc-for>
+</div>
+</div>
 <div class="cart-order__total"><span>Итого · {{group.countLabel}}</span><strong>{{group.total}}</strong></div>
 <button type="button" class="cart-order__submit" onClick="{{group.book}}" style="border-radius: {{rBtnCta}}; background: {{accent}}; color: {{accentText}}">{{group.bookLabel}}</button>
 </footer>
@@ -1536,10 +1542,10 @@ return Object.assign({}, P.cartPageVals(this, ''), this.cartTheme());
 }
 P.mix(Component);
 </script>
-<script src="catalog.js?v=no-service-photo1"></script>
-<script src="proto-logic.js?v=order-history1"></script>
+<script src="catalog.js?v=payment-options1"></script>
+<script src="proto-logic.js?v=payment-options1"></script>
 <script src="chain-landing.js?v=my-orders2"></script>
-<script src="cart-delivery.js?v=sidebar-payment1"></script>
+<script src="cart-delivery.js?v=payment-options1"></script>
 <script src="cart-delivery-time.js?v=2"></script>
 <script src="mobile-sheets.js?v=cart-drag2"></script>
 <script src="dc-runtime.js"></script>
